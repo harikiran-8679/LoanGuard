@@ -22,6 +22,7 @@ object AppRiskScorer {
     )
     private val loanSubstrings = listOf("loan", "cash", "credit", "lend", "borrow", "rupee", "payday", "kredit")
     private val loanTokens = setOf("emi")
+    private val notLending = Regex("calendar|blend|splend|slend")
 
     private const val P = "android.permission."
     private val grantedPerms: Map<String, Pair<Int, String>> = mapOf(
@@ -40,7 +41,8 @@ object AppRiskScorer {
     )
 
     fun isLoanLike(label: String, packageName: String): Boolean {
-        val text = "$label $packageName".lowercase()
+        // "calendar", "blender" and "splendid" contain "lend" and have nothing to do with lending.
+        val text = "$label $packageName".lowercase().replace(notLending, " ")
         return loanSubstrings.any { text.contains(it) } || TextNorm.tokens(text).any { it in loanTokens }
     }
 

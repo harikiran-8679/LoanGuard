@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -270,7 +269,7 @@ private fun EvidenceContent(lock: LockState) {
                         else confirmSave = true
                     },
                     enabled = text.isNotBlank() && state.canAppend,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text("Save as evidence", fontWeight = FontWeight.SemiBold) }
                 if (!state.canAppend) {
@@ -290,7 +289,7 @@ private fun EvidenceContent(lock: LockState) {
                 Button(
                     onClick = { export() },
                     enabled = state.records.isNotEmpty() && !exporting,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(if (exporting) "Creating PDF..." else "Export PDF", fontWeight = FontWeight.SemiBold) }
                 exportMessage?.let { Muted(it) }

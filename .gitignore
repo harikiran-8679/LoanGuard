@@ -15,3 +15,6 @@
 local.properties
 
 .kotlin/
+
+# IDE settings and run configurations stay on each developer's machine
+.idea/

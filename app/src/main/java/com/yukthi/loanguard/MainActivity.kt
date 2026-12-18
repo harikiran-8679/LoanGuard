@@ -1,6 +1,16 @@
 package com.yukthi.loanguard
 
 import android.content.Intent
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import com.yukthi.loanguard.core.sharedMessage
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.activity.enableEdgeToEdge
+import android.provider.Settings
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
@@ -16,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,17 +67,34 @@ import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 
 class MainActivity : FragmentActivity() {
+    // Text shared from WhatsApp, SMS or a browser, waiting to be put into Link Guard.
+    private var shared by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Text shared from WhatsApp/SMS/browser via the system share sheet.
-        val shared: String = if (intent?.action == Intent.ACTION_SEND) {
-            intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        } else ""
+        // After a rotation or process death the screen restores its own text; do not apply the share again.
+        if (savedInstanceState == null) shared = sharedText(intent)
         setContent {
             LoanGuardTheme {
-                LoanGuardApp(sharedText = shared)
+                LoanGuardApp(shared = shared, onSharedUsed = { shared = null })
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        sharedText(intent)?.let { shared = it }
+    }
+
+    private fun sharedText(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND) return null
+        // Reopened from the recent apps list: the old share is not a new one.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+        return sharedMessage(
+            intent.getCharSequenceExtra(Intent.EXTRA_TEXT), intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)
+        )
     }
 
     override fun onResume() {
@@ -84,10 +112,27 @@ class MainActivity : FragmentActivity() {
 // ---------------------------------------------------------------- shell
 
 @Composable
-fun LoanGuardApp(sharedText: String) {
+fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
     val context = LocalContext.current
     val directory = remember { DirectoryLoader.load(context) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Link Guard state lives here so it survives tab changes, rotation and process death.
+    var text by rememberSaveable { mutableStateOf("") }
+    var checked by rememberSaveable { mutableStateOf<String?>(null) }
+    var truncated by rememberSaveable { mutableStateOf(false) }
+    fun setText(value: String) {
+        truncated = value.length > LinkAnalyzer.MAX_INPUT
+        text = value.take(LinkAnalyzer.MAX_INPUT)
+    }
+    LaunchedEffect(shared) {
+        if (shared != null) {
+            setText(shared)
+            checked = text
+            EvidenceLock.lock()
+            tab = 0
+            onSharedUsed()
+        }
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -100,7 +145,12 @@ fun LoanGuardApp(sharedText: String) {
         Column(Modifier.padding(padding).fillMaxSize()) {
             Header()
             when (tab) {
-                0 -> LinkGuardScreen(directory, sharedText)
+                0 -> LinkGuardScreen(
+                    directory, text, checked, truncated,
+                    onText = { setText(it) },
+                    onCheck = { checked = text },
+                    onClear = { setText(""); checked = null }
+                )
                 1 -> DeviceScanScreen(directory)
                 else -> EvidenceScreen()
             }
@@ -138,7 +188,7 @@ fun Pill(text: String) {
 @Composable
 fun BottomTabs(selected: Int, onSelect: (Int) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TabPill("Link Guard", selected == 0, { onSelect(0) }, Modifier.weight(1f))
             TabPill("Device Scan", selected == 1, { onSelect(1) }, Modifier.weight(1f))
             TabPill("Evidence", selected == 2, { onSelect(2) }, Modifier.weight(1f))
@@ -161,11 +211,16 @@ fun TabPill(label: String, active: Boolean, onClick: () -> Unit, modifier: Modif
 // ---------------------------------------------------------------- Link Guard
 
 @Composable
-fun LinkGuardScreen(directory: RbiDirectory, initialText: String) {
-    var text by remember { mutableStateOf(initialText) }
-    var result by remember {
-        mutableStateOf<RiskResult?>(if (initialText.isNotBlank()) LinkAnalyzer.analyze(initialText, directory) else null)
-    }
+fun LinkGuardScreen(
+    directory: RbiDirectory,
+    text: String,
+    checked: String?,
+    truncated: Boolean,
+    onText: (String) -> Unit,
+    onCheck: () -> Unit,
+    onClear: () -> Unit
+) {
+    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, directory) } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -182,19 +237,26 @@ fun LinkGuardScreen(directory: RbiDirectory, initialText: String) {
         )
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp),
+            onValueChange = onText,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp, max = 280.dp),
             shape = RoundedCornerShape(16.dp),
             placeholder = { Text("Paste message or link here") }
         )
         Button(
-            onClick = { result = LinkAnalyzer.analyze(text, directory) },
+            onClick = onCheck,
             enabled = text.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(14.dp)
         ) { Text("Check", fontWeight = FontWeight.SemiBold) }
         if (text.isNotBlank() || result != null) {
-            TextButton(onClick = { text = ""; result = null }) { Text("Clear") }
+            TextButton(onClick = onClear) { Text("Clear") }
+        }
+        if (truncated) {
+            Text(
+                "Only the first 20,000 characters were checked.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         val r = result
         if (r != null) {
@@ -213,58 +275,56 @@ fun LinkGuardScreen(directory: RbiDirectory, initialText: String) {
 @Composable
 fun DeviceScanScreen(directory: RbiDirectory) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var reports by remember { mutableStateOf<List<AppReport>?>(null) }
+    var failed by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+        LazyColumn(
+            Modifier.weight(1f),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                "Scan this phone",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                "Looks only at the app list, where each app came from, and its permissions. Never app contents.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Button(
-                enabled = !scanning,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(14.dp),
-                onClick = {
-                    scanning = true
-                    Thread {
-                        val found = try {
-                            AppRiskScorer.scan(InstalledAppsReader.read(context), directory)
-                        } catch (e: Exception) {
-                            emptyList()
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Scan this phone", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Looks only at the app list, where each app came from, and its permissions. Never app contents.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        enabled = !scanning,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        onClick = {
+                            scanning = true
+                            failed = false
+                            scope.launch {
+                                reports = withContext(Dispatchers.IO) {
+                                    try {
+                                        AppRiskScorer.scan(InstalledAppsReader.read(context), directory)
+                                    } catch (e: Exception) {
+                                        null
+                                    }
+                                }
+                                failed = reports == null
+                                scanning = false
+                            }
                         }
-                        reports = found
-                        scanning = false
-                    }.start()
+                    ) { Text(if (scanning) "Scanning..." else "Scan", fontWeight = FontWeight.SemiBold) }
+                    if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    val message = when {
+                        failed -> "Could not scan this phone. Try again."
+                        reports?.none { it.result.score > 0 } == true -> "No risky loan apps found. This is not a guarantee."
+                        else -> null
+                    }
+                    message?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-            ) { Text(if (scanning) "Scanning..." else "Scan", fontWeight = FontWeight.SemiBold) }
-        }
-        val list = reports
-        if (list != null) {
-            if (list.isEmpty()) {
-                Text(
-                    "No loan-type or risky apps found. This does not prove the phone is safe.",
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
-            LazyColumn(
-                Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(list) { r -> AppCard(r) }
-            }
+            items(reports.orEmpty()) { r -> AppCard(r) }
         }
     }
 }
@@ -365,6 +425,18 @@ fun AppCard(r: AppReport) {
         Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         for (f in r.result.findings) {
             FindingRow(f.explanation, if (f.points > 0) riskFg(r.result.level) else MaterialTheme.colorScheme.outline, small = true)
+        }
+        if (r.result.score > 0) {
+            val context = LocalContext.current
+            var message by remember { mutableStateOf<String?>(null) }
+            TextButton(onClick = {
+                val opened = openFirstScreen(
+                    context,
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", r.app.packageName, null))
+                )
+                message = if (opened) null else "Open the phone's Settings, then Apps, to review it."
+            }) { Text("Review app") }
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

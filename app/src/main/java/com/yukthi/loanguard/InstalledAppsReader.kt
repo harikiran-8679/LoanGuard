@@ -7,13 +7,18 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.yukthi.loanguard.core.InstalledApp
 import com.yukthi.loanguard.core.RbiDirectory
+import com.yukthi.loanguard.core.loadWithFallback
 
 /** Reads ONLY metadata the OS exposes: package name, label, install source, requested/granted permissions. */
 object InstalledAppsReader {
     @Suppress("DEPRECATION")
     fun read(context: Context): List<InstalledApp> {
         val pm = context.packageManager
-        val packages = pm.getInstalledPackages(PackageManager.GET_PERMISSIONS)
+        val packages = loadWithFallback(
+            all = { pm.getInstalledPackages(PackageManager.GET_PERMISSIONS) },
+            names = { pm.getInstalledApplications(0).map { it.packageName } },
+            one = { pm.getPackageInfo(it, PackageManager.GET_PERMISSIONS) }
+        )
         val out = ArrayList<InstalledApp>()
         for (pi in packages) {
             val ai = pi.applicationInfo ?: continue
@@ -38,7 +43,7 @@ object InstalledAppsReader {
             out.add(
                 InstalledApp(
                     packageName = pi.packageName,
-                    label = ai.loadLabel(pm).toString(),
+                    label = label(pm, ai, pi.packageName),
                     installer = installer,
                     isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
                     requested = requested,
@@ -47,6 +52,12 @@ object InstalledAppsReader {
             )
         }
         return out
+    }
+
+    private fun label(pm: PackageManager, info: ApplicationInfo, packageName: String): String = try {
+        info.loadLabel(pm).toString().trim().ifEmpty { packageName }
+    } catch (e: Exception) {
+        packageName
     }
 }
 

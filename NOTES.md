@@ -207,3 +207,17 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 - Simulator result on the emulator: English, Hindi, Telugu and one bundle threat saved (4 records); harmless
   notification and second bundle added nothing.
 - On the vivo I2304, `adb shell cmd notification post` delivered Telugu and Hindi text unchanged.
+
+## F. Edge-case audit
+- Fixed: a crashed Device Scan reported "no apps found"; it now says it could not scan.
+- Fixed: Calendar and other names containing "lend" were treated as loan apps.
+- Fixed: the input box grew without limit for long text; bottom tabs sat under the gesture handle; status bar
+  icons were invisible in the light theme.
+- Link Guard keeps at most 20,000 characters and says so. The limit is applied to the text box, so saved screen
+  state stays small.
+- The app is `singleTask`, so text shared while it is open reaches the same screen.
+- If both `EXTRA_TEXT` and `EXTRA_SUBJECT` are present, the text is used.
+- `.idea/` is no longer tracked. The files remain on disk.
+- Verified on the emulator (API 37): share with the app closed and open, subject only, empty share, 100,000
+  characters, rotation, process death (`run-as ... kill -9`), "Review app", font scale 1.3, dark theme.
+- Not verified: the per-package fallback in the scan on a real phone (unit-tested only); missing settings screens.

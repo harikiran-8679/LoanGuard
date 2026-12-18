@@ -106,6 +106,7 @@ object PdfExporter {
             text("LoanGuard evidence report", title)
             gap(8f)
             text("Generated: ${formatIst(System.currentTimeMillis())}", body)
+            text("Times come from this phone's clock.", body)
             text("Number of records: ${records.size}", body)
             text("Chain head hash: ${records.lastOrNull()?.hash ?: EvidenceChain.GENESIS}", body)
             text(
