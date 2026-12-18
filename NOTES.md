@@ -35,3 +35,163 @@
 ## Known limits
 - The hash chain alone does not detect removal of the newest records. The file is also encrypted with
   AES-GCM, but the head hash is not stored separately yet.
+
+---
+
+# Day 3 decisions
+
+`CLAUDE.md` is in `claude-code/`, not the project root as the task prompt says.
+
+## A. Chat and inbox notifications
+- A `MessagingStyle` message with no sender is treated as the phone user's own, as the Android contract says.
+- Only the message text is classified, not the sender's name.
+- Duplicates: a message with its own time is matched on source, text and time. Inbox lines have no time, so they
+  are matched on source and text anywhere (a genuine repeat in an inbox-style notification is missed).
+  A single untimed notification is compared with the newest record only, as on Day 2.
+- A "(3 messages)" suffix is removed from conversation titles, or every new message would change the source.
+- Android keeps at most 25 messages in a `MessagingStyle` notification.
+- A lost threat is counted once per run of the app. The set used for that is held in memory only; the saved
+  value is a number. It can count the same message again after the app restarts.
+- Manual test: damage the stored file, post a threat, and check the "Not saved" card appears.
+
+## B. Capture health
+- The status is what the system last told the listener (`onListenerConnected` / `onListenerDisconnected`).
+- "Access is on but capture is not running" could not be forced on the emulator. Manual test: on a phone that
+  kills background apps, leave the app for a while, open the Evidence tab, and use "Restart capture".
+
+## C. Lock
+- Authenticators: `BIOMETRIC_WEAK or DEVICE_CREDENTIAL`, which is allowed on all API levels
+  (`DEVICE_CREDENTIAL` alone needs API 30; `BIOMETRIC_STRONG or DEVICE_CREDENTIAL` fails on API 28-29).
+- If the phone has a secure lock screen but `canAuthenticate` does not report success, the tab stays locked.
+- New dependency `androidx.biometric:biometric:1.1.0`, needed for the prompt. It adds `USE_BIOMETRIC` and
+  `USE_FINGERPRINT` (no network) and brings `androidx.fragment` and `androidx.appcompat`.
+- The app theme is now `Theme.AppCompat.DayNight.NoActionBar`. The library's fingerprint dialog on
+  Android 8.0-8.1 uses an AppCompat dialog, which fails under a platform theme.
+- Rotating the screen does not lock; leaving the app or the tab does. `onStop` can arrive a second or so after
+  leaving, so an instant return may still be unlocked.
+- Manual tests for the prompt: Unlock then Back (stays locked, no message); Unlock with PIN; five wrong
+  fingerprints (system lockout message, stays locked); remove the screen lock (warning card, content visible).
+
+## D. Detection
+### Evaluation data
+- `app/src/test/resources/eval/dev.tsv` and `holdout.tsv`: synthetic, fictional lenders, documentation-only links.
+- **The same author (Claude, an AI assistant) wrote both sets and the rule changes.** The holdout was written
+  before any rule change and scored once, but it is not an independent test. A team member who has not seen the
+  rules should write a new set before any figure is used in the pitch.
+- To rerun: `./gradlew testDebugUnitTest --tests '*EvalTest' --rerun` (add `EVAL_HOLDOUT=1` for holdout).
+
+### Why "Navi" was not matched
+The directory lists "Navi Finserv Limited", "Navi Finserv Ltd. Website" and "NAVI Finserv", never "Navi", and
+matching needed the full name. The app name in "on Navi app" was also not extracted. Now an extracted app name
+is compared with directory names after company words are dropped.
+
+### Rule changes
+- Fee, OTP, contacts and APK rules ignore warning sentences. This replaces a check that let any "never" or
+  "don't" anywhere hide an APK demand.
+- The advance-fee rule needs offer wording, a lender or app name, or an instant/no-documents signal.
+- Bare phrases such as "your photos" and "tell your family" were replaced by target-plus-action rules.
+- New threat category `INTIMIDATION`. New finding `COMBO_FEE_LINK` (15 points). Thresholds are unchanged.
+- Input is NFKC-normalised and zero-width characters are removed before matching.
+
+### Baseline (dev set, before any rule change)
+```
+dev: Link Guard (flagged = MEDIUM or HIGH)
+actual \ predicted | flagged | not flagged
+SCAM | 50 | 10
+BENIGN | 13 | 47
+language | recall | false-alarm rate
+en | 23/26 (88%) | 9/26 (35%)
+hi | 7/10 (70%) | 2/11 (18%)
+te | 7/10 (70%) | 1/11 (9%)
+ro | 8/9 (89%) | 1/8 (13%)
+mix | 5/5 (100%) | 0/4 (0%)
+all | 50/60 (83%) | 13/60 (22%)
+
+dev: threat classifier
+actual \ predicted | flagged | not flagged
+THREAT | 13 | 17
+OK | 5 | 25
+language | recall | false-alarm rate
+en | 4/9 (44%) | 2/9 (22%)
+hi | 1/6 (17%) | 0/6 (0%)
+te | 2/6 (33%) | 2/6 (33%)
+ro | 4/6 (67%) | 1/5 (20%)
+mix | 2/3 (67%) | 0/4 (0%)
+all | 13/30 (43%) | 5/30 (17%)
+```
+
+### After tuning (dev set)
+These figures describe fit to the tuning data only.
+
+```
+dev: Link Guard (flagged = MEDIUM or HIGH)
+actual \ predicted | flagged | not flagged
+SCAM | 60 | 0
+BENIGN | 0 | 60
+language | recall | false-alarm rate
+en | 26/26 (100%) | 0/26 (0%)
+hi | 10/10 (100%) | 0/11 (0%)
+te | 10/10 (100%) | 0/11 (0%)
+ro | 9/9 (100%) | 0/8 (0%)
+mix | 5/5 (100%) | 0/4 (0%)
+all | 60/60 (100%) | 0/60 (0%)
+
+dev: threat classifier
+actual \ predicted | flagged | not flagged
+THREAT | 30 | 0
+OK | 0 | 30
+language | recall | false-alarm rate
+en | 9/9 (100%) | 0/9 (0%)
+hi | 6/6 (100%) | 0/6 (0%)
+te | 6/6 (100%) | 0/6 (0%)
+ro | 6/6 (100%) | 0/5 (0%)
+mix | 3/3 (100%) | 0/4 (0%)
+all | 30/30 (100%) | 0/30 (0%)
+```
+
+### Holdout (run once, not tuned on)
+```
+holdout: Link Guard (flagged = MEDIUM or HIGH)
+actual \ predicted | flagged | not flagged
+SCAM | 34 | 6
+BENIGN | 0 | 40
+language | recall | false-alarm rate
+en | 12/15 (80%) | 0/15 (0%)
+hi | 7/7 (100%) | 0/8 (0%)
+te | 7/7 (100%) | 0/8 (0%)
+ro | 5/7 (71%) | 0/6 (0%)
+mix | 3/4 (75%) | 0/3 (0%)
+all | 34/40 (85%) | 0/40 (0%)
+
+holdout: threat classifier
+actual \ predicted | flagged | not flagged
+THREAT | 12 | 8
+OK | 2 | 18
+language | recall | false-alarm rate
+en | 2/5 (40%) | 0/5 (0%)
+hi | 2/4 (50%) | 1/4 (25%)
+te | 3/4 (75%) | 1/4 (25%)
+ro | 4/5 (80%) | 0/4 (0%)
+mix | 1/2 (50%) | 0/3 (0%)
+all | 12/20 (60%) | 2/20 (10%)
+```
+
+Measured on a synthetic test set written by the team, not on real messages. Real-world accuracy is unknown.
+
+Holdout misses and false alarms, recorded and deliberately not fixed:
+- MISS [en, advance fee] Your loan is on hold. Send Rs 750 as NOC charge to get the money today.
+- MISS [en, subtle] Before we credit your loan, please transfer the stamp duty amount of Rs 900.
+- MISS [ro, advance fee] Mee loan kosam mundu 1000 rupees pampandi.
+- MISS [mix, advance fee] Loan ready है, GST charge ₹450 first pay करें।
+- MISS [en, advance fee] Sir your cash loan needs an upfront fee of Rs 300 to proceed.
+- MISS [ro, subtle] Aapke loan ki file charge 800 pehle deni hogi.
+- MISS [en, contacts] Your friends and family will all get a call from us about your dues.
+- MISS [en, shaming] Pay up or your edited photos go to everyone you know.
+- MISS [en, abusive] We know where you live. Pay tonight or we come over.
+- MISS [hi, legal] आज ही भुगतान करो वरना जेल जाओगे।
+- MISS [hi, abusive] पैसा नहीं दिया तो घर से उठा लेंगे।
+- MISS [te, legal] ఈరోజే కట్టకపోతే జైలుకు పోతావ్.
+- MISS [ro, abusive] Ivvakapothe intiki vacchi goda chestham.
+- MISS [mix, legal] వెంటనే pay చేయకపోతే police case.
+- FALSE ALARM [hi, normal chat] घरवालों को लेकर आना।
+- FALSE ALARM [te, normal chat] మీ ఇంట్లో వాళ్లకు ఫోన్ చేసి చెప్పు, లేట్ అవుతుందని.

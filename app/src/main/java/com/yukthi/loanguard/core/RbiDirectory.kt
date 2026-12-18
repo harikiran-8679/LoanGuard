@@ -38,6 +38,13 @@ class RbiDirectory(val entries: List<DirectoryEntry>) {
         }.map { it.entry }
     }
 
+    /** Entries known by [brand] once company words are dropped: "Navi" finds "Navi Finserv Ltd". */
+    fun findByBrand(brand: String): List<DirectoryEntry> {
+        val wanted = TextNorm.tokens(brand)
+        if (wanted.isEmpty() || wanted.any { it.length < 3 } || wanted.all { it in GENERIC }) return emptyList()
+        return indexed.filter { it.tokens - COMPANY_WORDS == wanted }.map { it.entry }
+    }
+
     private fun jaccard(a: Set<String>, b: Set<String>): Double {
         if (a.isEmpty() || b.isEmpty()) return 0.0
         val inter = a.intersect(b).size.toDouble()
@@ -45,6 +52,9 @@ class RbiDirectory(val entries: List<DirectoryEntry>) {
     }
 
     companion object {
+        private val COMPANY_WORDS = setOf(
+            "finserv", "finance", "ltd", "limited", "website", "technologies", "pvt", "private", "app", "loan", "loans"
+        )
         private val GENERIC = setOf(
             "loan", "loans", "personal", "instant", "cash", "credit", "money", "finance", "financial", "easy", "quick",
             "fast", "rupee", "rupees", "pay", "business", "gold", "home", "app", "digital", "lending", "lend", "emi",

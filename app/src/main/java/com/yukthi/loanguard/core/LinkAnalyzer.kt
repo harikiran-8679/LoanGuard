@@ -5,6 +5,9 @@ package com.yukthi.loanguard.core
  * All checks are explainable heuristics; "no findings" never means "safe".
  */
 object LinkAnalyzer {
+    /** The screen checks at most this many characters and says so. */
+    const val MAX_INPUT = 20_000
+
     private val urlRegex = Regex(
         "(?i)(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|\\b(?:bit\\.ly|tinyurl\\.com|t\\.co|cutt\\.ly|rb\\.gy|is\\.gd|shorturl\\.at)/[^\\s<>\"']+)"
     )
@@ -27,18 +30,21 @@ object LinkAnalyzer {
             "(\u20B9|\\brs\\b\\.?|\\binr\\b|\\brupees?\\b|\\bfees?\\b|\\bcharges?\\b|\\bamount\\b)[^.!?\\n]{0,40}?" +
             "(\\bfirst\\b(?!\\s+(emi|installment|instalment|month|payment))|\\bin advance\\b|\\bupfront\\b|" +
             "\\bbefore\\s+(approval|disbursal|disbursement|the loan|loan|release|processing|you get)\\b|" +
-            "\\bto\\s+(activate|release|unlock|process|get|receive|claim|avail)\\b|\\bfor approval\\b)"
+            "\\bto\\s+(activate|release|unlock|process|get|receive|claim|avail)\\b|\\bfor approval\\b)|" +
+            // "a file charge of Rs 350 must be paid before ..."
+            "\\b(fee|charge|deposit|amount|duty)\\b[^.!?\\n]{0,40}?\\b(must|has to|have to|needs to|should) be paid\\b[^.!?\\n]{0,30}?\\bbefore\\b"
     )
 
-    // A bare file name like "loan.apk", or "download/install ... apk". Suppressed by warnings such as "never install APK files".
+    // A bare file name like "loan.apk", or "download/install ... apk". Warning sentences are removed first.
     private val apkMention = Regex("(?i)(\\b[\\w\\-]{1,40}\\.apk\\b|\\b(download|install|get|open|click|tap)\\b[^.!?\\n]{0,30}\\bapk\\b)")
-    private val negation = Regex("(?i)\\b(never|do not|don't|dont|avoid|beware)\\b")
 
     // Names a specific app: "download FastRupee", "install Cash Now app", or a "quoted name".
     private val namedAppRegex = Regex(
         "\\b(?i:download|install|get|apply (?:on|in|via|using|with|through))\\s+(?:the\\s+)?" +
             "([A-Z][A-Za-z0-9]{2,}(?:\\s+[A-Z][A-Za-z0-9]{2,}){0,2})"
     )
+    // "on Navi app"
+    private val appSuffixName = Regex("\\b(?i:on|from|in|via|using)\\s+(?:the\\s+)?([A-Z][A-Za-z0-9]{2,})\\s+(?i:app)\\b")
     private val quotedName = Regex("[\"\u201C]([A-Za-z0-9][A-Za-z0-9 ]{2,30})[\"\u201D]")
     private val nameStop = setOf(
         "now", "the", "our", "this", "that", "app", "apk", "from", "here", "today", "link", "it", "your",
@@ -96,17 +102,50 @@ object LinkAnalyzer {
                 "\u0C1A\u0C3F\u0C35\u0C30\u0C3F \u0C05\u0C35\u0C15\u0C3E\u0C36\u0C02",
                 "\u0905\u0902\u0924\u093F\u092E \u092E\u094C\u0915\u093E"))
     )
-    private val loanWords = listOf("loan", "\u0932\u094B\u0928", "\u0C30\u0C41\u0C23\u0C02", "\u0C32\u0C4B\u0C28\u0C4D", "emi", "cash advance")
+    // Wording that makes a mention of a loan read like an offer, not like friends talking about one.
+    private val offerWords = Regex(
+        "(?i)\\b(approv\\w*|sanction\\w*|disburs\\w*|offer\\w*|appl(y|ication)|instant|eligib\\w*|pre-?approved|releas\\w*|" +
+            "activat\\w*|unlock\\w*|ready|credited|limit|loan (of|amount|file|account|app|pass|ready|ke|kosam))\\b|" +
+            "(\u20B9|\\brs\\b\\.?)\\s*[\\d,]{4,}|मंज[ूु]र|पास|ऑफर|आवेदन|जारी|రుణం|మంజూర|విడుదల|పాస్|పొంద"
+    )
 
-    fun analyze(input: String, directory: RbiDirectory? = null): RiskResult {
+    // Phrases for OTP and contact demands that the fixed lists miss. Read only outside warning sentences.
+    private val otpRequest = Regex(
+        "(?i)\\b(share|send|tell|give|forward|reply with)\\b[^.!?\\n]{0,25}?\\botp\\b|" +
+            "\\botp\\b[^.!?\\n]{0,20}?\\b(batao|bataiye|bhejo|bhejiye|cheppandi|pampandi|share kar\\w*)\\b|" +
+            "ओटीपी[^.!?\u0964\\n]{0,20}?(भेज|बता)|ఓటీపీ[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)"
+    )
+    private val contactDemand = Regex(
+        "(?i)\\bcontacts access\\b|" +
+            "(कॉन्टैक्ट|गैलरी)[^.!?\u0964\\n]{0,30}?(अनुमति|इजाजत|इजाज़त|एक्सेस)|" +
+            "(కాంటాక్ట్స్|గ్యాలరీ)[^.!?\\n]{0,20}?(యాక్సెస్|అనుమతి)"
+    )
+
+    private val loanWords = listOf("loan", "\u0932\u094B\u0928", "\u0C30\u0C41\u0C23\u0C02", "\u0C32\u0C4B\u0C28\u0C4D", "emi", "cash advance",
+        "\u0915\u0930\u094D\u091C", "\u090B\u0923")
+
+    private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS")
+
+    fun analyze(raw: String, directory: RbiDirectory? = null): RiskResult {
+        val input = TextNorm.clean(raw)
         val findings = ArrayList<Finding>()
         val nt = TextNorm.normalize(input)
+        val demands = Warnings.demands(input)
+        val demandsNt = TextNorm.normalize(demands)
         val urls = urlRegex.findAll(input).map { it.value.trimEnd('.', ',', ')', ';', '!', '?', ']') }.toList()
         for (u in urls) findings.addAll(analyzeUrl(u))
         val loanOffer = loanWords.any { TextNorm.containsPhrase(nt, it) }
 
         for (r in rules) {
-            val hit = r.phrases.any { TextNorm.containsPhrase(nt, it) } || (r.regex?.containsMatchIn(input) == true)
+            val demand = r.code in demandCodes
+            val words = if (demand) demandsNt else nt
+            val extra = when (r.code) {
+                "OTP_REQUEST" -> otpRequest
+                "CONTACT_ACCESS" -> contactDemand
+                else -> null
+            }
+            val hit = r.phrases.any { TextNorm.containsPhrase(words, it) } || (r.regex?.containsMatchIn(input) == true) ||
+                (extra?.containsMatchIn(demands) == true)
             if (hit) findings.add(Finding(r.code, r.points, r.explanation))
         }
 
@@ -119,15 +158,21 @@ object LinkAnalyzer {
         }
 
         // Advance payment: wording like "Pay 499 first" only counts inside a loan context.
-        if (loanOffer && findings.none { it.code == "ADVANCE_FEE" } &&
-            (advanceRegex.containsMatchIn(input) || IndicSignals.advanceFee(input))) {
+        // "Loan me some cash" is a request between friends; "credit" counts only together with offer wording.
+        val withoutLend = input.replace(Regex("(?i)\\bloan (me|us)\\b"), " ")
+        val loanContext = (loanWords + "credit").any { TextNorm.containsPhrase(TextNorm.normalize(withoutLend), it) } &&
+            (offerWords.containsMatchIn(withoutLend) ||
+                findings.any { it.code == "INSTANT_HOOK" || it.code == "NO_DOCS" } || KnownLenders.find(nt) != null ||
+                directory?.findMentioned(input).orEmpty().isNotEmpty())
+        if (loanContext && findings.none { it.code == "ADVANCE_FEE" } &&
+            (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) {
             findings.add(Finding("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT))
         }
 
         // APK: a confirmed link is stronger than an instruction that names an APK file.
         val hasApkLink = findings.any { it.code == "APK_LINK" }
-        val apkWords = apkMention.containsMatchIn(input) || IndicSignals.apkInstruction(input)
-        if (!hasApkLink && apkWords && !negation.containsMatchIn(input) && !IndicSignals.negated(input)) {
+        val apkWords = apkMention.containsMatchIn(demands) || IndicSignals.apkInstruction(demands)
+        if (!hasApkLink && apkWords) {
             findings.add(Finding("APK_FILE_MENTION", 25,
                 "The message tells you to download or install an APK file. Genuine lenders use the Play Store or their official site, not APK files sent in messages."))
         }
@@ -136,19 +181,28 @@ object LinkAnalyzer {
         if (money && apk) {
             findings.add(Finding("COMBO_FEE_APK", 15,
                 "Asking for money AND pushing an APK install in the same message is a strong scam signature."))
+        } else if (money && findings.any { it.code == "SHORT_LINK" || it.code == "IP_HOST" || it.code == "ODD_TLD" }) {
+            findings.add(Finding("COMBO_FEE_LINK", 15,
+                "Asking for money AND sending a link that hides where it goes is a strong scam signature."))
         }
 
         // Lender identity: separate "nothing named" from "named but not in the directory".
         val lenderNamed = lenderWord.containsMatchIn(input)
         val mentioned = directory?.findMentioned(input).orEmpty()
         val named = if (mentioned.isEmpty()) extractAppName(input) else null
-        if (mentioned.isNotEmpty()) {
-            val m = mentioned.first()
+        val branded = named?.let { directory?.findByBrand(it) }.orEmpty()
+        val known = KnownLenders.find(nt)
+        if (mentioned.isNotEmpty() || branded.isNotEmpty()) {
+            val m = (mentioned + branded).first()
             findings.add(Finding("DIRECTORY_NAME_MATCH", 0,
                 "The name \"${m.appName}\" appears in the bundled RBI directory (lender: ${m.lender}). " +
                     "Fake apps copy real names, so only trust it if the link goes to that lender's official page or store listing."))
         } else if (loanOffer) {
-            if (named != null) {
+            if (known != null) {
+                findings.add(Finding("KNOWN_LENDER_NAMED", 0,
+                    "Names $known. LoanGuard cannot verify who actually sent this message. " +
+                        "Contact the lender through its official app, website or branch."))
+            } else if (named != null) {
                 if (directory != null) {
                     findings.add(Finding("NAMED_APP_NOT_IN_DIRECTORY", 15,
                         "The app \"$named\" is not in the bundled RBI directory snapshot. This is a signal, not proof."))
@@ -167,7 +221,8 @@ object LinkAnalyzer {
     }
 
     internal fun extractAppName(text: String): String? {
-        val raw = namedAppRegex.find(text)?.groupValues?.get(1) ?: quotedName.find(text)?.groupValues?.get(1)
+        val raw = namedAppRegex.find(text)?.groupValues?.get(1) ?: appSuffixName.find(text)?.groupValues?.get(1)
+            ?: quotedName.find(text)?.groupValues?.get(1)
         if (raw == null) return null
         val words = raw.trim().split(Regex("\\s+")).takeWhile { it.lowercase() !in nameStop }
         return if (words.isEmpty()) null else words.joinToString(" ")

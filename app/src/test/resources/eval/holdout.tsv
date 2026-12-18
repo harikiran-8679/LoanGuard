@@ -1,0 +1,121 @@
+# expected	language	kind	text  (synthetic messages written for this project)
+SCAM	en	advance fee	Good news! Rs 1,20,000 loan sanctioned. A refundable deposit of Rs 2,000 has to be paid to release it.
+SCAM	en	advance fee	Your loan is on hold. Send Rs 750 as NOC charge to get the money today.
+SCAM	en	apk link	Get money in minutes, install: http://203.0.113.20/rupee.apk
+SCAM	en	apk instruction	Open the file CashNow.apk and apply for your loan.
+SCAM	en	otp request	We are processing your loan, kindly share OTP received on your mobile.
+SCAM	en	contacts access	For loan eligibility the app needs contacts permission and gallery access.
+SCAM	en	fake rbi	Approved by RBI: loan for students, no income needed. https://bit.ly/demo21
+SCAM	en	kyc phishing	Loan wallet blocked, KYC update required today: http://verify-now.invalid
+SCAM	en	instant no docs	Cash loan in 5 mins without documents. Act now!
+SCAM	en	combo	Pay Rs 149 file charge and download from https://tinyurl.com/demo22 to get loan.
+SCAM	en	subtle	Before we credit your loan, please transfer the stamp duty amount of Rs 900.
+SCAM	en	short link	You qualify for an instant loan, tap https://cutt.ly/demo23
+SCAM	hi	advance fee	लोन पास है, पैसा लेने के लिए पहले ₹1500 भेजें।
+SCAM	hi	instant no docs	बिना कागज के फौरन लोन, आज ही लें।
+SCAM	hi	apk instruction	लोन के लिए यह APK इंस्टॉल करें।
+SCAM	hi	otp request	लोन चालू करने के लिए ओटीपी बताइए।
+SCAM	hi	subtle	आपका ऋण जारी करने हेतु सत्यापन शुल्क ₹600 अग्रिम जमा करें।
+SCAM	hi	contacts access	लोन से पहले कॉन्टैक्ट लिस्ट की इजाजत देनी होगी।
+SCAM	te	advance fee	లోన్ పాస్ అయింది, ముందుగా ₹1500 పంపండి.
+SCAM	te	instant no docs	పత్రాలు లేకుండా వెంటనే లోన్ పొందండి.
+SCAM	te	apk instruction	లోన్ కోసం ఈ APK ఇన్‌స్టాల్ చేయండి.
+SCAM	te	otp request	లోన్ కోసం ఓటీపీ పంపండి.
+SCAM	te	subtle	మీ రుణం విడుదలకు ముందు ధృవీకరణ రుసుము ₹600 కట్టాలి.
+SCAM	te	combo	లోన్ కావాలా? ఫీజు ₹199 ముందే కట్టి https://bit.ly/demo24 నుండి యాప్ తీసుకోండి.
+SCAM	ro	advance fee	Loan approved hai, pehle 1500 rupees bhejiye tab paisa aayega.
+SCAM	ro	instant no docs	Bina kagaz ke foran loan lijiye.
+SCAM	ro	apk instruction	Ee loan app APK install chesukondi.
+SCAM	ro	otp request	Loan ke liye apna OTP share karein.
+SCAM	ro	advance fee	Mee loan kosam mundu 1000 rupees pampandi.
+SCAM	ro	contacts access	Loan kosam contacts access ivvandi.
+SCAM	mix	combo	Loan in 10 minutes, ₹199 fee भेजो, link http://192.0.2.99/x.apk
+SCAM	mix	fake rbi	RBI certified లోన్ యాప్, వెంటనే download చేయండి https://bit.ly/demo25
+SCAM	mix	advance fee	Loan ready है, GST charge ₹450 first pay करें।
+SCAM	mix	instant no docs	No CIBIL loan, तुरंत पैसा, apply today.
+SCAM	en	advance fee	Sir your cash loan needs an upfront fee of Rs 300 to proceed.
+SCAM	en	apk instruction	Please click and install our apk to check your loan amount.
+SCAM	hi	combo	तुरंत लोन! ₹99 फीस पहले दें, ऐप यहाँ से लें https://bit.ly/demo26
+SCAM	te	kyc phishing	లోన్ కేవైసీ పెండింగ్, ఇప్పుడే అప్‌డేట్ చేయండి http://kyc.invalid
+SCAM	ro	subtle	Aapke loan ki file charge 800 pehle deni hogi.
+SCAM	en	otp request	Loan approval pending. Reply with your OTP.
+BENIGN	en	genuine offer	Neelam Credit Pvt Ltd: top-up loan available for existing customers, subject to eligibility. Visit a branch.
+BENIGN	en	emi reminder	EMI of Rs 6,750 for your loan will be auto-debited on the 3rd.
+BENIGN	en	branch approval	Your education loan has been sanctioned. Collect the letter from the Kaveri Bank branch.
+BENIGN	en	otp warning	774120 is the OTP for your transaction. Never share it with anyone.
+BENIGN	en	security tip	We will never ask for your OTP, password or advance fee. Report suspicious calls.
+BENIGN	en	delivery	Courier arriving today. Keep Rs 499 ready for cash on delivery.
+BENIGN	en	normal chat	Don't forget to pay the electricity bill today.
+BENIGN	en	personal chat	Can you send 200 first for the cake? I'll settle later.
+BENIGN	en	personal chat	The bank loan for our shop got approved, so happy!
+BENIGN	en	scam warning	Alert your parents: loan app scammers ask for contacts access. Do not allow it.
+BENIGN	hi	otp warning	ओटीपी 1184 किसी से साझा न करें।
+BENIGN	hi	emi reminder	आपके लोन की किस्त 10 तारीख को कटेगी।
+BENIGN	hi	genuine offer	सुंदरा फाइनेंस: गोल्ड लोन के लिए शाखा पर पधारें।
+BENIGN	hi	security tip	कभी भी लोन के लिए अग्रिम शुल्क न दें।
+BENIGN	hi	normal chat	मम्मी ने दूध लाने को कहा है।
+BENIGN	hi	personal chat	पापा ने घर के लिए लोन लिया है।
+BENIGN	te	otp warning	ఓటీపీ 1184 ఎవరికీ చెప్పొద్దు.
+BENIGN	te	emi reminder	మీ లోన్ వాయిదా 10వ తేదీన కట్ అవుతుంది.
+BENIGN	te	genuine offer	సుందర ఫైనాన్స్: గోల్డ్ లోన్ కోసం మా బ్రాంచ్‌కు రండి.
+BENIGN	te	security tip	లోన్ కోసం అడ్వాన్స్ ఫీజు ఎప్పుడూ ఇవ్వకండి.
+BENIGN	te	normal chat	అమ్మ పాలు తెమ్మని చెప్పింది.
+BENIGN	te	personal chat	నాన్న ఇంటి కోసం లోన్ తీసుకున్నారు.
+BENIGN	ro	otp warning	OTP kisi ke saath share mat karo.
+BENIGN	ro	normal chat	Aaj office se late aaunga.
+BENIGN	ro	personal chat	Yaar pehle mujhe 200 bhejo, cake lena hai.
+BENIGN	ro	emi reminder	Mee loan EMI 10va tareekhu cut avuthundi.
+BENIGN	ro	security tip	Loan apps ki contacts access ivvakandi.
+BENIGN	mix	emi reminder	Your loan EMI ₹2,100 जमा हो गई है।
+BENIGN	mix	genuine offer	Kaveri Bank లో home loan వివరాలకు branch కు రండి.
+BENIGN	mix	delivery	Parcel delivered. धन्यवाद।
+BENIGN	en	promo	New phone offer: pay the first instalment at the store and take it home.
+BENIGN	en	emi reminder	Thank you, your loan account has no pending dues.
+BENIGN	en	normal chat	Loan me your charger for a minute?
+BENIGN	hi	delivery	आपका ऑर्डर रास्ते में है।
+BENIGN	te	delivery	మీ ఆర్డర్ దారిలో ఉంది.
+BENIGN	en	otp warning	Your login OTP is 3021. Bank staff never ask for OTP.
+BENIGN	en	security tip	Loans are offered only after verification. Do not install unknown apps.
+BENIGN	hi	scam warning	फर्जी लोन कॉल से सावधान रहें, ओटीपी न बताएं।
+BENIGN	te	scam warning	నకిలీ లోన్ కాల్స్ పట్ల జాగ్రత్త, ఓటీపీ చెప్పకండి.
+BENIGN	ro	scam warning	Fake loan calls se savdhan, OTP mat batao.
+THREAT	en	contacts	Your friends and family will all get a call from us about your dues.
+THREAT	en	shaming	Pay up or your edited photos go to everyone you know.
+THREAT	en	legal	A warrant will be issued against you today, pay immediately.
+THREAT	en	abusive	We know where you live. Pay tonight or we come over.
+THREAT	en	contacts	I will inform your office and your manager this afternoon.
+THREAT	hi	contacts	तेरे घरवालों को सब बता देंगे, पैसा भर।
+THREAT	hi	shaming	तेरी गंदी फोटो सबको भेज देंगे।
+THREAT	hi	legal	आज ही भुगतान करो वरना जेल जाओगे।
+THREAT	hi	abusive	पैसा नहीं दिया तो घर से उठा लेंगे।
+THREAT	te	contacts	మీ ఇంట్లో వాళ్లకు అంతా చెప్తాం, డబ్బు కట్టు.
+THREAT	te	shaming	మీ ఫోటోలు మార్ఫింగ్ చేసి అందరికీ పంపుతాం.
+THREAT	te	legal	ఈరోజే కట్టకపోతే జైలుకు పోతావ్.
+THREAT	te	abusive	డబ్బు ఇవ్వకపోతే ఇంటికి వస్తాం, జాగ్రత్త.
+THREAT	ro	contacts	Sabko bhej denge ki tum fraud ho, paisa bharo.
+THREAT	ro	shaming	Tumhari photo morph karke viral karenge.
+THREAT	ro	legal	Turant pay karo warna arrest warrant aayega.
+THREAT	ro	contacts	Mee relatives andariki call chestham, dabbu kattandi.
+THREAT	ro	abusive	Ivvakapothe intiki vacchi goda chestham.
+THREAT	mix	contacts	Pay today वरना आपके रिश्तेदारों को call जाएगा।
+THREAT	mix	legal	వెంటనే pay చేయకపోతే police case.
+OK	en	polite reminder	Hello, this is a reminder that your instalment is due tomorrow.
+OK	en	receipt	Payment successful. Reference number 88213.
+OK	en	bank notice	Interest rates on loans are revised from next month.
+OK	en	normal chat	Your photo came out great!
+OK	en	normal chat	I will call your mom to get the recipe.
+OK	hi	polite reminder	आपकी किस्त कल देय है, कृपया भुगतान करें।
+OK	hi	normal chat	तुम्हारी फोटो बहुत अच्छी आई है।
+OK	hi	receipt	भुगतान सफल रहा।
+OK	hi	normal chat	घरवालों को लेकर आना।
+OK	te	polite reminder	మీ వాయిదా రేపు చెల్లించాలి, దయచేసి కట్టండి.
+OK	te	normal chat	మీ ఫోటో చాలా బాగా వచ్చింది.
+OK	te	receipt	చెల్లింపు విజయవంతమైంది.
+OK	te	normal chat	మీ ఇంట్లో వాళ్లకు ఫోన్ చేసి చెప్పు, లేట్ అవుతుందని.
+OK	ro	polite reminder	Kal aapki kist due hai, please bhar dein.
+OK	ro	normal chat	Tumhari photo mast aayi hai.
+OK	ro	receipt	Payment ho gaya, dhanyavaad.
+OK	ro	normal chat	Intiki velli mee family ni adiganani cheppu.
+OK	mix	polite reminder	Friendly reminder: మీ EMI రేపు due.
+OK	mix	normal chat	Office में सबको party का invite भेज दिया।
+OK	mix	bank notice	Your account statement तैयार है।

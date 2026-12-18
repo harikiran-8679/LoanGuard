@@ -1,5 +1,7 @@
 package com.yukthi.loanguard.core
 
+import java.text.Normalizer
+
 enum class RiskLevel { LOW, MEDIUM, HIGH }
 
 /** One explainable reason behind a risk score. points = 0 means informational only. */
@@ -32,7 +34,12 @@ data class RiskResult(
 object TextNorm {
     private val nonWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 
-    fun normalize(s: String): String = " " + nonWord.replace(s.lowercase(), " ").trim() + " "
+    // Zero-width characters can hide inside a word; NFKC turns full-width letters into ordinary ones.
+    private val zeroWidth = Regex("[\\u00AD\\u200B-\\u200D\\u2060\\uFEFF]")
+
+    fun clean(s: String): String = zeroWidth.replace(Normalizer.normalize(s, Normalizer.Form.NFKC), "")
+
+    fun normalize(s: String): String = " " + nonWord.replace(clean(s).lowercase(), " ").trim() + " "
 
     fun tokens(s: String): Set<String> =
         normalize(s).trim().split(' ').filter { it.isNotEmpty() }.toSet()

@@ -21,6 +21,7 @@ fun categoryLabel(category: ThreatCategory): String = when (category) {
     ThreatCategory.SHAMING_OR_IMAGES -> "Photo or shaming threat"
     ThreatCategory.LEGAL_INTIMIDATION -> "Legal threat"
     ThreatCategory.PAYMENT_PRESSURE -> "Payment pressure"
+    ThreatCategory.INTIMIDATION -> "Intimidation"
 }
 
 fun saveResultText(result: AddResult): String = when (result) {
