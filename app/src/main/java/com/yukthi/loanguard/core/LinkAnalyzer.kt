@@ -65,11 +65,7 @@ object LinkAnalyzer {
     // Starter lexicon (English, Romanised Hindi/Telugu, Hindi and Telugu script). Review with native speakers.
     private val rules = listOf(
         Rule("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT,
-            listOf("processing fee", "registration fee", "insurance fee", "advance fee", "pay first",
-                "\u092A\u094D\u0930\u094B\u0938\u0947\u0938\u093F\u0902\u0917 \u092B\u0940\u0938",
-                "\u092A\u094D\u0930\u094B\u0938\u0947\u0938\u093F\u0902\u0917 \u092B\u093C\u0940\u0938",
-                "\u0C2A\u0C4D\u0C30\u0C3E\u0C38\u0C46\u0C38\u0C3F\u0C02\u0C17\u0C4D \u0C2B\u0C40\u0C1C\u0C41",
-                "\u0C2A\u0C4D\u0C30\u0C3E\u0C38\u0C46\u0C38\u0C3F\u0C02\u0C17\u0C4D \u0C2B\u0C40")),
+            listOf("pay first")),
         Rule("OTP_REQUEST", 20,
             "Asks you to share an OTP. A genuine lender never needs your OTP in a message.",
             listOf("share otp", "send otp", "share your otp", "send your otp", "otp batao",
@@ -111,10 +107,21 @@ object LinkAnalyzer {
 
     // Phrases for OTP and contact demands that the fixed lists miss. Read only outside warning sentences.
     private val otpRequest = Regex(
-        "(?i)\\b(share|send|tell|give|forward|reply with)\\b[^.!?\\n]{0,25}?\\botp\\b|" +
+        "(?i)(?<!\\bwill )(?<!'ll )\\b(share|send|tell|give|forward|reply with)\\b[^.!?\\n]{0,25}?\\botp\\b|" +
             "\\botp\\b[^.!?\\n]{0,20}?\\b(batao|bataiye|bhejo|bhejiye|cheppandi|pampandi|share kar\\w*)\\b|" +
-            "ओटीपी[^.!?\u0964\\n]{0,20}?(भेज|बता)|ఓటీపీ[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)"
+            "ओटीपी[^.!?\u0964\\n]{0,20}?(भेज|बता)|ఓటీపీ[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)|" +
+            // Mixed messages: the word OTP in Latin letters with a Hindi, Telugu or Romanised request.
+            "(\\botp\\b|ओटीपी|ఓటీపీ)[^.!?\u0964\\n]{0,30}?(भेजें|भेजो|भेजिए|बताएं|बताएँ|बताओ|बताइए|दीजिए|दें|చెప్పండి|పంపండి|share చేయండి|" +
+            "\\bbhejein\\b|\\bbatayein\\b|\\bde do\\b|\\bdijiye\\b)|" +
+            "(भेजें|भेजो|बताएं|बताओ)[^.!?\u0964\\n]{0,20}?(\\botp\\b|ओटीपी)"
     )
+
+    // Unrequested "approved" or "credited" news, and KYC news, that push a link while naming nobody.
+    private val approvalNews = Regex(
+        "(?i)\\bloan\\b[^!?\\n]{0,60}?\\b(approved|sanctioned|pre-?approved)\\b|\\b(approved|sanctioned)\\b[^!?\\n]{0,40}?\\bloan\\b|" +
+            "(\u20B9|\\brs\\b\\.?)\\s*[\\d,]{4,}[^!?\\n]{0,30}?\\bcredited\\b|(लोन|ऋण)[^!?\u0964\\n]{0,30}?मंज[ूु]र|(రుణం|లోన్)[^!?\\n]{0,30}?మంజూర"
+    )
+    private val kycWord = Regex("(?i)\\bkyc\\b|केवाईसी|కేవైసీ")
     private val contactDemand = Regex(
         "(?i)\\bcontacts access\\b|" +
             "(कॉन्टैक्ट|गैलरी)[^.!?\u0964\\n]{0,30}?(अनुमति|इजाजत|इजाज़त|एक्सेस)|" +
@@ -164,8 +171,11 @@ object LinkAnalyzer {
             (offerWords.containsMatchIn(withoutLend) ||
                 findings.any { it.code == "INSTANT_HOOK" || it.code == "NO_DOCS" } || KnownLenders.find(nt) != null ||
                 directory?.findMentioned(input).orEmpty().isNotEmpty())
-        if (loanContext && findings.none { it.code == "ADVANCE_FEE" } &&
-            (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) {
+        // AdvanceFee already needs a fee word, so naming a loan is enough context for it.
+        val namesLoan = loanWords.any { TextNorm.containsPhrase(TextNorm.normalize(withoutLend), it) }
+        if (findings.none { it.code == "ADVANCE_FEE" } &&
+            ((loanContext && (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) ||
+                (namesLoan && AdvanceFee.demanded(demands)))) {
             findings.add(Finding("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT))
         }
 
@@ -213,6 +223,18 @@ object LinkAnalyzer {
             } else if (directory != null) {
                 findings.add(Finding("LENDER_UNVERIFIABLE", 0,
                     "Mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI's directory. Ask who exactly the lender is."))
+            }
+        }
+
+        val nobodyNamed = known == null && mentioned.isEmpty() && branded.isEmpty() && named == null && !lenderNamed
+        if (urls.isNotEmpty() && nobodyNamed) {
+            if (approvalNews.containsMatchIn(demands)) {
+                findings.add(Finding("APPROVAL_LINK_UNNAMED", 15,
+                    "Says money is approved or credited and pushes a link, but names no lender."))
+            }
+            if (kycWord.containsMatchIn(demands)) {
+                findings.add(Finding("KYC_LINK_UNNAMED", 15,
+                    "Talks about KYC and pushes a link, but names no bank or lender. Do not enter details there."))
             }
         }
 

@@ -316,3 +316,68 @@ MISS LG-035 [te-Latn] Dabbulu kattakapothe nee family ki photos pampistham. -> s
 MISS LG-037 [en] Pay your overdue loan or we will publish your private pictures. -> score 0 []
 MISS LG-030 [en] If you do not repay, we will edit your photos and send them to your contacts. -> score 0 []
 ```
+
+## Development-60: AFTER task 2
+Dev set: used for tuning. Mixed provenance: 28 synthetic, 14 public corpus rows, the rest reconstructions of public reports.
+Not independent. Real-world accuracy is unknown.
+```
+== Link Guard (flagged = MEDIUM or HIGH)
+denominators: 15 positives, 24 negatives
+all: caught 15/15 | false alarms 0/24
+by category:
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  scam_signal: caught 15/15 | false alarms 0/0
+by language:
+  en: caught 8/8 | false alarms 0/14
+  hi: caught 1/1 | false alarms 0/2
+  hi-Latn: caught 1/1 | false alarms 0/2
+  mixed-hi-en: caught 1/1 | false alarms 0/0
+  mixed-te-en: caught 1/1 | false alarms 0/2
+  te: caught 2/2 | false alarms 0/2
+  te-Latn: caught 1/1 | false alarms 0/2
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/9
+  reported reconstruction: caught 6/6 | false alarms 0/2
+  synthetic: caught 9/9 | false alarms 0/13
+
+Ambiguous (manual_review), excluded from both denominators:
+  LG-096 MEDIUM 25 [APPROVAL_LINK_UNNAMED, NO_LENDER_NAMED]
+  LG-094 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-093 LOW 15 [NAMED_APP_NOT_IN_DIRECTORY]
+  LG-092 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-091 LOW 10 [NO_LENDER_NAMED]
+  LG-095 LOW 0 [DIRECTORY_NAME_MATCH]
+
+== Threat Shield (flagged = threat)
+denominators: 15 positives, 45 negatives
+all: caught 15/15 | false alarms 0/45
+by category:
+  ambiguous: caught 0/0 | false alarms 0/6
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  harassment: caught 15/15 | false alarms 0/0
+  scam_signal: caught 0/0 | false alarms 0/15
+by language:
+  en: caught 9/9 | false alarms 0/28
+  hi: caught 2/2 | false alarms 0/3
+  hi-Latn: caught 1/1 | false alarms 0/3
+  mixed-hi-en: caught 0/0 | false alarms 0/1
+  mixed-te-en: caught 1/1 | false alarms 0/3
+  te: caught 1/1 | false alarms 0/4
+  te-Latn: caught 1/1 | false alarms 0/3
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/14
+  reported reconstruction: caught 9/9 | false alarms 0/9
+  synthetic: caught 6/6 | false alarms 0/22
+```
+
+### Task 2 decisions
+- Warnings now cancel only their own clause. A part that starts with "or"/"nor" stays part of the warning.
+- A bare "processing fee" no longer counts as a demand. It needs a fee word, an up-front word and a demand in one sentence.
+- Contact, family and photo wording is a threat only with coercive context (a condition on paying, a payment demand,
+  or harassment wording). Legal or payment-pressure wording in the same message also counts.
+- Ambiguous case LG-096 moved from LOW 10 to MEDIUM 25 because of the general "approved + link + nobody named" rule.
+  It was not tuned for.
+- New limits: the abuse list is short; a third-party ultimatum is matched only in the "... or pay the loan" shape.
+- The Day-3 `holdout.tsv` was not run or edited. Its Day-3 figures describe the old rules, not these.

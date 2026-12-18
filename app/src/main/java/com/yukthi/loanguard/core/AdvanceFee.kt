@@ -1,0 +1,31 @@
+package com.yukthi.loanguard.core
+
+/**
+ * "Pay something before you get the loan": a payment word, a word that puts it up front, and a demand,
+ * all in one sentence. A statement that only mentions a charge has no demand. The caller checks loan context.
+ */
+object AdvanceFee {
+    private val noun = Regex(
+        "(?i)\\b(fees?|charges?|deposit|payment|amount|tax|gst)\\b|(\u20B9|\\brs\\b\\.?|\\binr\\b)\\s*\\d|शुल्क|फीस|फ़ीस|రుసుము|ఫీజు|డిపాజిట్"
+    )
+
+    // "Pay before 5 July" is an ordinary reminder, so "before" must point at the loan being paid out.
+    private val upfront = Regex(
+        "(?i)\\b(advance|processing|registration|refundable|security|upfront|pehle|pahle|mundu|munde)\\b|" +
+            "\\bfirst\\b(?!\\s+(emi|installment|instalment|month|payment))|" +
+            "\\bbefore\\s+(we|approval|disbursal|disbursement|the loan|your loan|loan|release|releasing|processing|you get|funds)\\b|" +
+            "पहले|एडवांस|ముందు|అడ్వాన్స్|प्रोसेसिंग|ప్రాసెసింగ్"
+    )
+    private val demand = Regex(
+        "(?i)\\b(send|pay|transfer|remit|required|must|compulsory|mandatory|bhejo|bhejein|bhejiye|jama karo|jama karein|" +
+            "deni hogi|dena hoga|dena padega|bharna hoga|karna hoga|kattandi|kattali|chellinchandi|chellinchali)\\b|" +
+            "\\bthen\\b[^.!?\\n]{0,15}?\\b(money|loan|cash|amount)\\b|" +
+            "\\bdeposit (?=(rs|inr|\u20B9|the|a|an|\\d))|जमा करें|भेजें|देना होगा|चुकाना होगा|भरें|भरो|भरिए|చెల్లించాలి|చెల్లించండి|కట్టాలి|కట్టండి|pay చేయ"
+    )
+    private val sentenceEnd = Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
+
+    /** [demands] is the text with warning clauses already removed. */
+    fun demanded(demands: String): Boolean = demands.split(sentenceEnd).any {
+        noun.containsMatchIn(it) && upfront.containsMatchIn(it) && demand.containsMatchIn(it)
+    }
+}
