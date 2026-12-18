@@ -3,6 +3,7 @@
 
     <!-- Declared only so that LoanGuard's Device Scan has something to flag. The app never reads contacts
          or SMS, never draws over other apps and never installs anything. No INTERNET permission. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
