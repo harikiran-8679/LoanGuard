@@ -7,6 +7,7 @@ import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import com.yukthi.loanguard.core.ChatCapture
 import com.yukthi.loanguard.core.IncomingMessage
+import com.yukthi.loanguard.core.LineHistory
 import java.util.concurrent.Executors
 
 /**
@@ -15,6 +16,7 @@ import java.util.concurrent.Executors
  */
 class ThreatNotificationService : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val lineHistory = LineHistory()
 
     private class Read(val messages: List<IncomingMessage>, val conversation: String?, val history: Boolean)
 
@@ -37,7 +39,17 @@ class ThreatNotificationService : NotificationListenerService() {
         } catch (e: Exception) {
             return
         }
-        val threats = ChatCapture.threats(read.messages, sbn.postTime, read.history)
+        var messages = read.messages
+        var newLines = false
+        if (read.history) {
+            // Compare with this notification's earlier post, so only added lines are looked at.
+            val added = lineHistory.newLines(sbn.key, messages.map { it.text.orEmpty() })
+            if (added != null) {
+                newLines = true
+                messages = added.map { IncomingMessage(messages.first().sender, it) }
+            }
+        }
+        val threats = ChatCapture.threats(messages, sbn.postTime, read.history, newLines)
         if (threats.isEmpty()) return
 
         val appContext = applicationContext

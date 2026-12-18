@@ -5,8 +5,9 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import com.yukthi.loanguard.core.DIRECTORY_FILE
+import com.yukthi.loanguard.core.DirectoryLoad
 import com.yukthi.loanguard.core.InstalledApp
-import com.yukthi.loanguard.core.RbiDirectory
 import com.yukthi.loanguard.core.loadWithFallback
 
 /** Reads ONLY metadata the OS exposes: package name, label, install source, requested/granted permissions. */
@@ -61,12 +62,9 @@ object InstalledAppsReader {
     }
 }
 
-/** Loads the bundled RBI directory snapshot from assets/rbi_dla.csv. */
+/** Loads the bundled RBI directory snapshot from assets. */
 object DirectoryLoader {
-    fun load(context: Context): RbiDirectory = try {
-        val text = context.assets.open("rbi_dla.csv").bufferedReader(Charsets.UTF_8).use { it.readText() }
-        RbiDirectory.parseCsv(text)
-    } catch (e: Exception) {
-        RbiDirectory(emptyList())
+    fun load(context: Context): DirectoryLoad = DirectoryLoad.from {
+        context.assets.open(DIRECTORY_FILE).bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 }

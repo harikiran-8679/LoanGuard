@@ -7,6 +7,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -15,8 +16,20 @@ import javax.crypto.spec.GCMParameterSpec
 sealed interface ReadResult {
     data object Empty : ReadResult
     data class Ok(val text: String) : ReadResult
+
+    /** Could not be read this time. Nothing is known to be wrong with the file. */
+    data object TemporaryFailure : ReadResult
+
+    /** The file is damaged: the key is present and the content does not check out. */
     data object Corrupted : ReadResult
+
+    /** The file exists but its key does not, for example on a restored phone. */
+    data object KeyLost : ReadResult
 }
+
+/** Only a failed authentication tag proves damage. Every other error may pass. */
+fun decryptFailure(error: Exception): ReadResult =
+    if (error is AEADBadTagException) ReadResult.Corrupted else ReadResult.TemporaryFailure
 
 /**
  * Evidence file encrypted with a non-exportable AES-256-GCM key held in AndroidKeyStore.
@@ -27,6 +40,7 @@ object SecureStorage {
     private const val KEY_ALIAS = "loanguard_evidence_key"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val FILE_NAME = "evidence.bin"
+    private const val DAMAGED = ".damaged-"
     private const val IV_BYTES = 12
     private const val TAG_BITS = 128
 
@@ -59,21 +73,38 @@ object SecureStorage {
     }
 
     /** Never creates a key and never changes the file. */
-    fun read(context: Context): ReadResult {
-        val file = File(context.filesDir, FILE_NAME)
+    fun read(context: Context): ReadResult = readFile(File(context.filesDir, FILE_NAME))
+
+    private fun readFile(file: File): ReadResult {
         if (!file.exists()) return ReadResult.Empty
         return try {
             val data = file.readBytes()
-            val key = existingKey()
-            if (key == null || data.size <= IV_BYTES) return ReadResult.Corrupted
+            val key = existingKey() ?: return ReadResult.KeyLost
+            if (data.size < IV_BYTES + TAG_BITS / 8) return ReadResult.Corrupted
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, data, 0, IV_BYTES))
             val plain = cipher.doFinal(data, IV_BYTES, data.size - IV_BYTES)
             ReadResult.Ok(String(plain, Charsets.UTF_8))
         } catch (e: Exception) {
-            ReadResult.Corrupted
+            decryptFailure(e)
         }
     }
+
+    /** Sets the unreadable or changed file aside. It is never removed automatically. */
+    fun quarantine(context: Context, stamp: Long): String? {
+        val file = File(context.filesDir, FILE_NAME)
+        val name = "$FILE_NAME$DAMAGED$stamp"
+        return if (file.renameTo(File(context.filesDir, name))) name else null
+    }
+
+    fun damagedNames(context: Context): List<String> =
+        context.filesDir.list().orEmpty().filter { it.startsWith(FILE_NAME + DAMAGED) }.sorted()
+
+    fun readDamaged(context: Context, name: String): ReadResult = readFile(File(context.filesDir, name))
+
+    /** Only after the user has confirmed the files by name. */
+    fun deleteDamaged(context: Context): Boolean =
+        damagedNames(context).map { File(context.filesDir, it).delete() }.all { it }
 
     /** Only for an explicit "Delete all" by the user. */
     fun delete(context: Context): Boolean {

@@ -1,5 +1,24 @@
 package com.yukthi.loanguard.core
 
+/** The bundled snapshot and the day it was downloaded from RBI's site. */
+const val DIRECTORY_FILE = "rbi_dla.csv"
+const val DIRECTORY_SNAPSHOT_DATE = "18 Dec 2026"
+
+enum class DirectoryStatus { LOADED, EMPTY, FAILED }
+
+/** [directory] is null unless something was loaded, so a failure can never count against an app. */
+class DirectoryLoad(val status: DirectoryStatus, val directory: RbiDirectory?) {
+    companion object {
+        fun from(read: () -> String): DirectoryLoad = try {
+            val parsed = RbiDirectory.parseCsv(read())
+            if (parsed.entries.isEmpty()) DirectoryLoad(DirectoryStatus.EMPTY, null)
+            else DirectoryLoad(DirectoryStatus.LOADED, parsed)
+        } catch (e: Exception) {
+            DirectoryLoad(DirectoryStatus.FAILED, null)
+        }
+    }
+}
+
 data class DirectoryEntry(val appName: String, val lender: String, val packageName: String = "")
 
 /**

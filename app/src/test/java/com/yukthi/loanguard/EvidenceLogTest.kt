@@ -50,9 +50,9 @@ class EvidenceLogTest {
     fun longTextIsLimitedAndStillDeduplicated() {
         val log = EvidenceLog(FakeStore())
         assertEquals(AddResult.Saved, log.add("manual", "a".repeat(5000), 1L))
-        assertEquals(2000, log.state.value.records[0].text.length)
+        assertEquals("a".repeat(2000) + "\n[truncated: original 5000 characters]", log.state.value.records[0].text)
         assertNotEquals(AddResult.Saved, log.add("manual", "a".repeat(5000), 2L))
-        assertEquals(1999, EvidenceLog.limit("a".repeat(1999) + "\uD83D\uDE00").length)
+        assertEquals(1999, EvidenceLog.limit("a".repeat(1999) + "\uD83D\uDE00").substringBefore('\n').length)
     }
 
     @Test

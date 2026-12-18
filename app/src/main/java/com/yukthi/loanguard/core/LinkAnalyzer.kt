@@ -133,7 +133,9 @@ object LinkAnalyzer {
 
     private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS")
 
-    fun analyze(raw: String, directory: RbiDirectory? = null): RiskResult {
+    fun analyze(raw: String, rbi: RbiDirectory? = null): RiskResult {
+        // A directory that did not load says nothing about any name.
+        val directory = rbi?.takeIf { it.entries.isNotEmpty() }
         val input = TextNorm.clean(raw)
         val findings = ArrayList<Finding>()
         val nt = TextNorm.normalize(input)

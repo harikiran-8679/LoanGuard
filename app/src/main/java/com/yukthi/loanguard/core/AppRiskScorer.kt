@@ -46,7 +46,9 @@ object AppRiskScorer {
         return loanSubstrings.any { text.contains(it) } || TextNorm.tokens(text).any { it in loanTokens }
     }
 
-    fun assess(app: InstalledApp, directory: RbiDirectory?): AppReport {
+    fun assess(app: InstalledApp, rbi: RbiDirectory?): AppReport {
+        // A directory that did not load says nothing about any app.
+        val directory = rbi?.takeIf { it.entries.isNotEmpty() }
         val pkgMatch = directory?.findByPackage(app.packageName).orEmpty()
         val loanLike = isLoanLike(app.label, app.packageName) || pkgMatch.isNotEmpty() ||
             (directory != null && directory.find(app.label).isNotEmpty())

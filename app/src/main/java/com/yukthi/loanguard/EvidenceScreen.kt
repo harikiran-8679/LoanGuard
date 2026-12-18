@@ -50,13 +50,16 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceRecord
+import com.yukthi.loanguard.core.RbiDirectory
 import com.yukthi.loanguard.core.LockState
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.ThreatClassifier
 import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -78,7 +81,7 @@ private fun SecureWindow() {
 
 /** The tab: secure window always, content only when unlocked. */
 @Composable
-fun EvidenceScreen() {
+fun EvidenceScreen(directory: RbiDirectory?) {
     SecureWindow()
     val context = LocalContext.current
     val activity = context.findActivity() as? FragmentActivity
@@ -99,11 +102,11 @@ fun EvidenceScreen() {
 
     // Show nothing until it is known whether this phone has a screen lock.
     if (!checked || activity == null) return
-    if (lock.contentVisible) EvidenceContent(lock) else LockCard(activity)
+    if (lock.contentVisible) EvidenceContent(lock, directory) else LockCard(activity)
 }
 
 @Composable
-private fun EvidenceContent(lock: LockState) {
+private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by remember { EvidenceRepository.state(context) }.collectAsState()
@@ -117,15 +120,29 @@ private fun EvidenceContent(lock: LockState) {
     var exporting by remember { mutableStateOf(false) }
     var confirmSave by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmDamaged by remember { mutableStateOf(false) }
     val dropped by remember { EvidenceRepository.dropped(context) }.collectAsState()
 
-    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { EvidenceRepository.load(context) } }
+    // Damage is acted on only after it is seen twice, a few seconds apart.
+    fun reload() {
+        scope.launch(Dispatchers.IO) {
+            EvidenceRepository.load(context)
+            if (EvidenceRepository.needsConfirmation(context)) {
+                delay(EvidenceLog.CONFIRM_MILLIS + 200)
+                EvidenceRepository.load(context)
+            }
+        }
+    }
+    LaunchedEffect(Unit) { reload() }
 
     // The user turns access on in system settings, so check again on return.
     val activity = context.findActivity()
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) accessOn = hasNotificationAccess(context)
+            if (event == Lifecycle.Event.ON_RESUME) {
+                accessOn = hasNotificationAccess(context)
+                reload()
+            }
         }
         activity?.lifecycle?.addObserver(observer)
         onDispose { activity?.lifecycle?.removeObserver(observer) }
@@ -142,13 +159,17 @@ private fun EvidenceContent(lock: LockState) {
         }
     }
 
-    fun export() {
+    /** Exports the current records, or those of a set-aside file named [damagedName]. */
+    fun export(damagedName: String? = null) {
         exporting = true
         exportMessage = null
         val snapshot = state
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
+                val old = damagedName?.let { EvidenceRepository.damagedRecords(context, it) }
+                if (damagedName == null) PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
+                else if (old == null) ExportResult.Failed("This damaged file cannot be read, so it cannot be exported.")
+                else PdfExporter.export(context, old, EvidenceChain.verify(old))
             }
             exporting = false
             when (result) {
@@ -172,7 +193,24 @@ private fun EvidenceContent(lock: LockState) {
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { IntegrityCard(state) }
+        item { IntegrityCard(state, onRetry = { reload() }) }
+
+        if (state.damaged.isNotEmpty()) {
+            item {
+                Section("Damaged file kept") {
+                    Text(
+                        "Your saved evidence could not be read. The damaged file was kept. New evidence is saved to a new record list.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    for (name in state.damaged) {
+                        Muted(name)
+                        TextButton(onClick = { export(name) }, enabled = !exporting) {
+                            Text("Export its records, if readable")
+                        }
+                    }
+                }
+            }
+        }
 
         item {
             if (lock.hasAuthenticator) {
@@ -274,10 +312,11 @@ private fun EvidenceContent(lock: LockState) {
                 ) { Text("Save as evidence", fontWeight = FontWeight.SemiBold) }
                 if (!state.canAppend) {
                     Muted(
-                        if (state.status == RepoStatus.Corrupted)
-                            "New messages cannot be saved while the file is unreadable. Delete all to start again."
-                        else
-                            "New messages cannot be added to changed records. Export a PDF first, then use Delete all to start again."
+                        when (state.status) {
+                            RepoStatus.Unavailable -> "Saved evidence is temporarily unavailable. Try again."
+                            RepoStatus.Corrupted -> "New messages cannot be saved while the file is unreadable."
+                            else -> "New messages cannot be added to changed records."
+                        }
                     )
                 }
                 saveMessage?.let { Muted(it) }
@@ -295,15 +334,15 @@ private fun EvidenceContent(lock: LockState) {
                 exportMessage?.let { Muted(it) }
                 TextButton(
                     onClick = { confirmDelete = true },
-                    enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted
+                    enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()
                 ) { Text("Delete all") }
             }
         }
 
-        if (state.records.isEmpty() && state.status != RepoStatus.Corrupted) {
+        if (state.records.isEmpty() && state.status == RepoStatus.Empty) {
             item { Muted("Nothing is saved yet. If a threatening message arrives, you can keep a record of it here.") }
         }
-        items(state.records.asReversed(), key = { it.index }) { RecordCard(it) }
+        items(state.records.asReversed(), key = { it.index }) { RecordCard(it, directory) }
     }
 
     if (confirmSave) {
@@ -331,10 +370,28 @@ private fun EvidenceContent(lock: LockState) {
                             EvidenceRepository.clearAll(context)
                         }
                         exportMessage = if (cleared) null else "Could not delete the file. Try again."
+                        if (cleared && state.damaged.isNotEmpty()) confirmDamaged = true
                     }
                 }) { Text("Delete all", color = riskFg(RiskLevel.HIGH)) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+        )
+    }
+    if (confirmDamaged) {
+        AlertDialog(
+            onDismissRequest = { confirmDamaged = false },
+            title = { Text("Also delete damaged copies?") },
+            text = { Text("These files will be removed for good:\n" + state.damaged.joinToString("\n")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDamaged = false
+                    scope.launch {
+                        val done = withContext(Dispatchers.IO) { EvidenceRepository.deleteDamaged(context) }
+                        exportMessage = if (done) null else "Could not delete the file. Try again."
+                    }
+                }) { Text("Delete copies", color = riskFg(RiskLevel.HIGH)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDamaged = false }) { Text("Keep them") } }
         )
     }
 }
@@ -356,10 +413,16 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun IntegrityCard(state: RepoState) {
+private fun IntegrityCard(state: RepoState, onRetry: () -> Unit) {
     val unreadable = state.status == RepoStatus.Corrupted
-    val level = if (unreadable || !state.chainIntact) RiskLevel.HIGH else RiskLevel.LOW
+    val unavailable = state.status == RepoStatus.Unavailable
+    val level = when {
+        unreadable || !state.chainIntact -> RiskLevel.HIGH
+        unavailable -> RiskLevel.MEDIUM
+        else -> RiskLevel.LOW
+    }
     val badge = when {
+        unavailable -> "Temporarily unavailable"
         unreadable -> "File unreadable"
         !state.chainIntact -> "Chain broken: records were changed"
         else -> "Chain intact"
@@ -369,8 +432,11 @@ private fun IntegrityCard(state: RepoState) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = riskFg(level))
-        if (unreadable) {
-            Text("The saved file could not be read. It has been left as it is.", style = MaterialTheme.typography.bodyMedium)
+        if (unavailable) {
+            Text("Saved evidence is temporarily unavailable. Try again.", style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onRetry) { Text("Try again") }
+        } else if (unreadable) {
+            Text("The saved file could not be read. Checking again.", style = MaterialTheme.typography.bodyMedium)
         } else {
             Text(
                 if (state.records.size == 1) "1 record" else "${state.records.size} records",
@@ -389,8 +455,8 @@ private fun Chip(text: String, background: Color, foreground: Color) {
 }
 
 @Composable
-private fun RecordCard(record: EvidenceRecord) {
-    val info = remember(record.hash) { details(record) }
+private fun RecordCard(record: EvidenceRecord, directory: RbiDirectory?) {
+    val info = remember(record.hash) { details(record, directory) }
     var expanded by remember(record.hash) { mutableStateOf(false) }
     var long by remember(record.hash) { mutableStateOf(false) }
     Column(
@@ -399,9 +465,14 @@ private fun RecordCard(record: EvidenceRecord) {
     ) {
         Muted(formatIst(record.timestampMillis))
         Text(
-            if (record.source == MANUAL_SOURCE) "Added by hand" else record.source,
+            when (record.source) {
+                MANUAL_SOURCE -> "Added by hand"
+                LINK_GUARD_SOURCE -> "Saved from Link Guard"
+                else -> record.source
+            },
             fontWeight = FontWeight.SemiBold
         )
+        if (info.categories.isNotEmpty()) Muted(REANALYSED)
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),

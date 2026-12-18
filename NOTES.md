@@ -381,3 +381,18 @@ by provenance:
   It was not tuned for.
 - New limits: the abuse list is short; a third-party ultimatum is matched only in the "... or pay the loan" shape.
 - The Day-3 `holdout.tsv` was not run or edited. Its Day-3 figures describe the old rules, not these.
+
+### Task 3 decisions
+- Truncated records keep 2,000 characters of the message plus the note, so the stored text is slightly longer than
+  2,000. Two older tests were updated for this.
+- Damage is acted on only after two reads at least 3 seconds apart. Then the file becomes
+  `evidence.bin.damaged-<time>` and a new list starts. For a broken chain, the old records can be exported from that
+  copy at any time; capture is not held back until the export.
+- Repeats: one plain notification repeats only within 10 minutes. Inbox lines are compared with the earlier post of
+  the same notification, using digests kept in memory (100 notifications at most).
+- Remaining uncertainty: identical lines inside the very first post seen for a notification are saved once; after a
+  restart a real identical line within 24 hours is treated as a re-post; an app that reuses one notification for
+  different chats could look like new lines.
+- A "sender: " prefix is removed before reanalysis. A message with no sender that itself starts with "word: " loses
+  that part for the tags only; the stored text is unchanged.
+- Manual checks still needed on a phone: stale result notice, damaged-file card, both Delete all dialogs.

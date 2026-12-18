@@ -60,7 +60,10 @@ import androidx.compose.ui.unit.dp
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.AppRiskScorer
 import com.yukthi.loanguard.core.LinkAnalyzer
-import com.yukthi.loanguard.core.RbiDirectory
+import com.yukthi.loanguard.core.CheckView
+import com.yukthi.loanguard.core.DIRECTORY_SNAPSHOT_DATE
+import com.yukthi.loanguard.core.DirectoryLoad
+import com.yukthi.loanguard.core.checkView
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.RiskResult
 import com.yukthi.loanguard.ui.theme.LoanGuardTheme
@@ -115,7 +118,7 @@ class MainActivity : FragmentActivity() {
 @Composable
 fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
     val context = LocalContext.current
-    val directory = remember { DirectoryLoader.load(context) }
+    val rbi = remember { DirectoryLoader.load(context) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // Link Guard state lives here so it survives tab changes, rotation and process death.
     var text by rememberSaveable { mutableStateOf("") }
@@ -147,13 +150,13 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
             Header()
             when (tab) {
                 0 -> LinkGuardScreen(
-                    directory, text, checked, truncated,
+                    rbi, text, checked, truncated,
                     onText = { setText(it) },
                     onCheck = { checked = text },
                     onClear = { setText(""); checked = null }
                 )
-                1 -> DeviceScanScreen(directory)
-                else -> EvidenceScreen()
+                1 -> DeviceScanScreen(rbi)
+                else -> EvidenceScreen(rbi.directory)
             }
         }
     }
@@ -213,7 +216,7 @@ fun TabPill(label: String, active: Boolean, onClick: () -> Unit, modifier: Modif
 
 @Composable
 fun LinkGuardScreen(
-    directory: RbiDirectory,
+    rbi: DirectoryLoad,
     text: String,
     checked: String?,
     truncated: Boolean,
@@ -221,7 +224,8 @@ fun LinkGuardScreen(
     onCheck: () -> Unit,
     onClear: () -> Unit
 ) {
-    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, directory) } }
+    val view = checkView(text, checked)
+    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, rbi.directory) } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -259,16 +263,15 @@ fun LinkGuardScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        // A verdict is shown only for the exact text it was made from.
         val r = result
-        if (r != null) {
+        if (view == CheckView.STALE) {
+            Text("Press Check to update", style = MaterialTheme.typography.bodyMedium)
+        } else if (r != null) {
             if (r.loanRelated) ResultCard(r) else NotLoanCard()
             if (r.level == RiskLevel.HIGH && checked != null) SaveAsEvidence(checked)
         }
-        Text(
-            "RBI directory snapshot: ${directory.entries.size} apps loaded",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        DirectoryNote(rbi)
     }
 }
 
@@ -298,7 +301,7 @@ fun SaveAsEvidence(message: String) {
 // ---------------------------------------------------------------- Device Scan
 
 @Composable
-fun DeviceScanScreen(directory: RbiDirectory) {
+fun DeviceScanScreen(rbi: DirectoryLoad) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reports by remember { mutableStateOf<List<AppReport>?>(null) }
@@ -328,7 +331,7 @@ fun DeviceScanScreen(directory: RbiDirectory) {
                             scope.launch {
                                 reports = withContext(Dispatchers.IO) {
                                     try {
-                                        AppRiskScorer.scan(InstalledAppsReader.read(context), directory)
+                                        AppRiskScorer.scan(InstalledAppsReader.read(context), rbi.directory)
                                     } catch (e: Exception) {
                                         null
                                     }
@@ -347,6 +350,7 @@ fun DeviceScanScreen(directory: RbiDirectory) {
                     message?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    DirectoryNote(rbi)
                 }
             }
             items(reports.orEmpty()) { r -> AppCard(r) }
@@ -355,6 +359,17 @@ fun DeviceScanScreen(directory: RbiDirectory) {
 }
 
 // ---------------------------------------------------------------- shared pieces
+
+@Composable
+fun DirectoryNote(rbi: DirectoryLoad) {
+    val count = rbi.directory?.entries?.size
+    Text(
+        if (count == null) "RBI directory could not be loaded"
+        else "RBI directory snapshot: $count apps (downloaded $DIRECTORY_SNAPSHOT_DATE)",
+        style = MaterialTheme.typography.bodySmall,
+        color = if (count == null) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
 
 fun levelWord(level: RiskLevel): String = when (level) {
     RiskLevel.HIGH -> "High risk"

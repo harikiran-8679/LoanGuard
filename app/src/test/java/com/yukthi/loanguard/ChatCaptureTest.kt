@@ -94,7 +94,8 @@ class ChatCaptureTest {
         // "Agent: " is 7 characters, so the emoji straddles the 2,000 character limit.
         val long = THREAT + " " + "a".repeat(1999 - 7 - THREAT.length - 1) + "\uD83D\uDE00 tail"
         log.capture(listOf(msg(long, 1)), 10)
-        val stored = log.state.value.records[0].text
+        // The note about what was cut follows on its own line.
+        val stored = log.state.value.records[0].text.substringBefore('\n')
         assertEquals(1999, stored.length)
         assertFalse(stored.last().isHighSurrogate())
     }
