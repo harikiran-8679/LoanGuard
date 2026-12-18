@@ -2,8 +2,8 @@ package com.yukthi.loanguard
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,7 +55,7 @@ import com.yukthi.loanguard.ui.theme.LoanGuardTheme
 import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Text shared from WhatsApp/SMS/browser via the system share sheet.
@@ -71,6 +73,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         restartCaptureIfStopped(this)
     }
+
+    override fun onStop() {
+        super.onStop()
+        // A rotation recreates the screen; that is not the user leaving.
+        if (!isChangingConfigurations) EvidenceLock.lock()
+    }
 }
 
 // ---------------------------------------------------------------- shell
@@ -79,10 +87,15 @@ class MainActivity : ComponentActivity() {
 fun LoanGuardApp(sharedText: String) {
     val context = LocalContext.current
     val directory = remember { DirectoryLoader.load(context) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = { BottomTabs(tab) { tab = it } }
+        bottomBar = {
+            BottomTabs(tab) {
+                if (it != 2) EvidenceLock.lock()
+                tab = it
+            }
+        }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             Header()

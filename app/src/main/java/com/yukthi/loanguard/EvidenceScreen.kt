@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -46,9 +48,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.yukthi.loanguard.core.EvidenceRecord
+import com.yukthi.loanguard.core.LockState
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.ThreatClassifier
 import com.yukthi.loanguard.ui.theme.riskBg
@@ -73,9 +77,34 @@ private fun SecureWindow() {
     }
 }
 
+/** The tab: secure window always, content only when unlocked. */
 @Composable
 fun EvidenceScreen() {
     SecureWindow()
+    val context = LocalContext.current
+    val activity = context.findActivity() as? FragmentActivity
+    val lock by EvidenceLock.state.collectAsState()
+    var checked by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        EvidenceLock.refresh(context)
+        checked = true
+    }
+    DisposableEffect(activity) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) EvidenceLock.refresh(context)
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose { activity?.lifecycle?.removeObserver(observer) }
+    }
+
+    // Show nothing until it is known whether this phone has a screen lock.
+    if (!checked || activity == null) return
+    if (lock.contentVisible) EvidenceContent(lock) else LockCard(activity)
+}
+
+@Composable
+private fun EvidenceContent(lock: LockState) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by remember { EvidenceRepository.state(context) }.collectAsState()
@@ -145,6 +174,24 @@ fun EvidenceScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { IntegrityCard(state) }
+
+        item {
+            if (lock.hasAuthenticator) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Require unlock")
+                    Switch(
+                        checked = lock.requireUnlock,
+                        onCheckedChange = { EvidenceLock.setRequireUnlock(context, it) }
+                    )
+                }
+            } else {
+                NoScreenLockCard()
+            }
+        }
 
         if (dropped > 0) {
             item {
