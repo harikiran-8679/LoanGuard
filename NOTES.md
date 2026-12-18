@@ -221,3 +221,8 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 - Verified on the emulator (API 37): share with the app closed and open, subject only, empty share, 100,000
   characters, rotation, process death (`run-as ... kill -9`), "Review app", font scale 1.3, dark theme.
 - Not verified: the per-package fallback in the scan on a real phone (unit-tested only); missing settings screens.
+
+## G. Measurements
+- `tools/measure.sh` uses `am instrument`, not `connectedAndroidTest`, which would uninstall the app and erase evidence.
+- It was run once on the emulator to check that it works (4 tests passed, including the 500-record export). Emulator
+  figures are not recorded as measurements.

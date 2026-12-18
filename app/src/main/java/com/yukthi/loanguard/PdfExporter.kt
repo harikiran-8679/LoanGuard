@@ -53,6 +53,18 @@ object PdfExporter {
         }
     }
 
+    /** Writes the report to [out] and returns the number of pages. */
+    fun write(records: List<EvidenceRecord>, chainIntact: Boolean, out: OutputStream): Int {
+        val document = PdfDocument()
+        return try {
+            Writer(document).write(records, chainIntact)
+            document.writeTo(out)
+            document.pages.size
+        } finally {
+            document.close()
+        }
+    }
+
     /** Removes the temporary copies made for sharing below API 29. */
     fun deleteCached(context: Context) {
         File(context.cacheDir, "exports").deleteRecursively()
