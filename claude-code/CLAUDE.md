@@ -32,3 +32,18 @@ Plain language a worried borrower understands. No emojis, no clutter, no new col
 - Build (`./gradlew assembleDebug`) after each task. Fix every compile error and new lint error before moving on.
 - Core logic changes need a test. `test/CoreSelfTest.kt` is a plain `main` harness; if the project has no place for it, port the checks to JUnit under `app/src/test`.
 - If something is ambiguous, pick the safest reasonable option, write it down in `NOTES.md`, and continue. Do not stop to ask unless it blocks the build.
+
+## What already exists (done, tested, do not rewrite without a test)
+- **Link Guard**: explainable text analysis of pasted/shared messages. Never opens links. Score: LOW <20, MEDIUM 20-59, HIGH 60+.
+  English, Romanised, Hindi and Telugu rules (`IndicSignals` checks word groups inside one sentence). Informational findings have 0 points.
+- **Device Scan**: installed apps with install source and permissions; matches the RBI directory by package ID first, then by name.
+  Generic directory names such as "Personal Loan" are ignored on purpose.
+- **Evidence**: Keystore AES-GCM file, hash chain (`EvidenceChain`, `EvidenceCodec`), notification listener that saves only threats, manual add, PDF export.
+- **RBI directory**: `assets/rbi_dla.csv` (lender, app, package), snapshot of RBI's public list. RBI does not validate it. A missing name is a signal, not proof.
+- Honest limits that must stay stated: keyword-based detection (not AI/ML); chat apps only through notifications; the hash chain does not detect removal of the newest records;
+  times come from the phone's clock.
+
+## Evaluation rules (Day 3 onward)
+- Test data is synthetic. Accuracy numbers live only in NOTES.md and README, always with: "Measured on a synthetic test set written by the team, not on real messages."
+- Tune rules on the dev set only. Never edit or tune on the holdout set.
+- Never show an accuracy number in the app UI.
