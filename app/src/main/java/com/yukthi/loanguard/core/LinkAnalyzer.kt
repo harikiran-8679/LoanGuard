@@ -205,9 +205,13 @@ object LinkAnalyzer {
         val branded = named?.let { directory?.findByBrand(it) }.orEmpty()
         val known = KnownLenders.find(nt)
         if (mentioned.isNotEmpty() || branded.isNotEmpty()) {
-            val m = (mentioned + branded).first()
+            val matches = mentioned + branded
+            val name = matches.first().appName
+            val same = matches.filter { it.appName.equals(name, ignoreCase = true) }
+            val who = (if (severalLenders(same)) "lenders: " else "lender: ") + lenderList(same)
             findings.add(Finding("DIRECTORY_NAME_MATCH", 0,
-                "The name \"${m.appName}\" appears in the bundled RBI directory (lender: ${m.lender}). " +
+                (if (severalLenders(same)) "Name matches several lenders: " else "Name matches: ") +
+                    "\"$name\" appears in the bundled RBI directory ($who). A match does not mean it is safe. " +
                     "Fake apps copy real names, so only trust it if the link goes to that lender's official page or store listing."))
         } else if (loanOffer) {
             if (known != null) {

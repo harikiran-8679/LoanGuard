@@ -114,6 +114,8 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     var accessOn by remember { mutableStateOf(hasNotificationAccess(context)) }
     val running by CaptureStatus.running.collectAsState()
     var settingsMessage by remember { mutableStateOf<String?>(null) }
+    var shown by remember { mutableStateOf(0) }
+    var watching by remember { mutableStateOf(WatchedApps.get(context).watched.isNotEmpty()) }
     var text by remember { mutableStateOf("") }
     var saveMessage by remember { mutableStateOf<String?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
@@ -141,6 +143,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 accessOn = hasNotificationAccess(context)
+                shown++
                 reload()
             }
         }
@@ -249,6 +252,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 Text(
                     when {
                         !accessOn -> "Notification access is off"
+                        running && !watching -> "Capture is on, but no apps are chosen"
                         running -> "Capture is running"
                         else -> "Access is on but capture is not running"
                     },
@@ -271,6 +275,15 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 settingsMessage?.let { Muted(it) }
             }
         }
+
+        item {
+            Section("Apps to watch") {
+                AppsToWatch(shown) { watching = WatchedApps.get(context).watched.isNotEmpty() }
+            }
+        }
+
+        // The list below opens in place; export is on this screen already.
+        item { WhatToDoButton(onEvidence = {}) }
 
         item {
             Section("Keep capture alive") {
@@ -493,5 +506,6 @@ private fun RecordCard(record: EvidenceRecord, directory: RbiDirectory?) {
         if (long) {
             TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Show less" else "Show more") }
         }
+        WhatToDoButton(onEvidence = {})
     }
 }

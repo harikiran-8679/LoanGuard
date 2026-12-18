@@ -153,7 +153,8 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
                     rbi, text, checked, truncated,
                     onText = { setText(it) },
                     onCheck = { checked = text },
-                    onClear = { setText(""); checked = null }
+                    onClear = { setText(""); checked = null },
+                    onEvidence = { tab = 2 }
                 )
                 1 -> DeviceScanScreen(rbi)
                 else -> EvidenceScreen(rbi.directory)
@@ -222,7 +223,8 @@ fun LinkGuardScreen(
     truncated: Boolean,
     onText: (String) -> Unit,
     onCheck: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onEvidence: () -> Unit
 ) {
     val view = checkView(text, checked)
     val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, rbi.directory) } }
@@ -269,7 +271,10 @@ fun LinkGuardScreen(
             Text("Press Check to update", style = MaterialTheme.typography.bodyMedium)
         } else if (r != null) {
             if (r.loanRelated) ResultCard(r) else NotLoanCard()
-            if (r.level == RiskLevel.HIGH && checked != null) SaveAsEvidence(checked)
+            if (r.level == RiskLevel.HIGH && checked != null) {
+                SaveAsEvidence(checked)
+                WhatToDoButton(onEvidence)
+            }
         }
         DirectoryNote(rbi)
     }

@@ -22,6 +22,13 @@ class ThreatNotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         CaptureStatus.set(true)
+        // Package names only, so apps already showing a notification can be offered.
+        try {
+            val list = WatchedApps.get(this)
+            activeNotifications?.forEach { if (it.packageName != packageName) list.noteSeen(it.packageName) }
+        } catch (e: Exception) {
+            // The list fills up as notifications arrive.
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -29,7 +36,11 @@ class ThreatNotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (sbn == null || sbn.packageName == packageName || sbn.isOngoing) return
+        if (sbn == null || sbn.packageName == packageName) return
+        // Apps the user has not chosen are dropped here, before any of their text is looked at.
+        val watch = WatchedApps.get(this)
+        watch.noteSeen(sbn.packageName)
+        if (!watch.isWatched(sbn.packageName) || sbn.isOngoing) return
         val notification = sbn.notification ?: return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 

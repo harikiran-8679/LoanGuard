@@ -84,19 +84,26 @@ object AppRiskScorer {
         if (loanLike && directory != null) {
             val found = if (pkgMatch.isNotEmpty()) pkgMatch else directory.find(app.label)
             val withPkg = found.filter { it.packageName.isNotEmpty() }
+            val who = (if (severalLenders(found)) "lenders: " else "lender: ") + lenderList(found)
+            val unknown = if (found.any { it.packageName.isEmpty() }) " The directory lists no package ID here: package unknown." else ""
             if (pkgMatch.isNotEmpty()) {
                 findings.add(Finding("IN_DIRECTORY", 0,
-                    "Package ID matches an app in the RBI directory snapshot (lender: ${found.first().lender})."))
+                    "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe."))
             } else if (found.isNotEmpty() && withPkg.size == found.size) {
                 findings.add(Finding("NAME_COPY_DIFFERENT_PACKAGE", if (outsideStore) 35 else 15,
-                    "Has the same name as ${found.first().appName} in the RBI directory, but a different package ID. " +
+                    "Name matches ${found.first().appName} in the RBI directory, but the package ID differs ($who). " +
                         "It may be an imitation."))
             } else if (found.isEmpty()) {
                 findings.add(Finding("NOT_IN_DIRECTORY", 25,
                     "Not found in the bundled RBI directory snapshot. This is a signal, not proof."))
+            } else if (severalLenders(found)) {
+                findings.add(Finding("NAME_MATCH_SEVERAL_LENDERS", 0,
+                    "Name matches several lenders in the RBI directory snapshot ($who).$unknown " +
+                        "A match does not mean the app is safe."))
             } else {
                 findings.add(Finding("IN_DIRECTORY", 0,
-                    "Listed in the RBI directory snapshot under lender: ${found.first().lender}. Check the app's publisher matches."))
+                    "Name matches the RBI directory snapshot, package differs or unknown ($who).$unknown " +
+                        "A match does not mean the app is safe."))
             }
         }
         return AppReport(app, RiskResult.from(findings), loanLike)

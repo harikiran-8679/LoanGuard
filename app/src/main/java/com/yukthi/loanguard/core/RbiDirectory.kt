@@ -25,6 +25,15 @@ data class DirectoryEntry(val appName: String, val lender: String, val packageNa
  * Bundled snapshot of RBI's public directory of Digital Lending Apps.
  * RBI shows this data "as is" from lenders; a missing name is a signal, never proof.
  */
+/** Up to three different lenders behind matching rows, so no single one is picked silently. */
+fun lenderList(matches: List<DirectoryEntry>): String {
+    val lenders = matches.map { it.lender }.distinct()
+    val shown = lenders.take(3).joinToString("; ")
+    return if (lenders.size > 3) "$shown; and ${lenders.size - 3} more" else shown
+}
+
+fun severalLenders(matches: List<DirectoryEntry>): Boolean = matches.map { it.lender }.distinct().size > 1
+
 class RbiDirectory(val entries: List<DirectoryEntry>) {
     private class Indexed(val norm: String, val tokens: Set<String>, val entry: DirectoryEntry)
 
