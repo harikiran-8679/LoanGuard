@@ -29,6 +29,15 @@ Looks at installed apps: where each came from and which permissions it has. It n
 - Compares package IDs and names with the directory snapshot, including same-name copies.
 - **Review app** opens the phone's settings page for a flagged app, where it can be uninstalled.
 
+### Apps to watch
+Nothing is watched until you choose. Under **Evidence > Apps to watch**, tick each app LoanGuard may read. It suggests
+the default SMS app and WhatsApp, unticked. Notifications from other apps are dropped before their text is read.
+If you already had notification access, nothing is captured until you pick apps.
+
+### What to do now
+Short offline steps for someone who paid a fee, shared an OTP, installed an app, gave permissions or is getting
+threats. Reachable from a High result and from Evidence. Nothing you tick is saved. Guidance, not legal advice.
+
 ### Evidence
 - **Automatic capture:** with notification access on, threatening messages are saved, including single messages
   inside a chat notification. Everything else is dropped and never stored or logged.
@@ -54,16 +63,19 @@ These are rule-based signals, not a verdict.
 
 ## Evaluation
 
-Rules were tuned on a development set and then scored once on a separate holdout set.
-**Measured on a synthetic test set written by the team, not on real messages. Real-world accuracy is unknown.**
-Both sets and the rules were written by the same author (an AI assistant), so the holdout is not an independent test.
+**Development set of 60 cases (used for tuning).** Mixed provenance: 28 synthetic, 14 public corpus rows, the rest
+reconstructions of public reports. Not independent. Real-world accuracy is unknown.
 
-| Holdout set | Scams or threats caught | False alarms |
+| Module | Before the rule changes | After tuning on this set |
 |---|---|---|
-| Link Guard (80 messages) | 34 of 40 (85%) | 0 of 40 |
-| Threat classifier (40 messages) | 12 of 20 (60%) | 2 of 20 |
+| Link Guard: scam signals flagged | 8 of 15 | 15 of 15 |
+| Link Guard: false alarms | 1 of 24 | 0 of 24 |
+| Threat Shield: harassment flagged | 5 of 15 | 15 of 15 |
+| Threat Shield: false alarms | 1 of 45 | 0 of 45 |
 
-Per-language tables and every miss are in [NOTES.md](NOTES.md).
+The "after" column only shows that the rules fit the data they were tuned on. An earlier holdout set, scored once
+with the previous rules, gave much lower results for threats; see [NOTES.md](NOTES.md). The current rules have not
+been scored on any unseen data.
 
 ## If you need help now
 
@@ -100,13 +112,15 @@ Run the unit tests:
 ### Turn on automatic capture
 1. Open the **Evidence** tab and tap **Open notification access settings**.
 2. Turn on LoanGuard.
-3. On Android 13 and newer, a sideloaded app first needs:
+3. Under **Apps to watch**, tick the apps to read.
+On Android 13 and newer, a sideloaded app first needs:
    Settings > Apps > LoanGuard > top-right menu > Allow restricted settings.
 
 ### Try it
 ```bash
 adb shell 'cmd notification post -S bigtext -t "Recovery" t1 "Pay now or we will send your photos to all your contacts and file a police case"'
 ```
+This notification comes from the Android shell: send it once, tick **Shell** in Apps to watch, then send it again.
 A new record should appear in the Evidence tab.
 
 ## Permissions
@@ -143,15 +157,15 @@ tools/                           Demo script and measurement script
 
 ## Status
 
-Tested on a Pixel 8 emulator (API 37): chat and single-message capture, the demo simulator, unlock with a PIN,
-re-locking, encrypted storage, PDF export with Telugu and Hindi text, Device Scan of the demo app, sharing,
-long input, dark theme and large font.
+On the vivo I2304 in airplane mode: Link Guard on the English and Telugu demo scams, and Device Scan finding the
+demo app. On a Pixel 8 emulator (API 37), with the earlier build: capture, the simulator, PIN unlock and PDF export.
 
-Not yet verified:
-- The app itself on a physical phone, including whether battery management stops capture.
-- Unlock with a fingerprint or face, and the lockout message.
-- The "access is on but capture is not running" state and its restart button.
-- Android 8 to 12 (the unlock dialog and PDF sharing differ there).
+Not yet verified on the phone: Apps to watch, capture from the simulator, the Evidence screen, PDF export, unlock,
+"What to do now", and whether battery management stops capture. Android 8 to 12 are untested.
+
+## Roadmap (not built)
+
+A fuller evidence schema, signed export, rollback checkpoints, OCR for screenshots and on-device machine learning.
 
 ## Known limits
 
@@ -159,7 +173,10 @@ Not yet verified:
   The Hindi and Telugu wording needs review by native speakers.
 - Chat apps are read only through their notifications. Calls and older messages are not captured.
 - The unlock is a screen lock for the tab, not encryption bound to you.
-- While the evidence file is damaged or unreadable, new threats are not saved until you use Delete all.
+- A damaged evidence file is set aside and a new list starts. While the file is only temporarily unreadable,
+  new threats are counted but not saved.
+- Repeated identical lines in one inbox-style notification, or around a restart, can be saved once instead of twice.
+- A directory match says nothing about safety, and the snapshot gets old.
 - The hash chain does not detect removal of the newest records.
 - Times come from the phone's clock.
 - Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched.

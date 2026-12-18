@@ -396,3 +396,18 @@ by provenance:
 - A "sender: " prefix is removed before reanalysis. A message with no sender that itself starts with "word: " loses
   that part for the tags only; the stored text is unchanged.
 - Manual checks still needed on a phone: stale result notice, damaged-file card, both Delete all dialogs.
+
+### Tasks 4, 5 and 7 decisions
+- The app list records package names of apps that posted a notification, and nothing else about them.
+- A name match without a package keeps the code IN_DIRECTORY with new wording, so older tests stay valid.
+- "Open app settings" opens the phone's app list, because the app does not know which app the user means.
+- "Go to Evidence" leads to the tab where Export PDF is; it does not export by itself.
+
+## Day 4 release gate
+- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :demoloan:assembleDebug`: 85 tests, 0 failed,
+  0 lint errors. Merged manifests of both modules: no android.permission.INTERNET.
+- vivo I2304, airplane mode on: Link Guard English scam High 65, Telugu scam High 85, Device Scan shows DemoLoan
+  High 100. Evidence, simulator capture, PDF export and lock behaviour were NOT run (they need the user's unlock).
+  So the commit is not tagged `submission-candidate`.
+- Seen on that scan: PhonePe shows "Be careful 55" because it matches the directory and holds contacts and SMS access.
+  This scoring was not changed today.
