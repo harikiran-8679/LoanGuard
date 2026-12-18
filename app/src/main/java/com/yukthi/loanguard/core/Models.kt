@@ -1,0 +1,50 @@
+package com.yukthi.loanguard.core
+
+enum class RiskLevel { LOW, MEDIUM, HIGH }
+
+/** One explainable reason behind a risk score. points = 0 means informational only. */
+data class Finding(val code: String, val points: Int, val explanation: String)
+
+/**
+ * loanRelated = false means the text had no loan offer and no risk signal at all,
+ * so the UI should say "not a loan message" instead of showing a risk verdict.
+ */
+data class RiskResult(
+    val score: Int,
+    val level: RiskLevel,
+    val findings: List<Finding>,
+    val loanRelated: Boolean = true
+) {
+    companion object {
+        fun from(findings: List<Finding>, loanRelated: Boolean = true): RiskResult {
+            val score = findings.sumOf { it.points }.coerceIn(0, 100)
+            val level = when {
+                score >= 60 -> RiskLevel.HIGH
+                score >= 20 -> RiskLevel.MEDIUM
+                else -> RiskLevel.LOW
+            }
+            return RiskResult(score, level, findings.sortedByDescending { it.points }, loanRelated)
+        }
+    }
+}
+
+/** Shared text helpers: lower-case, keep letters/marks/digits of every script, everything else becomes one space. */
+object TextNorm {
+    private val nonWord = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+
+    fun normalize(s: String): String = " " + nonWord.replace(s.lowercase(), " ").trim() + " "
+
+    fun tokens(s: String): Set<String> =
+        normalize(s).trim().split(' ').filter { it.isNotEmpty() }.toSet()
+
+    /**
+     * ASCII phrases must match whole words. Indic-script phrases match as substrings,
+     * because Telugu/Hindi attach suffixes directly to words.
+     */
+    fun containsPhrase(normalizedText: String, phrase: String): Boolean {
+        val p = normalize(phrase).trim()
+        if (p.isEmpty()) return false
+        val ascii = p.all { it.code < 128 }
+        return if (ascii) normalizedText.contains(" $p ") else normalizedText.contains(p)
+    }
+}
