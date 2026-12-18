@@ -18,3 +18,7 @@ local.properties
 
 # IDE settings and run configurations stay on each developer's machine
 .idea/
+
+# Team prompts (local only)
+DAY*_PROMPT.md
+claude-code/
