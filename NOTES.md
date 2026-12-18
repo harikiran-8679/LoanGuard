@@ -226,3 +226,9 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 - `tools/measure.sh` uses `am instrument`, not `connectedAndroidTest`, which would uninstall the app and erase evidence.
 - It was run once on the emulator to check that it works (4 tests passed, including the 500-record export). Emulator
   figures are not recorded as measurements.
+
+## H. Save from Link Guard
+- The button shows only for High results. The time stored is when it was saved, so no "outside 8am-7pm" tag is
+  shown and the PDF says "Saved on".
+- It saves at most the first 2,000 characters, like every record.
+- Verified on the emulator: saved while the Evidence tab was locked; a second tap says "Already saved".

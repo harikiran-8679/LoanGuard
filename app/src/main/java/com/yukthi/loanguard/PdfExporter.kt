@@ -132,9 +132,8 @@ object PdfExporter {
                 gap(16f)
                 keepTogether(70f)
                 text("Record ${i + 1}", heading)
-                val manual = record.source == MANUAL_SOURCE
-                text("${if (manual) "Saved on" else "Received"}: ${formatIst(record.timestampMillis)}", body)
-                text("Source: ${if (manual) "added by hand" else record.source}", body)
+                text("${if (savedByUser(record.source)) "Saved on" else "Received"}: ${formatIst(record.timestampMillis)}", body)
+                text("Source: ${if (record.source == MANUAL_SOURCE) "added by hand" else record.source}", body)
                 text("Detected: ${info.categories.joinToString(", ").ifEmpty { "no threat wording detected" }}", body)
                 if (info.outsideHours) text("Arrived outside 08:00-19:00 IST.", body)
                 gap(4f)

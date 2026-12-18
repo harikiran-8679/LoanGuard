@@ -11,6 +11,12 @@ import java.util.Locale
 /** Source used for messages the user pasted by hand. */
 const val MANUAL_SOURCE = "manual"
 
+/** Source used for a message saved from a Link Guard result. */
+const val LINK_GUARD_SOURCE = "Link Guard (pasted)"
+
+/** For these the time is when the user saved the message, not when it arrived. */
+fun savedByUser(source: String): Boolean = source == MANUAL_SOURCE || source == LINK_GUARD_SOURCE
+
 private val istFormat = DateTimeFormatter.ofPattern("d MMM yyyy, h:mm a", Locale.ENGLISH)
     .withZone(ZoneId.of("Asia/Kolkata"))
 
@@ -38,7 +44,6 @@ fun details(record: EvidenceRecord): RecordDetails {
     val result = ThreatClassifier.classify(record.text, record.timestampMillis)
     return RecordDetails(
         categories = result.hits.map { categoryLabel(it.category) },
-        // For a pasted message the time is when it was saved, not when it arrived.
-        outsideHours = record.source != MANUAL_SOURCE && result.outsideRecoveryHours == true
+        outsideHours = !savedByUser(record.source) && result.outsideRecoveryHours == true
     )
 }

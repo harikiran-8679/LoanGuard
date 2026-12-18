@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -261,12 +262,36 @@ fun LinkGuardScreen(
         val r = result
         if (r != null) {
             if (r.loanRelated) ResultCard(r) else NotLoanCard()
+            if (r.level == RiskLevel.HIGH && checked != null) SaveAsEvidence(checked)
         }
         Text(
             "RBI directory snapshot: ${directory.entries.size} apps loaded",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+/** Works while the Evidence tab is locked: saving shows nothing that is already stored. */
+@Composable
+fun SaveAsEvidence(message: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember(message) { mutableStateOf<String?>(null) }
+    OutlinedButton(
+        onClick = {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    EvidenceRepository.addThreat(context, LINK_GUARD_SOURCE, message, System.currentTimeMillis())
+                }
+                status = saveResultText(result)
+            }
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        shape = RoundedCornerShape(14.dp)
+    ) { Text("Save as evidence") }
+    status?.let {
+        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
