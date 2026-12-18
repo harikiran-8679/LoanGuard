@@ -23,6 +23,14 @@ fun categoryLabel(category: ThreatCategory): String = when (category) {
     ThreatCategory.PAYMENT_PRESSURE -> "Payment pressure"
 }
 
+fun saveResultText(result: AddResult): String = when (result) {
+    AddResult.Saved -> "Saved."
+    AddResult.Duplicate -> "Already saved."
+    AddResult.Unreadable -> "Could not save. The evidence file is unreadable."
+    AddResult.ChainBroken -> "Could not save. The saved records were changed."
+    AddResult.WriteFailed -> "Could not save. Check free space and try again."
+}
+
 class RecordDetails(val categories: List<String>, val outsideHours: Boolean)
 
 fun details(record: EvidenceRecord): RecordDetails {

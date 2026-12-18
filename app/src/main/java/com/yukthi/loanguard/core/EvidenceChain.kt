@@ -40,6 +40,10 @@ object EvidenceChain {
     fun isDuplicateOfLast(chain: List<EvidenceRecord>, source: String, text: String): Boolean =
         chain.lastOrNull()?.let { it.source == source && it.text == text } == true
 
+    /** True if this exact message (source, text and time) is already anywhere in the chain. */
+    fun containsMessage(chain: List<EvidenceRecord>, source: String, text: String, timestampMillis: Long): Boolean =
+        chain.any { it.timestampMillis == timestampMillis && it.source == source && it.text == text }
+
     private fun hashOf(index: Int, ts: Long, source: String, text: String, prev: String): String {
         val fields = listOf(index.toString(), ts.toString(), source, text, prev)
         val payload = fields.joinToString("") { "${it.length}:$it" }

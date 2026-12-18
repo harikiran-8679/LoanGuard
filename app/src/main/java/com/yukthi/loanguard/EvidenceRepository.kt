@@ -1,6 +1,9 @@
 package com.yukthi.loanguard
 
 import android.content.Context
+import com.yukthi.loanguard.core.CapturedThreat
+import com.yukthi.loanguard.core.Dedupe
+import com.yukthi.loanguard.core.DropCounter
 import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceCodec
 import com.yukthi.loanguard.core.EvidenceRecord
@@ -9,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 enum class RepoStatus { Ok, Empty, Corrupted }
+
+enum class AddResult { Saved, Duplicate, Unreadable, ChainBroken, WriteFailed }
 
 data class RepoState(
     val records: List<EvidenceRecord> = emptyList(),
@@ -52,23 +57,30 @@ class EvidenceLog(private val store: EvidenceStore) {
         loaded = true
     }
 
-    /** False if nothing was saved: duplicate of the last record, damaged file, or a failed write. */
     @Synchronized
-    fun add(source: String, text: String, timestampMillis: Long): Boolean {
+    fun add(source: String, text: String, timestampMillis: Long, dedupe: Dedupe = Dedupe.LAST): AddResult {
         // Retry an unreadable file, so a passing Keystore error does not block capture until restart.
         if (!loaded || state.value.status == RepoStatus.Corrupted) load()
         val current = state.value
-        if (!current.canAppend) return false
+        if (current.status == RepoStatus.Corrupted) return AddResult.Unreadable
         val stored = limit(text)
-        if (EvidenceChain.isDuplicateOfLast(current.records, source, stored)) return false
+        // Checked before the chain state, so a re-post of a saved message is never counted as lost.
+        val duplicate = EvidenceChain.containsMessage(current.records, source, stored, timestampMillis) ||
+            when (dedupe) {
+                Dedupe.MESSAGE_TIME -> false
+                Dedupe.LINE_HISTORY -> current.records.any { it.source == source && it.text == stored }
+                Dedupe.LAST -> EvidenceChain.isDuplicateOfLast(current.records, source, stored)
+            }
+        if (duplicate) return AddResult.Duplicate
+        if (!current.chainIntact) return AddResult.ChainBroken
         val next = EvidenceChain.append(current.records, timestampMillis, source, stored)
         try {
             store.write(EvidenceCodec.encode(next))
         } catch (e: Exception) {
-            return false
+            return AddResult.WriteFailed
         }
         mutableState.value = RepoState(next, chainIntact = true, status = RepoStatus.Ok)
-        return true
+        return AddResult.Saved
     }
 
     @Synchronized
@@ -93,11 +105,25 @@ class EvidenceLog(private val store: EvidenceStore) {
 
 /** App-wide instance shared by the UI and the notification service. */
 object EvidenceRepository {
+    private const val PREFS = "capture"
+    private const val DROPPED = "dropped_count"
+
     private var instance: EvidenceLog? = null
+    private var counter: DropCounter? = null
+    private val mutableDropped = MutableStateFlow(0)
 
     @Synchronized
     private fun log(context: Context): EvidenceLog = instance ?: run {
         val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        counter = DropCounter(
+            read = { prefs.getInt(DROPPED, 0) },
+            write = {
+                prefs.edit().putInt(DROPPED, it).apply()
+                mutableDropped.value = it
+            }
+        )
+        mutableDropped.value = prefs.getInt(DROPPED, 0)
         EvidenceLog(object : EvidenceStore {
             override fun read() = SecureStorage.read(app)
             override fun write(plaintext: String) = SecureStorage.write(app, plaintext)
@@ -107,10 +133,36 @@ object EvidenceRepository {
 
     fun state(context: Context): StateFlow<RepoState> = log(context).state
 
+    /** Number of threatening messages that arrived while they could not be saved. */
+    fun dropped(context: Context): StateFlow<Int> {
+        log(context)
+        return mutableDropped.asStateFlow()
+    }
+
     fun load(context: Context) = log(context).load()
 
-    fun addThreat(context: Context, source: String, text: String, timestampMillis: Long): Boolean =
+    /** A save asked for by the user. */
+    fun addThreat(context: Context, source: String, text: String, timestampMillis: Long): AddResult =
         log(context).add(source, text, timestampMillis)
 
-    fun clearAll(context: Context): Boolean = log(context).clear()
+    /** Automatic capture. A threat that cannot be stored is counted, without its content. */
+    fun capture(context: Context, source: String, threat: CapturedThreat) {
+        val result = try {
+            log(context).add(source, threat.text, threat.timestampMillis, threat.dedupe)
+        } catch (e: Exception) {
+            AddResult.WriteFailed
+        }
+        if (result != AddResult.Saved && result != AddResult.Duplicate) counter?.record(source, threat)
+    }
+
+    fun clearDropped(context: Context) {
+        log(context)
+        counter?.reset()
+    }
+
+    fun clearAll(context: Context): Boolean {
+        val cleared = log(context).clear()
+        if (cleared) counter?.reset()
+        return cleared
+    }
 }

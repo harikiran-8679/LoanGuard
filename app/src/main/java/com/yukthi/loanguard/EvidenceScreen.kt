@@ -90,6 +90,7 @@ fun EvidenceScreen() {
     var exporting by remember { mutableStateOf(false) }
     var confirmSave by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val dropped by remember { EvidenceRepository.dropped(context) }.collectAsState()
 
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { EvidenceRepository.load(context) } }
 
@@ -106,18 +107,11 @@ fun EvidenceScreen() {
     fun save() {
         val message = text.trim()
         scope.launch {
-            val saved = withContext(Dispatchers.IO) {
+            val result = withContext(Dispatchers.IO) {
                 EvidenceRepository.addThreat(context, MANUAL_SOURCE, message, System.currentTimeMillis())
             }
-            val last = EvidenceRepository.state(context).value.records.lastOrNull()
-            saveMessage = when {
-                saved -> {
-                    text = ""
-                    "Saved."
-                }
-                last?.source == MANUAL_SOURCE && last.text == EvidenceLog.limit(message) -> "Already saved."
-                else -> "Could not save this message."
-            }
+            if (result == AddResult.Saved) text = ""
+            saveMessage = saveResultText(result)
         }
     }
 
@@ -152,6 +146,19 @@ fun EvidenceScreen() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { IntegrityCard(state) }
+
+        if (dropped > 0) {
+            item {
+                Section("Not saved") {
+                    Text(
+                        if (dropped == 1) "1 threatening message arrived while saving was not possible."
+                        else "$dropped threatening messages arrived while saving was not possible.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(onClick = { EvidenceRepository.clearDropped(context) }) { Text("Clear this count") }
+                }
+            }
+        }
 
         item {
             Section("Automatic capture") {

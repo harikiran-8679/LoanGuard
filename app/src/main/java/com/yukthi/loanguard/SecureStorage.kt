@@ -41,10 +41,16 @@ object SecureStorage {
 
         val target = File(context.filesDir, FILE_NAME)
         val temp = File(context.filesDir, "$FILE_NAME.tmp")
-        FileOutputStream(temp).use {
-            it.write(iv)
-            it.write(encrypted)
-            it.fd.sync()
+        try {
+            FileOutputStream(temp).use {
+                it.write(iv)
+                it.write(encrypted)
+                it.fd.sync()
+            }
+        } catch (e: IOException) {
+            // For example, storage is full.
+            temp.delete()
+            throw e
         }
         if (!temp.renameTo(target)) {
             temp.delete()

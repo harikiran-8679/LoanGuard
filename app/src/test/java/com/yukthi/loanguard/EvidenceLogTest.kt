@@ -4,6 +4,7 @@ import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,7 +30,7 @@ class EvidenceLogTest {
     @Test
     fun savesAndReloads() {
         val store = FakeStore()
-        assertTrue(EvidenceLog(store).add("manual", "pay now", 1L))
+        assertEquals(AddResult.Saved, EvidenceLog(store).add("manual", "pay now", 1L))
         val log = EvidenceLog(store).apply { load() }
         assertEquals(1, log.state.value.records.size)
         assertEquals(RepoStatus.Ok, log.state.value.status)
@@ -39,18 +40,18 @@ class EvidenceLogTest {
     @Test
     fun sameThreatTwiceInARowIsSavedOnce() {
         val log = EvidenceLog(FakeStore())
-        assertTrue(log.add("SMS", "threat", 1L))
-        assertFalse(log.add("SMS", "threat", 2L))
-        assertTrue(log.add("WhatsApp", "threat", 3L))
+        assertEquals(AddResult.Saved, log.add("SMS", "threat", 1L))
+        assertNotEquals(AddResult.Saved, log.add("SMS", "threat", 2L))
+        assertEquals(AddResult.Saved, log.add("WhatsApp", "threat", 3L))
         assertEquals(2, log.state.value.records.size)
     }
 
     @Test
     fun longTextIsLimitedAndStillDeduplicated() {
         val log = EvidenceLog(FakeStore())
-        assertTrue(log.add("manual", "a".repeat(5000), 1L))
+        assertEquals(AddResult.Saved, log.add("manual", "a".repeat(5000), 1L))
         assertEquals(2000, log.state.value.records[0].text.length)
-        assertFalse(log.add("manual", "a".repeat(5000), 2L))
+        assertNotEquals(AddResult.Saved, log.add("manual", "a".repeat(5000), 2L))
         assertEquals(1999, EvidenceLog.limit("a".repeat(1999) + "\uD83D\uDE00").length)
     }
 
@@ -59,7 +60,7 @@ class EvidenceLogTest {
         val store = FakeStore("not an evidence file")
         val log = EvidenceLog(store).apply { load() }
         assertEquals(RepoStatus.Corrupted, log.state.value.status)
-        assertFalse(log.add("SMS", "threat", 1L))
+        assertNotEquals(AddResult.Saved, log.add("SMS", "threat", 1L))
         assertEquals("not an evidence file", store.content)
     }
 
@@ -67,7 +68,7 @@ class EvidenceLogTest {
     fun unreadableFileIsNeverOverwritten() {
         val store = FakeStore("secret").apply { unreadable = true }
         val log = EvidenceLog(store)
-        assertFalse(log.add("SMS", "threat", 1L))
+        assertNotEquals(AddResult.Saved, log.add("SMS", "threat", 1L))
         assertEquals(RepoStatus.Corrupted, log.state.value.status)
         assertEquals("secret", store.content)
     }
@@ -81,7 +82,7 @@ class EvidenceLogTest {
         val log = EvidenceLog(store).apply { load() }
         assertFalse(log.state.value.chainIntact)
         assertEquals(1, log.state.value.records.size)
-        assertFalse(log.add("SMS", "threat", 2L))
+        assertNotEquals(AddResult.Saved, log.add("SMS", "threat", 2L))
         assertEquals(original, store.content)
     }
 
@@ -90,7 +91,7 @@ class EvidenceLogTest {
         val store = FakeStore()
         val log = EvidenceLog(store)
         store.failWrites = true
-        assertFalse(log.add("SMS", "threat", 1L))
+        assertNotEquals(AddResult.Saved, log.add("SMS", "threat", 1L))
         assertTrue(log.state.value.records.isEmpty())
     }
 
@@ -100,6 +101,6 @@ class EvidenceLogTest {
         val log = EvidenceLog(store).apply { load() }
         assertTrue(log.clear())
         assertEquals(RepoStatus.Empty, log.state.value.status)
-        assertTrue(log.add("SMS", "threat", 1L))
+        assertEquals(AddResult.Saved, log.add("SMS", "threat", 1L))
     }
 }
