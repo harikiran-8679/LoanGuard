@@ -18,6 +18,14 @@ class ThreatNotificationService : NotificationListenerService() {
 
     private class Read(val messages: List<IncomingMessage>, val conversation: String?, val history: Boolean)
 
+    override fun onListenerConnected() {
+        CaptureStatus.set(true)
+    }
+
+    override fun onListenerDisconnected() {
+        CaptureStatus.set(false)
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         if (sbn == null || sbn.packageName == packageName || sbn.isOngoing) return
         val notification = sbn.notification ?: return
@@ -74,6 +82,7 @@ class ThreatNotificationService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        CaptureStatus.set(false)
         worker.shutdown()
         super.onDestroy()
     }

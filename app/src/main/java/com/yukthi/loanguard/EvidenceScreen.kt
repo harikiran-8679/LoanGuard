@@ -3,6 +3,7 @@ package com.yukthi.loanguard
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -45,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.yukthi.loanguard.core.EvidenceRecord
@@ -62,9 +62,6 @@ private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
     is ContextWrapper -> baseContext.findActivity()
     else -> null
 }
-
-private fun hasNotificationAccess(context: Context): Boolean =
-    context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
 
 /** Blocks screenshots and the recents thumbnail while this screen is shown. */
 @Composable
@@ -84,6 +81,8 @@ fun EvidenceScreen() {
     val state by remember { EvidenceRepository.state(context) }.collectAsState()
 
     var accessOn by remember { mutableStateOf(hasNotificationAccess(context)) }
+    val running by CaptureStatus.running.collectAsState()
+    var settingsMessage by remember { mutableStateOf<String?>(null) }
     var text by remember { mutableStateOf("") }
     var saveMessage by remember { mutableStateOf<String?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
@@ -164,21 +163,47 @@ fun EvidenceScreen() {
             Section("Automatic capture") {
                 Muted("Reads notifications on this phone only. Only threatening messages are saved. Nothing leaves the phone.")
                 Text(
-                    if (accessOn) "Notification access is on." else "Notification access is off.",
-                    fontWeight = FontWeight.SemiBold
+                    when {
+                        !accessOn -> "Notification access is off"
+                        running -> "Capture is running"
+                        else -> "Access is on but capture is not running"
+                    },
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (accessOn && !running) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurface
                 )
+                if (accessOn && !running) {
+                    Button(onClick = { restartCaptureIfStopped(context) }, shape = RoundedCornerShape(14.dp)) {
+                        Text("Restart capture")
+                    }
+                }
                 OutlinedButton(
                     onClick = {
-                        try {
-                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        } catch (e: Exception) {
-                            saveMessage = null
-                            exportMessage = "Open Settings and search for notification access."
-                        }
+                        settingsMessage = if (openFirstScreen(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) null
+                        else "Open the phone's Settings and search for notification access."
                     },
                     shape = RoundedCornerShape(14.dp)
                 ) { Text("Open notification access settings") }
                 Muted("On Android 13+, a sideloaded app needs: Settings > Apps > LoanGuard > top-right menu > Allow restricted settings.")
+                settingsMessage?.let { Muted(it) }
+            }
+        }
+
+        item {
+            Section("Keep capture alive") {
+                Muted("Some phones stop apps in the background. In the phone's battery settings, allow LoanGuard to run in the background and to start automatically.")
+                var batteryMessage by remember { mutableStateOf<String?>(null) }
+                OutlinedButton(
+                    onClick = {
+                        val opened = openFirstScreen(
+                            context,
+                            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                        )
+                        batteryMessage = if (opened) null else "Open the phone's Settings and look for battery settings."
+                    },
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Open battery settings") }
+                batteryMessage?.let { Muted(it) }
             }
         }
 
