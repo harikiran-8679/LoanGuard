@@ -81,7 +81,11 @@ fun LoanGuardApp(sharedText: String) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             Header()
-            if (tab == 0) LinkGuardScreen(directory, sharedText) else DeviceScanScreen(directory)
+            when (tab) {
+                0 -> LinkGuardScreen(directory, sharedText)
+                1 -> DeviceScanScreen(directory)
+                else -> EvidenceScreen()
+            }
         }
     }
 }
@@ -119,6 +123,7 @@ fun BottomTabs(selected: Int, onSelect: (Int) -> Unit) {
         Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TabPill("Link Guard", selected == 0, { onSelect(0) }, Modifier.weight(1f))
             TabPill("Device Scan", selected == 1, { onSelect(1) }, Modifier.weight(1f))
+            TabPill("Evidence", selected == 2, { onSelect(2) }, Modifier.weight(1f))
         }
     }
 }

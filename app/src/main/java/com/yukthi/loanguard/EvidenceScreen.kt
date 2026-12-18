@@ -1,0 +1,343 @@
+package com.yukthi.loanguard
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.provider.Settings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.yukthi.loanguard.core.EvidenceRecord
+import com.yukthi.loanguard.core.RiskLevel
+import com.yukthi.loanguard.core.ThreatClassifier
+import com.yukthi.loanguard.ui.theme.riskBg
+import com.yukthi.loanguard.ui.theme.riskFg
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+private fun hasNotificationAccess(context: Context): Boolean =
+    context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+
+/** Blocks screenshots and the recents thumbnail while this screen is shown. */
+@Composable
+private fun SecureWindow() {
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(activity) {
+        if (Config.SECURE_SCREENS) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+}
+
+@Composable
+fun EvidenceScreen() {
+    SecureWindow()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val state by remember { EvidenceRepository.state(context) }.collectAsState()
+
+    var accessOn by remember { mutableStateOf(hasNotificationAccess(context)) }
+    var text by remember { mutableStateOf("") }
+    var saveMessage by remember { mutableStateOf<String?>(null) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    var confirmSave by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { EvidenceRepository.load(context) } }
+
+    // The user turns access on in system settings, so check again on return.
+    val activity = context.findActivity()
+    DisposableEffect(activity) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) accessOn = hasNotificationAccess(context)
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose { activity?.lifecycle?.removeObserver(observer) }
+    }
+
+    fun save() {
+        val message = text.trim()
+        scope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                EvidenceRepository.addThreat(context, MANUAL_SOURCE, message, System.currentTimeMillis())
+            }
+            val last = EvidenceRepository.state(context).value.records.lastOrNull()
+            saveMessage = when {
+                saved -> {
+                    text = ""
+                    "Saved."
+                }
+                last?.source == MANUAL_SOURCE && last.text == EvidenceLog.limit(message) -> "Already saved."
+                else -> "Could not save this message."
+            }
+        }
+    }
+
+    fun export() {
+        exporting = true
+        exportMessage = null
+        val snapshot = state
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
+            }
+            exporting = false
+            when (result) {
+                is ExportResult.Failed -> exportMessage = result.message
+                is ExportResult.Done -> {
+                    exportMessage = result.message
+                    result.shareUri?.let { uri ->
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("application/pdf")
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        context.startActivity(Intent.createChooser(send, "Share report"))
+                    }
+                }
+            }
+        }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { IntegrityCard(state) }
+
+        item {
+            Section("Automatic capture") {
+                Muted("Reads notifications on this phone only. Only threatening messages are saved. Nothing leaves the phone.")
+                Text(
+                    if (accessOn) "Notification access is on." else "Notification access is off.",
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedButton(
+                    onClick = {
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        } catch (e: Exception) {
+                            saveMessage = null
+                            exportMessage = "Open Settings and search for notification access."
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Open notification access settings") }
+                Muted("On Android 13+, a sideloaded app needs: Settings > Apps > LoanGuard > top-right menu > Allow restricted settings.")
+            }
+        }
+
+        item {
+            Section("Add manually") {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it; saveMessage = null },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    placeholder = { Text("Paste the message here") }
+                )
+                if (text.length > EvidenceLog.MAX_TEXT) Muted("Only the first 2,000 characters will be saved.")
+                Button(
+                    onClick = {
+                        if (ThreatClassifier.classify(text, System.currentTimeMillis()).isThreat) save()
+                        else confirmSave = true
+                    },
+                    enabled = text.isNotBlank() && state.canAppend,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text("Save as evidence", fontWeight = FontWeight.SemiBold) }
+                if (!state.canAppend) {
+                    Muted("New messages cannot be saved while the file is damaged. Export what you can, then use Delete all to start again.")
+                }
+                saveMessage?.let { Muted(it) }
+            }
+        }
+
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = { export() },
+                    enabled = state.records.isNotEmpty() && !exporting,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(if (exporting) "Creating PDF..." else "Export PDF", fontWeight = FontWeight.SemiBold) }
+                exportMessage?.let { Muted(it) }
+                TextButton(
+                    onClick = { confirmDelete = true },
+                    enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted
+                ) { Text("Delete all") }
+            }
+        }
+
+        if (state.records.isEmpty() && state.status != RepoStatus.Corrupted) {
+            item { Muted("Nothing is saved yet. If a threatening message arrives, you can keep a record of it here.") }
+        }
+        items(state.records.asReversed(), key = { it.index }) { RecordCard(it) }
+    }
+
+    if (confirmSave) {
+        AlertDialog(
+            onDismissRequest = { confirmSave = false },
+            text = { Text("This does not look like a threat. Save anyway?") },
+            confirmButton = { TextButton(onClick = { confirmSave = false; save() }) { Text("Save anyway") } },
+            dismissButton = { TextButton(onClick = { confirmSave = false }) { Text("Cancel") } }
+        )
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete all evidence?") },
+            text = {
+                Text("Every record saved in this app will be removed. This cannot be undone. PDF files you already exported are not deleted.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    saveMessage = null
+                    scope.launch {
+                        val cleared = withContext(Dispatchers.IO) {
+                            PdfExporter.deleteCached(context)
+                            EvidenceRepository.clearAll(context)
+                        }
+                        exportMessage = if (cleared) null else "Could not delete the file. Try again."
+                    }
+                }) { Text("Delete all", color = riskFg(RiskLevel.HIGH)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+        )
+    }
+}
+
+@Composable
+private fun Muted(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        content()
+    }
+}
+
+@Composable
+private fun IntegrityCard(state: RepoState) {
+    val unreadable = state.status == RepoStatus.Corrupted
+    val level = if (unreadable || !state.chainIntact) RiskLevel.HIGH else RiskLevel.LOW
+    val badge = when {
+        unreadable -> "File unreadable"
+        !state.chainIntact -> "Chain broken: records were changed"
+        else -> "Chain intact"
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(riskBg(level)).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = riskFg(level))
+        if (unreadable) {
+            Text("The saved file could not be read. It has been left as it is.", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            Text(
+                if (state.records.size == 1) "1 record" else "${state.records.size} records",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+        Muted("Tamper-evident: each record is linked to the one before it, so later changes can be detected.")
+    }
+}
+
+@Composable
+private fun Chip(text: String, background: Color, foreground: Color) {
+    Box(Modifier.clip(RoundedCornerShape(50)).background(background).padding(horizontal = 10.dp, vertical = 4.dp)) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = foreground)
+    }
+}
+
+@Composable
+private fun RecordCard(record: EvidenceRecord) {
+    val info = remember(record.hash) { details(record) }
+    var expanded by remember(record.hash) { mutableStateOf(false) }
+    var long by remember(record.hash) { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Muted(formatIst(record.timestampMillis))
+        Text(
+            if (record.source == MANUAL_SOURCE) "Added by hand" else record.source,
+            fontWeight = FontWeight.SemiBold
+        )
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            for (category in info.categories) {
+                Chip(category, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (info.outsideHours) Chip("outside 8am-7pm", riskBg(RiskLevel.MEDIUM), riskFg(RiskLevel.MEDIUM))
+        }
+        Text(
+            record.text,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (!expanded) long = it.hasVisualOverflow }
+        )
+        if (long) {
+            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Show less" else "Show more") }
+        }
+    }
+}
