@@ -164,4 +164,7 @@ Not yet verified:
 - Times come from the phone's clock.
 - Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched.
 
+Some test cases come from a public MIT-licensed SMS collection and are used only as test data; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 Design decisions are listed in [NOTES.md](NOTES.md).

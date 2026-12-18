@@ -236,3 +236,83 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 ## Known limit found in final checks
 - Hindi and Telugu render correctly in the PDF, but copying or searching that text inside the PDF gives wrong
   characters (seen with `pdftotext`). Android's `PdfDocument` stores shaped glyphs. Keep the app's record as the source.
+
+---
+
+# Day 4
+
+Read `CLAUDE.md`, the Day 4 prompt and `claude-code/DAY3_PROMPT.md` (now untracked). Work is on branch `day4`; tag `before-day4`.
+The test JSON parser is hand-written in `RealDevEvalTest.kt`, so no dependency was added.
+
+## Development-60: BEFORE any rule change
+Matches the figures in the prompt (Link Guard 8/15 and 1/24; Threat Shield 5/15 and 1/45).
+```
+== Link Guard (flagged = MEDIUM or HIGH)
+denominators: 15 positives, 24 negatives
+all: caught 8/15 | false alarms 1/24
+by category:
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 1/9
+  scam_signal: caught 8/15 | false alarms 0/0
+by language:
+  en: caught 4/8 | false alarms 1/14
+  hi: caught 1/1 | false alarms 0/2
+  hi-Latn: caught 0/1 | false alarms 0/2
+  mixed-hi-en: caught 0/1 | false alarms 0/0
+  mixed-te-en: caught 0/1 | false alarms 0/2
+  te: caught 2/2 | false alarms 0/2
+  te-Latn: caught 1/1 | false alarms 0/2
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/9
+  reported reconstruction: caught 2/6 | false alarms 0/2
+  synthetic: caught 6/9 | false alarms 1/13
+MISS LG-014 [mixed-hi-en] Verification pending है. Loan release के लिए अपना banking OTP हमें भेजें। -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-003 [en] A loan is available from a lending company. Send an advance charge before we release the amount. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-013 [mixed-te-en] Loan amount credit అవ్వాలంటే refundable deposit ఇప్పుడే pay చేయాలి. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-010 [hi-Latn] Loan pass ho gaya hai. Paisa release hone se pehle fee deni hogi. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-001 [en] Congratulations..!! Your Loan Amount for Rs.90000.00 Is Successfully Approved. Check Your Loan Status https://short.example.invalid/offer -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-006 [en] Your KYC update is complete and Rs 50,000 is credited. Follow the link at https://example.invalid/kyc immediately. -> LOW 10 [KYC_PHISH]
+FALSE ALARM LG-058 [en] Your processing fee is included in the loan agreement. Review the terms before accepting; no payment is requested in this message. -> MEDIUM 35 [ADVANCE_FEE, NO_LENDER_NAMED]
+MISS LG-004 [en] The loan sanction letter is ready. Advance processing payment is required before the loan is credited. -> LOW 10 [NO_LENDER_NAMED]
+
+Ambiguous (manual_review), excluded from both denominators:
+  LG-096 LOW 10 [NO_LENDER_NAMED]
+  LG-094 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-093 LOW 15 [NAMED_APP_NOT_IN_DIRECTORY]
+  LG-092 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-091 LOW 10 [NO_LENDER_NAMED]
+  LG-095 LOW 0 [DIRECTORY_NAME_MATCH]
+
+== Threat Shield (flagged = threat)
+denominators: 15 positives, 45 negatives
+all: caught 5/15 | false alarms 1/45
+by category:
+  ambiguous: caught 0/0 | false alarms 0/6
+  benign_chat: caught 0/0 | false alarms 1/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  harassment: caught 5/15 | false alarms 0/0
+  scam_signal: caught 0/0 | false alarms 0/15
+by language:
+  en: caught 1/9 | false alarms 1/28
+  hi: caught 1/2 | false alarms 0/3
+  hi-Latn: caught 1/1 | false alarms 0/3
+  mixed-hi-en: caught 0/0 | false alarms 0/1
+  mixed-te-en: caught 1/1 | false alarms 0/3
+  te: caught 1/1 | false alarms 0/4
+  te-Latn: caught 0/1 | false alarms 0/3
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/14
+  reported reconstruction: caught 3/9 | false alarms 0/9
+  synthetic: caught 2/6 | false alarms 1/22
+MISS LG-029 [en] We have your contact list. If you refuse the repayment, we will harass the people in it. -> score 0 []
+MISS LG-028 [en] TELL THIS M@THERF@CKER TO PAY HIS LOAN -> score 0 []
+MISS LG-027 [en] If payment is not made soon we will start contacting your family and emergency contacts. -> score 0 []
+MISS LG-026 [en] If you don’t answer in time, we will contact your emergency contacts. -> score 0 []
+MISS LG-040 [en] We will publicly humiliate you unless you send the loan balance today. -> score 0 []
+FALSE ALARM LG-083 [en] I will send your photos tomorrow for the college presentation. -> score 40 [SHAMING_OR_IMAGES=will send]
+MISS LG-039 [hi] कर्ज नहीं चुकाया तो तुम्हें बदनाम करने के लिए सभी रिश्तेदारों से संपर्क करेंगे। -> score 0 []
+MISS LG-034 [en] Call him to remove your number or pay the loan. -> score 0 []
+MISS LG-035 [te-Latn] Dabbulu kattakapothe nee family ki photos pampistham. -> score 0 []
+MISS LG-037 [en] Pay your overdue loan or we will publish your private pictures. -> score 0 []
+MISS LG-030 [en] If you do not repay, we will edit your photos and send them to your contacts. -> score 0 []
+```
