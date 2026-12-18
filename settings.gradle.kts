@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LoanGuard"
 include(":app")
- 
+ include(":demoloan")

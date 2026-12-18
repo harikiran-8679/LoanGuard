@@ -195,3 +195,15 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 - MISS [mix, legal] వెంటనే pay చేయకపోతే police case.
 - FALSE ALARM [hi, normal chat] घरवालों को लेकर आना।
 - FALSE ALARM [te, normal chat] మీ ఇంట్లో వాళ్లకు ఫోన్ చేసి చెప్పు, లేట్ అవుతుందని.
+
+## E. Demo fixtures
+- `:demoloan` is a separate app (`com.yukthi.demoloan`) with one dependency already in the project (`core-ktx`).
+- The chat bundle keeps the same message times on every press, so a second press is a re-post.
+- Every demo message starts with "DEMO:".
+- Measured on the emulator (API 37, installed with adb, contacts and SMS granted): DemoLoan scored **High, 100**
+  (the score is capped at 100). Reasons: not in the directory snapshot; not from a trusted store
+  (installer unknown); can read contacts; can read SMS; sideloaded loan-type app that can read them;
+  draw over other apps; install other apps. After uninstalling it, the next scan no longer listed it.
+- Simulator result on the emulator: English, Hindi, Telugu and one bundle threat saved (4 records); harmless
+  notification and second bundle added nothing.
+- On the vivo I2304, `adb shell cmd notification post` delivered Telugu and Hindi text unchanged.
