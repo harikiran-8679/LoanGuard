@@ -195,7 +195,12 @@ fun EvidenceScreen() {
                     shape = RoundedCornerShape(14.dp)
                 ) { Text("Save as evidence", fontWeight = FontWeight.SemiBold) }
                 if (!state.canAppend) {
-                    Muted("New messages cannot be saved while the file is damaged. Export what you can, then use Delete all to start again.")
+                    Muted(
+                        if (state.status == RepoStatus.Corrupted)
+                            "New messages cannot be saved while the file is unreadable. Delete all to start again."
+                        else
+                            "New messages cannot be added to changed records. Export a PDF first, then use Delete all to start again."
+                    )
                 }
                 saveMessage?.let { Muted(it) }
             }

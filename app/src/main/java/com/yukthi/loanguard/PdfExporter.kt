@@ -143,7 +143,7 @@ object PdfExporter {
         }
 
         private fun paint(size: Float, bold: Boolean = false, color: Int = Color.BLACK) =
-            TextPaint(Paint.ANTI_ALIAS_FLAG).also {
+            TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).also {
                 it.textSize = size
                 it.color = color
                 // Default typeface, so Telugu and Hindi fall back to the system fonts.
