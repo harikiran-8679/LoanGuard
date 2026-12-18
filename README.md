@@ -162,5 +162,6 @@ Not yet verified:
 - While the evidence file is damaged or unreadable, new threats are not saved until you use Delete all.
 - The hash chain does not detect removal of the newest records.
 - Times come from the phone's clock.
+- Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched.
 
 Design decisions are listed in [NOTES.md](NOTES.md).

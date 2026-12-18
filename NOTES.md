@@ -232,3 +232,7 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
   shown and the PDF says "Saved on".
 - It saves at most the first 2,000 characters, like every record.
 - Verified on the emulator: saved while the Evidence tab was locked; a second tap says "Already saved".
+
+## Known limit found in final checks
+- Hindi and Telugu render correctly in the PDF, but copying or searching that text inside the PDF gives wrong
+  characters (seen with `pdftotext`). Android's `PdfDocument` stores shaped glyphs. Keep the app's record as the source.
