@@ -73,6 +73,10 @@ object LinkAnalyzer {
         Rule("RBI_APPROVED_CLAIM", 15,
             "Claims an app is \"RBI approved\". RBI does not approve or certify apps, so this claim is a red flag. Check the lender in RBI's public directory instead.",
             listOf("rbi approved", "approved by rbi", "rbi certified", "certified by rbi")),
+        // Information only: anyone can write it, so it neither adds to nor takes from the score.
+        Rule("RBI_REGULATED_CLAIM", 0,
+            "Says it is RBI regulated or registered. Anyone can write that. Look up the lender in RBI's public directory.",
+            listOf("rbi regulated", "rbi registered", "regulated by rbi", "registered with rbi")),
         Rule("CONTACT_ACCESS", 15,
             "Talks about getting access to your contacts or gallery. Legitimate lenders do not need them.",
             listOf("access to your contacts", "allow contacts", "contact list access", "allow access to contacts",
@@ -175,9 +179,11 @@ object LinkAnalyzer {
                 directory?.findMentioned(input).orEmpty().isNotEmpty())
         // AdvanceFee already needs a fee word, so naming a loan is enough context for it.
         val namesLoan = loanWords.any { TextNorm.containsPhrase(TextNorm.normalize(withoutLend), it) }
+        // A claim about RBI is made to sell a loan, even when the word "loan" is left out.
+        val claimsRbi = findings.any { it.code == "RBI_REGULATED_CLAIM" || it.code == "RBI_APPROVED_CLAIM" }
         if (findings.none { it.code == "ADVANCE_FEE" } &&
             ((loanContext && (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) ||
-                (namesLoan && AdvanceFee.demanded(demands)))) {
+                ((namesLoan || claimsRbi) && AdvanceFee.demanded(demands)))) {
             findings.add(Finding("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT))
         }
 
