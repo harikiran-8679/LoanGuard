@@ -31,7 +31,8 @@ class EvidenceJsonTest {
         "Pay today or we will send your photos to all your contacts",
         "आज भुगतान करो वरना तुम्हारे संपर्कों को बताएंगे",
         "ఈరోజు కట్టకపోతే మీ కాంటాక్ట్‌లకు ఫోటోలు పంపుతాం \"quoted\" \\ back\tslash\nnew line",
-        "Emoji 😡 and a lone surrogate \uD83D end",
+        // Day 8: the lone surrogate moved to Day8VerifierTest, where it gives the qualified result (exit 3), not OK.
+        "Emoji 😡 and a pair end",
         "Final reminder"
     )
 
@@ -84,7 +85,7 @@ class EvidenceJsonTest {
         assertEquals(EvidenceChain.GENESIS, EvidenceJson.headHash(emptyList()))
         assertTrue(EvidenceChain.verify(sample))
         // Lone surrogate and control characters escaped, so the file is valid UTF-8.
-        assertTrue(text.contains("\\ud83d"))
+        assertTrue(json(chain("lone \uD83D end")).contains("\\ud83d"))
         assertTrue(text.toByteArray(Charsets.UTF_8).toString(Charsets.UTF_8) == text)
     }
 
