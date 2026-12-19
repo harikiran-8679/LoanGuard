@@ -379,3 +379,30 @@ Not translated on purpose: evidence text, hashes, message content, RBI directory
 | `ev_export_reopen` | The export finished after the screen changed, so it was not shared. Export again to share it. | स्क्रीन बदलने के बाद एक्सपोर्ट पूरा हुआ, इसलिए साझा नहीं किया गया। साझा करने के लिए फिर से एक्सपोर्ट करें। | స్క్రీన్ మారిన తర్వాత ఎగుమతి పూర్తయింది, కాబట్టి పంచుకోలేదు. పంచుకోవడానికి మళ్లీ ఎగుమతి చేయండి. | NOT native-reviewed |
 | `finding_installer_unknown` | The phone did not report where this app came from. | फ़ोन ने नहीं बताया कि यह ऐप कहां से आया। | ఈ యాప్ ఎక్కడి నుంచి వచ్చిందో ఫోన్ చెప్పలేదు. | NOT native-reviewed |
 | `finding_installer_other` | Installed by another app or store LoanGuard does not recognise (%1$s). | किसी दूसरे ऐप या ऐसे स्टोर से इंस्टॉल हुआ जिसे LoanGuard नहीं पहचानता (%1$s)। | మరో యాప్ లేదా LoanGuard గుర్తించని స్టోర్ ద్వారా ఇన్‌స్టాల్ అయింది (%1$s). | NOT native-reviewed |
+| `verdict_no_signs` | No obvious warning signs | कोई साफ़ चेतावनी संकेत नहीं | స్పష్టమైన హెచ్చరిక సంకేతాలు లేవు | NOT native-reviewed |
+| `verdict_unable` | Unable to assess | जांच नहीं हो सकी | అంచనా వేయలేకపోయాం | NOT native-reviewed |
+| `explain_no_signs` | No obvious warning signs were found, but this does not mean the message is safe. | कोई साफ़ चेतावनी संकेत नहीं मिला, पर इसका मतलब यह नहीं कि संदेश सुरक्षित है। | స్పష్టమైన హెచ్చరిక సంకేతాలు కనిపించలేదు, కానీ అంటే సందేశం సురక్షితమని కాదు. | NOT native-reviewed |
+| `explain_no_signs_not_loan` | This does not look like a loan offer or demand, but that does not mean the message is safe. | यह लोन ऑफ़र या मांग जैसा नहीं लगता, पर इसका मतलब यह नहीं कि संदेश सुरक्षित है। | ఇది లోన్ ఆఫర్ లేదా డిమాండ్ లాగా లేదు, కానీ అంటే సందేశం సురక్షితమని కాదు. | NOT native-reviewed |
+| `explain_no_signs_ocr` | No obvious warning signs in the text read from the picture, but a picture can be read wrongly and this does not mean the message is safe. | तस्वीर से पढ़े गए टेक्स्ट में कोई साफ़ चेतावनी संकेत नहीं, पर तस्वीर गलत पढ़ी जा सकती है और इसका मतलब यह नहीं कि संदेश सुरक्षित है। | చిత్రం నుంచి చదివిన టెక్స్ట్‌లో స్పష్టమైన హెచ్చరిక సంకేతాలు లేవు, కానీ చిత్రం తప్పుగా చదవబడవచ్చు, అంటే సందేశం సురక్షితమని కాదు. | NOT native-reviewed |
+| `explain_unable` | There is not enough clear text to judge, so check the original message or type it in and check again. | जांचने के लिए साफ़ टेक्स्ट काफ़ी नहीं है, इसलिए असली संदेश खुद देखें या उसे टाइप करके फिर जांचें। | అంచనా వేయడానికి స్పష్టమైన టెక్స్ట్ సరిపోదు, కాబట్టి అసలు సందేశాన్ని చూడండి లేదా టైప్ చేసి మళ్లీ తనిఖీ చేయండి. | NOT native-reviewed |
+| `explain_high` | Strong warning signs, mainly: %1$s. | मज़बूत चेतावनी संकेत, मुख्य रूप से: %1$s। | బలమైన హెచ్చరిక సంకేతాలు, ముఖ్యంగా: %1$s. | NOT native-reviewed |
+| `explain_high_plain` | Strong warning signs of a loan scam or threat. | लोन धोखे या धमकी के मज़बूत चेतावनी संकेत। | లోన్ మోసం లేదా బెదిరింపు యొక్క బలమైన హెచ్చరిక సంకేతాలు. | NOT native-reviewed |
+| `explain_careful` | Some warning signs, mainly: %1$s. | कुछ चेतावनी संकेत, मुख्य रूप से: %1$s। | కొన్ని హెచ్చరిక సంకేతాలు, ముఖ్యంగా: %1$s. | NOT native-reviewed |
+| `explain_careful_plain` | Some warning signs, so check the lender before you go further. | कुछ चेतावनी संकेत हैं, इसलिए आगे बढ़ने से पहले लेंडर की जांच करें। | కొన్ని హెచ్చరిక సంకేతాలు ఉన్నాయి, కాబట్టి ముందుకు వెళ్లే ముందు రుణదాతను తనిఖీ చేయండి. | NOT native-reviewed |
+| `reason_fee_first` | a fee asked before the loan | लोन से पहले फ़ीस की मांग | లోన్ ముందు ఫీజు అడగడం | NOT native-reviewed |
+| `reason_app_file` | an app file sent outside an app store | ऐप स्टोर के बाहर से भेजी गई ऐप फ़ाइल | యాప్ స్టోర్ బయట పంపిన యాప్ ఫైల్ | NOT native-reviewed |
+| `reason_code_or_pin` | a request for an OTP, PIN or KYC details | OTP, PIN या KYC जानकारी की मांग | OTP, PIN లేదా KYC వివరాల కోసం అడగడం | NOT native-reviewed |
+| `reason_remote_control` | a request to control your phone | आपका फ़ोन चलाने की मांग | మీ ఫోన్‌ను నియంత్రించడానికి అడగడం | NOT native-reviewed |
+| `reason_contacts` | a request for your contacts | आपके कॉन्टैक्ट की मांग | మీ కాంటాక్ట్‌ల కోసం అడగడం | NOT native-reviewed |
+| `reason_risky_link` | a suspicious link | एक संदिग्ध लिंक | అనుమానాస్పద లింక్ | NOT native-reviewed |
+| `reason_false_claim` | a misleading claim about RBI | RBI के बारे में भ्रामक दावा | RBI గురించి తప్పుదారి పట్టించే దావా | NOT native-reviewed |
+| `reason_lender_unclear` | no lender that can be checked | ऐसा कोई लेंडर नहीं जिसकी जांच हो सके | తనిఖీ చేయగల రుణదాత లేరు | NOT native-reviewed |
+| `reason_pressure` | pressure to act fast | जल्दी करने का दबाव | త్వరగా చేయమని ఒత్తిడి | NOT native-reviewed |
+| `why_title` | Why this result? | यह नतीजा क्यों? | ఈ ఫలితం ఎందుకు? | NOT native-reviewed |
+| `lg_technical_score` | Technical score: %1$d of 100. This is not a probability. | तकनीकी स्कोर: 100 में से %1$d। यह कोई संभावना (probability) नहीं है। | సాంకేతిక స్కోర్: 100లో %1$d. ఇది సంభావ్యత (probability) కాదు. | NOT native-reviewed |
+| `state_expanded` | Expanded | खुला | తెరిచి ఉంది | NOT native-reviewed |
+| `state_collapsed` | Collapsed | बंद | మూసి ఉంది | NOT native-reviewed |
+| `scan_attention` | Apps that need attention: %1$d | ध्यान देने लायक ऐप: %1$d | శ్రద్ధ అవసరమైన యాప్‌లు: %1$d | NOT native-reviewed |
+| `scan_details` | Details | विवरण | వివరాలు | NOT native-reviewed |
+| `scan_about` | About this scan | इस स्कैन के बारे में | ఈ స్కాన్ గురించి | NOT native-reviewed |
+| `scan_review_group` | Apps whose permissions to review: %1$d | जिन ऐप की अनुमतियां देखनी हैं: %1$d | అనుమతులు సమీక్షించాల్సిన యాప్‌లు: %1$d | NOT native-reviewed |
