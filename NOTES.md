@@ -971,3 +971,23 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - To check: `cd app/src/main/java/com/yukthi/loanguard/core && cat AdvanceFee.kt AppRiskScorer.kt ChatCapture.kt
   IndicSignals.kt KnownLenders.kt LinkAnalyzer.kt Models.kt RbiDirectory.kt ThreatClassifier.kt Warnings.kt | shasum -a 256`
 - Tags `stable-d7-detect` and `detection-frozen-v2` on `day7` merge commit 143e351. Debug APK 57628523 bytes (`builds/LoanGuard-stable-d7-detect.apk`), 182 JVM tests.
+
+## O5: accessibility and layout (branch `day7-ui`)
+- Tabs: `selectable` with role Tab (TalkBack reads "selected"), at least 48 dp tall; the label is one line and shrinks
+  a little (auto-size, 9 sp minimum) instead of wrapping. Each label sizes on its own, so at font scale 2.0 the English
+  labels can differ slightly in size (accepted).
+- Checkbox rows (Apps to watch, What to do now, Protection Mode "I did this") and the "Require unlock" switch row are
+  one `toggleable` element with role Checkbox or Switch, at least 48 dp tall, so TalkBack reads the label together
+  with the state. The app picker rows in Protection Mode have role Button. The score bar exposes a progress value; the
+  score is also written as text. The app uses no icons, so no image content descriptions were missing.
+- Emulator (Pixel 8, API 37), font scale 1.0, 1.3 and 2.0 in en, hi and te: the main screen shows no clipping and the
+  tab labels stay on one line. At 2.0: Protection Mode in Telugu (steps 1 to 8 and the end) and the OCR dialog in Hindi
+  (English sample) and Telugu (te_11: banner, reasons, Analyse anyway, Re-scan, Cancel) wrap without clipping. The
+  Evidence tab node reports selected=true at 68 dp; a What-to-do row is checkable at 48 dp and toggles on tap.
+- Empty states (already present, checked in code): Evidence "Nothing is saved yet", Device Scan "No risky loan apps
+  found. This is not a guarantee.", Apps to watch "Nothing is being watched" (seen on screen).
+- Protection Mode helplines, checked in en/hi/te: only 1930, cybercrime.gov.in and Tele-MANAS 14416.
+- Gate: 182 JVM tests, 0 failed (2 skipped benchmarks); lint 0/25; check_strings OK; manifests clean; detection hash
+  unchanged (`df2e2cbf...`).
+- NOT RUN: TalkBack spoken output (only the accessibility tree was checked); the Require unlock switch on screen (the
+  emulator has no screen lock); 1.3 and 2.0 on the vivo; Device Scan result cards at 2.0.

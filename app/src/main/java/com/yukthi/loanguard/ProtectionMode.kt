@@ -1,5 +1,7 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -352,8 +354,12 @@ private fun StepCard(step: ProtectStep, done: Boolean, onTick: () -> Unit, actio
         Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(stringResource(why), style = MaterialTheme.typography.bodyMedium)
         actions()
-        Row(Modifier.fillMaxWidth().clickable(onClick = onTick), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = done, onCheckedChange = { onTick() })
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(value = done, role = Role.Checkbox, onValueChange = { onTick() }),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(checked = done, onCheckedChange = null, modifier = Modifier.padding(12.dp))
             Text(stringResource(R.string.protect_mark_done))
         }
     }
@@ -427,7 +433,7 @@ private fun PickRow(app: InstalledApp, onClick: () -> Unit) {
     val allowed = SensitiveAccess.allowed(app.granted).size
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick).padding(14.dp)
+            .clickable(role = Role.Button, onClick = onClick).padding(14.dp)
     ) {
         Text(app.label, fontWeight = FontWeight.SemiBold)
         Muted(app.packageName)
