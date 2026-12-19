@@ -9,11 +9,27 @@ object LinkAnalyzer {
     const val MAX_INPUT = 20_000
 
     private val urlRegex = Regex(
-        "(?i)(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|\\b(?:bit\\.ly|tinyurl\\.com|t\\.co|cutt\\.ly|rb\\.gy|is\\.gd|shorturl\\.at)/[^\\s<>\"']+)"
+        "(?i)(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|\\b(?:bit\\.ly|tinyurl\\.com|t\\.co|cutt\\.ly|rb\\.gy|is\\.gd|shorturl\\.at)/[^\\s<>\"']+)|" +
+            // Day 7: a bare site name with no http or www, such as "pay-kyc.top/login". Lower case only, so a missing
+            // space after a full stop ("loan.Click here") is not read as a link; e-mail addresses are skipped.
+            "(?-i:(?<![@\\w.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+" +
+            "(?:com|in|net|org|co|info|biz|online|site|app|link|live|io|me|xyz|top|click|icu|buzz|loan|cfd|sbs|rest|cyou)" +
+            "(?![\\w-])(?:/[^\\s<>\"']*)?)"
     )
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy", "is.gd", "shorturl.at")
     private val riskyTlds = setOf("xyz", "top", "click", "icu", "buzz", "loan", "cfd", "sbs", "rest", "cyou")
     private val ipv4 = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")
+
+    // Day 7 URL checklist: a site name that puts a bank, payment or government brand next to an action word, as
+    // look-alike sites do ("sbi-kyc-verify.in.net"). Official sites seldom name themselves this way.
+    private val brandParts = setOf(
+        "sbi", "hdfc", "icici", "axis", "kotak", "pnb", "canara", "idfc", "indusind", "yesbank", "bob", "paytm",
+        "phonepe", "gpay", "googlepay", "bhim", "npci", "rbi", "uidai", "aadhaar", "aadhar", "bajaj", "lic", "irctc"
+    )
+    private val actionParts = setOf(
+        "verify", "verification", "kyc", "update", "secure", "login", "claim", "reward", "rewards", "refund", "unlock",
+        "activate", "support", "helpdesk", "bonus", "offer", "loan", "loans", "credit", "limit", "pan"
+    )
     // "Limited-time offer" is urgency wording, not a company suffix.
     private val lenderWord = Regex("(?i)\\b(nbfc|bank|ltd|pvt)\\b|\\blimited\\b(?![\\s-]+(time|period|offer|deal|stock|seats|validity))")
 
@@ -93,6 +109,12 @@ object LinkAnalyzer {
                 "\u0C24\u0C15\u0C4D\u0C37\u0C23 \u0C30\u0C41\u0C23\u0C02",
                 "\u0C24\u0C15\u0C4D\u0C37\u0C23\u0C2E\u0C47 \u0C32\u0C4B\u0C28\u0C4D"),
             instantRegex),
+        Rule("REMOTE_ACCESS", 25,
+            "Asks you to install or open a screen-sharing app. Anyone who can see your screen can see your OTPs and PINs.",
+            emptyList()),
+        Rule("PIN_REQUEST", 20,
+            "Asks for your UPI PIN, card PIN or CVV. You never need to share a PIN to receive money.",
+            emptyList()),
         Rule("KYC_PHISH", 10,
             "Mentions KYC update or expiry, a common phishing hook.",
             listOf("update kyc", "kyc expired", "kyc pending", "kyc update")),
@@ -125,6 +147,20 @@ object LinkAnalyzer {
         "(?i)\\bloan\\b[^!?\\n]{0,60}?\\b(approved|sanctioned|pre-?approved)\\b|\\b(approved|sanctioned)\\b[^!?\\n]{0,40}?\\bloan\\b|" +
             "(\u20B9|\\brs\\b\\.?)\\s*[\\d,]{4,}[^!?\\n]{0,30}?\\bcredited\\b|(लोन|ऋण)[^!?\u0964\\n]{0,30}?मंज[ूु]र|(రుణం|లోన్)[^!?\\n]{0,30}?మంజూర"
     )
+    private val remoteApp =
+        "(anydesk|any desk|teamviewer|team viewer|quicksupport|quick support|rustdesk|airdroid|ammyy|alpemix)"
+    private val remoteAccess = Regex(
+        "(?i)\\b(install|download|open|start|turn on|enable)\\b[^.!?\u0964\\n]{0,30}?\\b$remoteApp\\b|" +
+            "\\b$remoteApp\\b[^.!?\u0964\\n]{0,30}?(\\b(install|download|karo|kariye|cheyandi|cheyyandi)\\b|डाउनलोड|इंस्टॉल|డౌన్‌లోడ్|ఇన్‌స్టాల్)|" +
+            "\\bshare (your |the )?(phone |mobile )?screen\\b|\\bscreen ?shar(e|ing)\\b|स्क्रीन शेयर|స్క్రీన్ షేర్"
+    )
+    private val secret = "(upi pin|upi-pin|mpin|m-pin|atm pin|card pin|debit card pin|pin number|cvv|net ?banking password)"
+    private val pinRequest = Regex(
+        "(?i)\\b(share|send|tell|give|reply with|provide|need|require)\\b[^.!?\u0964\\n]{0,25}?\\b$secret\\b|" +
+            "\\b(enter|type)\\b[^.!?\u0964\\n]{0,20}?\\b(upi )?pin\\b[^.!?\u0964\\n]{0,30}?\\bto (receive|get|claim|credit)\\b|" +
+            "\\b$secret\\b[^.!?\u0964\\n]{0,20}?(\\b(batao|bataiye|bhejo|bhejiye|dijiye|cheppandi|pampandi)\\b|बताएं|बताओ|भेजें|భేజ|చెప్పండి|పంపండి)|" +
+            "पिन[^.!?\u0964\\n]{0,20}?(बताएं|बताओ|बताइए|भेजें|भेजो)|పిన్[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)"
+    )
     private val kycWord = Regex("(?i)\\bkyc\\b|केवाईसी|కేవైసీ")
     private val contactDemand = Regex(
         "(?i)\\bcontacts access\\b|" +
@@ -135,7 +171,7 @@ object LinkAnalyzer {
     private val loanWords = listOf("loan", "\u0932\u094B\u0928", "\u0C30\u0C41\u0C23\u0C02", "\u0C32\u0C4B\u0C28\u0C4D", "emi", "cash advance",
         "\u0915\u0930\u094D\u091C", "\u090B\u0923")
 
-    private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS")
+    private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS", "REMOTE_ACCESS", "PIN_REQUEST")
 
     fun analyze(raw: String, rbi: RbiDirectory? = null): RiskResult {
         // A directory that did not load says nothing about any name.
@@ -155,6 +191,8 @@ object LinkAnalyzer {
             val extra = when (r.code) {
                 "OTP_REQUEST" -> otpRequest
                 "CONTACT_ACCESS" -> contactDemand
+                "REMOTE_ACCESS" -> remoteAccess
+                "PIN_REQUEST" -> pinRequest
                 else -> null
             }
             val hit = r.phrases.any { TextNorm.containsPhrase(words, it) } || (r.regex?.containsMatchIn(input) == true) ||
@@ -279,6 +317,18 @@ object LinkAnalyzer {
         val tld = host.substringAfterLast('.', "")
         if (tld in riskyTlds)
             out.add(Finding("ODD_TLD", 10, "Link ends in .$tld, an ending often used by throwaway scam sites.", listOf(tld)))
+        if (host.split('.').any { it.startsWith("xn--") })
+            out.add(Finding("PUNYCODE_HOST", 15,
+                "Link name \"$host\" is written in a special encoding that can make a fake site look like a real one.", listOf(host)))
+        if (url.substringAfter("://", url).substringBefore('/').contains('@'))
+            out.add(Finding("USERINFO_LINK", 15,
+                "Link has an @ sign before the site name, a trick that makes it look like a different site. The real site is \"$host\".",
+                listOf(host)))
+        val parts = host.split('.', '-').dropLast(1).toSet()
+        if (parts.any { it in brandParts } && parts.any { it in actionParts })
+            out.add(Finding("LOOKALIKE_HOST", 20,
+                "Link name \"$host\" mixes a bank, payment or government name with words like verify or KYC. Look-alike sites do this; official sites seldom do.",
+                listOf(host)))
         return out
     }
 

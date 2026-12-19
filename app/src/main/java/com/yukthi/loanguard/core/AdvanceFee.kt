@@ -14,11 +14,14 @@ object AdvanceFee {
         "(?i)\\b(advance|processing|registration|refundable|security|upfront|pehle|pahle|mundu|munde)\\b|" +
             "\\bfirst\\b(?!\\s+(emi|installment|instalment|month|payment))|" +
             "\\bbefore\\s+(we|approval|disbursal|disbursement|the loan|your loan|loan|release|releasing|processing|you get|funds)\\b|" +
-            "पहले|एडवांस|ముందు|అడ్వాన్స్|प्रोसेसिंग|ప్రాసెసింగ్"
+            "पहले|एडवांस|ముందు|అడ్వాన్స్|प्रोसेसिंग|ప్రాసెసింగ్|" +
+            // Day 7: "send the fee, then the money arrives" puts the payment before the loan in any language.
+            "\\b(vastundi|vasthundi|vastayi|padutundi|aa jayega|aa jaega|aa jaayega|mil jayega|mil jaega)\\b|" +
+            "आ जाएगा|मिल जाएगा|వస్తుంది|జమ అవుతుంది"
     )
     private val demand = Regex(
         "(?i)\\b(send|pay|transfer|remit|required|must|compulsory|mandatory|bhejo|bhejein|bhejiye|jama karo|jama karein|" +
-            "deni hogi|dena hoga|dena padega|bharna hoga|karna hoga|kattandi|kattali|chellinchandi|chellinchali)\\b|" +
+            "deni hogi|dena hoga|dena padega|bharna hoga|karna hoga|kattandi|kattali|chellinchandi|chellinchali|pampandi|pampali|pampinchandi)\\b|" +
             "\\bthen\\b[^.!?\\n]{0,15}?\\b(money|loan|cash|amount)\\b|" +
             "\\bdeposit (?=(rs|inr|\u20B9|the|a|an|\\d))|जमा करें|भेजें|देना होगा|चुकाना होगा|भरें|भरो|भरिए|చెల్లించాలి|చెల్లించండి|కట్టాలి|కట్టండి|pay చేయ"
     )

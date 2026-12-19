@@ -48,6 +48,11 @@ object Localized {
         "SHORT_LINK" -> R.string.finding_short_link
         "IP_HOST" -> R.string.finding_ip_host
         "ODD_TLD" -> R.string.finding_odd_tld
+        "PUNYCODE_HOST" -> R.string.finding_punycode_host
+        "USERINFO_LINK" -> R.string.finding_userinfo_link
+        "LOOKALIKE_HOST" -> R.string.finding_lookalike_host
+        "REMOTE_ACCESS" -> R.string.finding_remote_access
+        "PIN_REQUEST" -> R.string.finding_pin_request
         "OUTSIDE_STORE" -> if (f.args.isEmpty()) R.string.finding_outside_store_unknown else R.string.finding_outside_store
         "LOAN_LIKE" -> R.string.finding_loan_like
         "COMBO_PATTERN" -> R.string.finding_combo_pattern

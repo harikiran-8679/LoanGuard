@@ -439,4 +439,9 @@
     <string name="ev_json_failed">Could not create the JSON file.</string>
     <string name="ev_json_share">Share JSON</string>
     <string name="ev_head_hash">Latest record hash (write it down to check later that no newest record was removed): %1$s</string>
+    <string name="finding_remote_access">Asks you to install or open a screen-sharing app. Anyone who can see your screen can see your OTPs and PINs.</string>
+    <string name="finding_pin_request">Asks for your UPI PIN, card PIN or CVV. You never need to share a PIN to receive money.</string>
+    <string name="finding_punycode_host">Link name \"%1$s\" is written in a special encoding that can make a fake site look like a real one.</string>
+    <string name="finding_userinfo_link">Link has an @ sign before the site name, a trick that makes it look like a different site. The real site is \"%1$s\".</string>
+    <string name="finding_lookalike_host">Link name \"%1$s\" mixes a bank, payment or government name with words like verify or KYC. Look-alike sites do this; official sites seldom do.</string>
 </resources>

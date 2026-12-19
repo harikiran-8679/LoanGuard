@@ -4,6 +4,7 @@ import com.yukthi.loanguard.core.LinkAnalyzer
 import com.yukthi.loanguard.core.RbiDirectory
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.ThreatClassifier
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -56,5 +57,7 @@ class Day7NewSetTest {
         val r = report()
         println(r.text)
         File("build/day7-new-report.txt").writeText(r.text)
+        // Recorded after the Day 7 fixes (before: 14/18, 14/18, 0/32, 0/32). Must not get worse.
+        assertTrue(r.text, r.scamCaught >= 18 && r.threatCaught >= 18 && r.lgFalse == 0 && r.tsFalse == 0)
     }
 }
