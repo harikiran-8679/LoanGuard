@@ -46,6 +46,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.FlowRow
+import com.yukthi.loanguard.core.ShieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -121,11 +124,17 @@ class MainActivity : FragmentActivity() {
             // Day 8: share copies of evidence exports left by an earlier run.
             EvidenceExports.cleanStartup(this)
         }
+        // Day 9: decided on every create, before any screen can change a setting. A first run is marked in progress
+        // here, so a language or access change made in the guide never makes it look like an existing user.
+        val firstRun = OnboardingStore.flow(this).start(OnboardingStore.signals(this))
+        // A share launch goes straight to the shared content; the guide is not marked done and shows next time.
+        val startGuide = firstRun && shared == null && sharedImage == null
         setContent {
             LoanGuardTheme {
                 LoanGuardApp(
                     shared = shared, onSharedUsed = { shared = null },
-                    sharedImage = sharedImage, onSharedImageUsed = { sharedImage = null }
+                    sharedImage = sharedImage, onSharedImageUsed = { sharedImage = null },
+                    startGuide = startGuide
                 )
             }
         }
@@ -173,10 +182,17 @@ class MainActivity : FragmentActivity() {
 // ---------------------------------------------------------------- shell
 
 @Composable
-fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, onSharedImageUsed: () -> Unit) {
+fun LoanGuardApp(
+    shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, onSharedImageUsed: () -> Unit, startGuide: Boolean = false
+) {
     val context = LocalContext.current
     val rbi = remember { DirectoryLoader.load(context) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Day 9: the setup guide (none, first run, or reopened from the menu) and its step. Saved, so rotation, a language
+    // switch and process death return to the same step.
+    var guide by rememberSaveable { mutableIntStateOf(if (startGuide) GUIDE_FIRST_RUN else GUIDE_NONE) }
+    var guideStep by rememberSaveable { mutableIntStateOf(1) }
+    var watchChanges by remember { mutableIntStateOf(0) }
     // Link Guard state lives here so it survives tab changes, rotation and process death.
     var text by rememberSaveable { mutableStateOf("") }
     var checked by rememberSaveable { mutableStateOf<String?>(null) }
@@ -195,6 +211,7 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
     var retake by remember { mutableIntStateOf(0) }
     LaunchedEffect(sharedImage) {
         if (sharedImage != null) {
+            guide = GUIDE_NONE
             ocr = OcrSession(sharedImage, null)
             EvidenceLock.lock()
             tab = 0
@@ -222,6 +239,7 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
     }
     LaunchedEffect(shared) {
         if (shared != null) {
+            guide = GUIDE_NONE
             setText(shared)
             textOcr = null
             checked = text
@@ -231,6 +249,17 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
             onSharedUsed()
         }
     }
+    if (guide != GUIDE_NONE) {
+        OnboardingScreen(guide == GUIDE_FIRST_RUN, guideStep, onStep = { guideStep = it }) { openEvidence ->
+            // Only the first run marks setup done; a reopened guide changes no flag.
+            if (guide == GUIDE_FIRST_RUN) OnboardingStore.flow(context).finish()
+            guide = GUIDE_NONE
+            guideStep = 1
+            if (openEvidence) tab = 2
+        }
+        return
+    }
+    val shield = rememberShieldState(tab to watchChanges)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -241,7 +270,10 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
         }
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            Header()
+            Header(shield, onChooseApps = { tab = 2 }, onSetupGuide = {
+                guideStep = 1
+                guide = GUIDE_REVISIT
+            })
             when (tab) {
                 0 -> LinkGuardScreen(
                     rbi, text, checked, truncated, ocrLevel(checkedOcr),
@@ -264,14 +296,18 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
                     retake = retake
                 )
                 1 -> DeviceScanScreen(rbi, onEvidence = { tab = 2 })
-                else -> EvidenceScreen(rbi.directory)
+                else -> EvidenceScreen(rbi.directory, onWatchChanged = { watchChanges++ })
             }
         }
     }
 }
 
+private const val GUIDE_NONE = 0
+private const val GUIDE_FIRST_RUN = 1
+private const val GUIDE_REVISIT = 2
+
 @Composable
-fun Header() {
+fun Header(shield: ShieldState, onChooseApps: () -> Unit, onSetupGuide: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -284,15 +320,23 @@ fun Header() {
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f)
             )
-            LanguageButton()
+            LanguageButton(onSetupGuide)
         }
-        Pill(stringResource(R.string.header_offline))
+        // Wraps instead of clipping at large font sizes.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Pill(stringResource(R.string.header_offline))
+            ShieldChip(shield, onChooseApps)
+        }
     }
 }
 
 /** Each language is always shown in its own script. */
 @Composable
-fun LanguageButton() {
+fun LanguageButton(onSetupGuide: (() -> Unit)? = null) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     val names = mapOf(
@@ -313,6 +357,17 @@ fun LanguageButton() {
                             AppLanguage.set(context, tag)
                             context.findActivityOrNull()?.recreate()
                         }
+                    }
+                )
+            }
+            // Day 9: reopens the three setup steps without changing any setting or data.
+            if (onSetupGuide != null) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.setup_guide)) },
+                    onClick = {
+                        open = false
+                        onSetupGuide()
                     }
                 )
             }

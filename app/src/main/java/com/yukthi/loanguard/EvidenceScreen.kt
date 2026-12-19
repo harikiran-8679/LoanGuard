@@ -89,7 +89,7 @@ private fun SecureWindow() {
 
 /** The tab: secure window always, content only when unlocked. */
 @Composable
-fun EvidenceScreen(directory: RbiDirectory?) {
+fun EvidenceScreen(directory: RbiDirectory?, onWatchChanged: () -> Unit = {}) {
     SecureWindow()
     val context = LocalContext.current
     val activity = context.findActivity() as? FragmentActivity
@@ -110,11 +110,11 @@ fun EvidenceScreen(directory: RbiDirectory?) {
 
     // Show nothing until it is known whether this phone has a screen lock.
     if (!checked || activity == null) return
-    if (lock.contentVisible) EvidenceContent(lock, directory) else LockCard(activity)
+    if (lock.contentVisible) EvidenceContent(lock, directory, onWatchChanged) else LockCard(activity)
 }
 
 @Composable
-private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
+private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchChanged: () -> Unit) {
     val context = LocalContext.current
     val res = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -323,7 +323,10 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
 
         item {
             Section(stringResource(R.string.ev_watch_title)) {
-                AppsToWatch(shown) { watching = WatchedApps.get(context).watched.isNotEmpty() }
+                AppsToWatch(shown) {
+                    watching = WatchedApps.get(context).watched.isNotEmpty()
+                    onWatchChanged()
+                }
             }
         }
 
