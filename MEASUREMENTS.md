@@ -59,3 +59,13 @@ Which installed offline text-to-speech voice LoanGuard would use. Found by `Voic
 |---|---|---|---|---|
 | Emulator Pixel 8, API 37 | on | en-US-language | none installed | none installed |
 | vivo I2304, Android 16 | off (not switched) | en-IN-language | none installed | te-IN-language |
+
+## Telugu OCR evaluation, branch `day6-telugu-ocr` only (not in the app), 19 Dec 2026
+
+Emulator Pixel 8, API 37. 12 team-written clean renders. "Same outcome" = same Link Guard level and same threat
+decision as the drawn text. Measured on a synthetic test set written by the team, not on real messages.
+
+| Model | Same outcome | Risky samples still flagged | APK (debug, bytes) |
+|---|---|---|---|
+| tel | 8/12 | 4/8 | 87,807,804 |
+| tel+eng | 9/12 | 5/8 | 89,867,425 |

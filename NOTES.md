@@ -624,3 +624,29 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   - NOT RUN: speech on the vivo (heard or played) in any language; the airplane-mode voice check on the vivo (airplane
     mode was not switched on the user's phone). Voice quality depends on the phone and its engine and was not judged.
 - Tag `stable-p4-voice` on `day6`. Debug APK 57,538,635 bytes, `builds/LoanGuard-stable-p4-voice.apk`. 146 JVM tests.
+
+## Phase 5 (optional): Telugu OCR evaluation (branch `day6-telugu-ocr`, NOT merged)
+- Started 11:28, after Phases 1 to 4 were tagged. Tesseract4Android 4.9.0 (JitPack, Apache-2.0) with the bundled
+  tessdata_fast `tel` model (and `eng` for the second run), loaded from the APK's assets, no download. Licences are
+  recorded in `THIRD_PARTY_NOTICES.md` on that branch.
+- Samples: 12 team-written Telugu images in `tools/ocr_samples/telugu/` on that branch (7 with a scam or threat
+  signal, 4 benign, 1 mixed Telugu and English), rendered with macOS text shaping. Clean renders, not camera photos.
+- "Usable" here means the OCR text gives the same Link Guard level and the same threat decision as the text that was
+  drawn. Detection was not changed.
+- Emulator (Pixel 8, API 37), `TeluguOcrEvalTest`:
+
+  | Model | Same outcome | Same Link Guard level | Same threat decision | Character error rate per sample | Risky samples still flagged |
+  |---|---|---|---|---|---|
+  | tel | 8/12 | 9/12 | 11/12 | 0.029 to 0.500 (mixed sample 0.500) | 4/8 |
+  | tel+eng | 9/12 | 10/12 | 11/12 | 0.021 to 0.146 | 5/8 |
+
+  With tel+eng, samples 01 (fee), 02 (OTP and download) and 03 (threat to message contacts) still lost the signal
+  that the typed text has, so they would look safer than they are. Read time per sample on the emulator: 17 to 60 ms.
+- Merged manifests on that branch: INTERNET 0, ACCESS_NETWORK_STATE 0 (debug and release, both modules).
+- APK size: 57,538,635 -> 89,867,425 bytes (+32,328,790) with tel+eng: Tesseract, Leptonica, libjpeg and libpng
+  for four ABIs, plus the two models (6.9 MB).
+- Decision: not merged. Telugu text was usable on 9 of 12 clean samples, but 3 of the 8 risky samples lost their
+  warning, and the APK would grow by about 32 MB. The note "Telugu screenshots are not supported yet. Type or paste the
+  text instead." stays. Telugu OCR is not claimed anywhere.
+- NOT RUN: the evaluation on the vivo (it would have meant installing an unmerged build on the user's phone);
+  camera photos of Telugu text.
