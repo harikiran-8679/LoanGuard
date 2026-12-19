@@ -89,6 +89,7 @@ import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 import com.yukthi.loanguard.core.RbiDirectory
 import com.yukthi.loanguard.core.ResultSummary
+import com.yukthi.loanguard.core.OcrText
 import com.yukthi.loanguard.core.Verdict
 import com.yukthi.loanguard.core.ReasonCategory
 import androidx.annotation.StringRes
@@ -390,7 +391,11 @@ fun LinkGuardScreen(
     retake: Int
 ) {
     val view = checkView(text, checked)
-    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, rbi.directory) } }
+    // Day 8: picture text is analysed with its line wraps joined and a misread rupee sign restored (OcrText). The text
+    // shown, edited and saved as evidence stays exactly as read.
+    val result = remember(checked, checkedOcr) {
+        checked?.let { LinkAnalyzer.analyze(if (checkedOcr != null) OcrText.forAnalysis(it) else it, rbi.directory) }
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)

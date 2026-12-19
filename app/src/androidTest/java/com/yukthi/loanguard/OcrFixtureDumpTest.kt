@@ -29,7 +29,7 @@ class OcrFixtureDumpTest {
         val assets = instrumentation.context.assets
         val jobs = ArrayList<Pair<String, String>>() // group to asset path
         for (n in listOf("english_scam.png", "hindi_scam.png", "tall_chat.png", "rotated_english.jpg")) jobs += "clean" to n
-        for (dir in listOf("gate", "telugu", "gate/degraded", "gate/degraded_te")) {
+        for (dir in listOf("gate", "telugu", "gate/degraded", "gate/degraded_te", "fee")) {
             assets.list(dir).orEmpty().filter { it.endsWith(".png") || it.endsWith(".jpg") }.sorted()
                 .forEach { jobs += dir.replace('/', '_') to "$dir/$it" }
         }

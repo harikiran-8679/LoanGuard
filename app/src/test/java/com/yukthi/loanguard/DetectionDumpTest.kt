@@ -1,6 +1,7 @@
 package com.yukthi.loanguard
 
 import com.yukthi.loanguard.core.AppRiskScorer
+import com.yukthi.loanguard.core.OcrText
 import com.yukthi.loanguard.core.InstalledApp
 import com.yukthi.loanguard.core.LinkAnalyzer
 import com.yukthi.loanguard.core.RbiDirectory
@@ -60,6 +61,11 @@ class DetectionDumpTest {
             val r = AppRiskScorer.assess(InstalledApp(pkg, label, inst, false, all, granted), directory)
             out += "scan\t$label/$src/$g\t${r.verdict} ${r.result.score} ${r.result.findings.map { it.code }} ${r.identity}"
         }
+        // Day 8 fee fix (v4): appended after the v3 lines so those stay comparable line by line.
+        for ((id, t) in tsv("day8_fee_cases.tsv", 3, 0)) out += line("day8_fee", id, t)
+        File(res, "ocr").walk().onEnter { !it.name.contains("holdout", ignoreCase = true) }
+            .filter { it.isFile && it.name.endsWith(".txt") && !it.path.contains("holdout", ignoreCase = true) }.sortedBy { it.path }
+            .forEach { out += line("ocrpath", it.relativeTo(File(res, "ocr")).path, OcrText.forAnalysis(it.readText(Charsets.UTF_8))) }
         File("build/detection-outputs.txt").writeText(out.joinToString("\n") + "\n")
         println("detection dump: ${out.size} lines")
         assertTrue(out.size > 300)
