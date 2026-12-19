@@ -9,7 +9,41 @@ data class InstalledApp(
     val granted: Set<String>
 )
 
-data class AppReport(val app: InstalledApp, val result: RiskResult, val loanLike: Boolean)
+/** Whether the phone says a permission is allowed. SPECIAL access is a Settings switch that is not checked here. */
+enum class Access { ALLOWED, ASKED_ONLY, SPECIAL }
+
+/** One thing an app can reach, or asks to reach. points is 0 when it is shown for information only. */
+data class Exposure(val permission: String, val what: String, val access: Access, val points: Int)
+
+/** What the directory snapshot says about who an app is. A match is identity information only. */
+enum class Identity { PACKAGE_MATCH, NAME_MATCH, SEVERAL_LENDERS, PACKAGE_UNKNOWN, NOT_FOUND, UNAVAILABLE }
+
+/** The word shown for an app. */
+enum class AppVerdict { HIGH, CAREFUL, REVIEW_PERMISSIONS, LOW }
+
+/**
+ * Three separate things about one app: what it can access ([exposure]), the warning signs ([indicators]) and
+ * who the directory says it is ([identity]). [result] adds up the points of all of them.
+ * [identity] is null for apps that have nothing to do with lending.
+ */
+data class AppReport(
+    val app: InstalledApp,
+    val result: RiskResult,
+    val loanLike: Boolean,
+    val exposure: List<Exposure> = emptyList(),
+    val identity: Identity? = null,
+    val identityNote: String? = null
+) {
+    val indicators: List<Finding> get() = result.findings.filter { it.code in AppRiskScorer.indicatorCodes }
+
+    val verdict: AppVerdict
+        get() = when {
+            result.level == RiskLevel.HIGH -> AppVerdict.HIGH
+            result.level == RiskLevel.MEDIUM -> AppVerdict.CAREFUL
+            exposure.isNotEmpty() -> AppVerdict.REVIEW_PERMISSIONS
+            else -> AppVerdict.LOW
+        }
+}
 
 /**
  * Device Scan scoring. Reads only metadata the OS exposes (install source, requested/granted permissions).
@@ -24,8 +58,11 @@ object AppRiskScorer {
     private val loanTokens = setOf("emi")
     private val notLending = Regex("calendar|blend|splend|slend")
 
+    val indicatorCodes =
+        setOf("OUTSIDE_STORE", "LOAN_LIKE", "COMBO_PATTERN", "NOT_IN_DIRECTORY", "NAME_COPY_DIFFERENT_PACKAGE")
+
     private const val P = "android.permission."
-    private val grantedPerms: Map<String, Pair<Int, String>> = mapOf(
+    private val runtimePerms: Map<String, Pair<Int, String>> = mapOf(
         (P + "READ_CONTACTS") to Pair(20, "read your contacts"),
         (P + "READ_SMS") to Pair(20, "read your SMS"),
         (P + "RECEIVE_SMS") to Pair(10, "receive your SMS"),
@@ -35,10 +72,27 @@ object AppRiskScorer {
         (P + "ACCESS_FINE_LOCATION") to Pair(5, "see your precise location"),
         (P + "RECORD_AUDIO") to Pair(5, "record audio")
     )
-    private val requestedPerms: Map<String, Pair<Int, String>> = mapOf(
+    private val specialPerms: Map<String, Pair<Int, String>> = mapOf(
         (P + "SYSTEM_ALERT_WINDOW") to Pair(10, "draw over other apps"),
         (P + "REQUEST_INSTALL_PACKAGES") to Pair(10, "install other apps")
     )
+
+    /** What [app] can access or asks for. [scored] decides whether it also adds points. */
+    private fun exposure(app: InstalledApp, scored: Boolean): List<Exposure> {
+        val runtime = runtimePerms.mapNotNull { (perm, info) ->
+            when {
+                perm in app.granted -> Exposure(perm, info.second, Access.ALLOWED, if (scored) info.first else 0)
+                perm in app.requested -> Exposure(perm, info.second, Access.ASKED_ONLY, 0)
+                else -> null
+            }
+        }
+        val special = specialPerms.mapNotNull { (perm, info) ->
+            if (perm in app.requested || perm in app.granted) {
+                Exposure(perm, info.second, Access.SPECIAL, if (scored) info.first else 0)
+            } else null
+        }
+        return runtime + special
+    }
 
     fun isLoanLike(label: String, packageName: String): Boolean {
         // "calendar", "blender" and "splendid" contain "lend" and have nothing to do with lending.
@@ -58,8 +112,15 @@ object AppRiskScorer {
         val readsPeople = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted ||
             (P + "READ_CALL_LOG") in app.granted
         if (!loanLike && !(outsideStore && readsPeople)) {
-            return AppReport(app, RiskResult.from(emptyList()), false)
+            return AppReport(app, RiskResult.from(emptyList()), false, exposure(app, scored = false))
         }
+
+        // Evidence the phone can check, not a list of brands: the exact package ID and where it was installed from.
+        val verified = pkgMatch.isNotEmpty() && !outsideStore
+        // Access alone counts only against a lending app whose identity is not verified.
+        val exposure = exposure(app, scored = loanLike && !verified)
+        var identity: Identity? = null
+        var identityNote: String? = null
 
         val findings = ArrayList<Finding>()
         if (outsideStore) {
@@ -68,45 +129,56 @@ object AppRiskScorer {
                 "Not installed from a trusted app store (installer: $src). Sideloaded apps skip store review."))
         }
         if (loanLike) findings.add(Finding("LOAN_LIKE", 0, "The name suggests a lending or cash-advance app."))
-        for ((perm, info) in grantedPerms) {
-            if (perm in app.granted) findings.add(Finding("PERM_" + perm.substringAfterLast('.'), info.first,
-                "Can ${info.second}."))
-        }
-        for ((perm, info) in requestedPerms) {
-            if (perm in app.requested) findings.add(Finding("REQ_" + perm.substringAfterLast('.'), info.first,
-                "Asks for the ability to ${info.second}."))
+        for (e in exposure.filter { it.points > 0 }) {
+            val name = e.permission.substringAfterLast('.')
+            findings.add(
+                if (e.access == Access.SPECIAL) Finding("REQ_$name", e.points, "Asks for the ability to ${e.what}.")
+                else Finding("PERM_$name", e.points, "Can ${e.what}.")
+            )
         }
         val contactsOrSms = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted
         if (outsideStore && loanLike && contactsOrSms) {
             findings.add(Finding("COMBO_PATTERN", 20,
                 "A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases."))
         }
-        if (loanLike && directory != null) {
+        if (loanLike && directory == null) {
+            identity = Identity.UNAVAILABLE
+            identityNote = "The RBI directory could not be loaded, so this app was not looked up."
+        } else if (loanLike && directory != null) {
             val found = if (pkgMatch.isNotEmpty()) pkgMatch else directory.find(app.label)
             val withPkg = found.filter { it.packageName.isNotEmpty() }
             val who = (if (severalLenders(found)) "lenders: " else "lender: ") + lenderList(found)
             val unknown = if (found.any { it.packageName.isEmpty() }) " The directory lists no package ID here: package unknown." else ""
+            fun note(kind: Identity, code: String, text: String) {
+                identity = kind
+                identityNote = text
+                findings.add(Finding(code, 0, text))
+            }
             if (pkgMatch.isNotEmpty()) {
-                findings.add(Finding("IN_DIRECTORY", 0,
-                    "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe."))
+                note(Identity.PACKAGE_MATCH, "IN_DIRECTORY",
+                    "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe.")
             } else if (found.isNotEmpty() && withPkg.size == found.size) {
+                identity = Identity.NAME_MATCH
+                identityNote = "Name matches an entry ($who). The package ID does not match."
                 findings.add(Finding("NAME_COPY_DIFFERENT_PACKAGE", if (outsideStore) 35 else 15,
                     "Name matches ${found.first().appName} in the RBI directory, but the package ID differs ($who). " +
                         "It may be an imitation."))
             } else if (found.isEmpty()) {
+                identity = Identity.NOT_FOUND
+                identityNote = "No entry with this package ID or name in the bundled RBI directory snapshot."
                 findings.add(Finding("NOT_IN_DIRECTORY", 25,
                     "Not found in the bundled RBI directory snapshot. This is a signal, not proof."))
             } else if (severalLenders(found)) {
-                findings.add(Finding("NAME_MATCH_SEVERAL_LENDERS", 0,
+                note(Identity.SEVERAL_LENDERS, "NAME_MATCH_SEVERAL_LENDERS",
                     "Name matches several lenders in the RBI directory snapshot ($who).$unknown " +
-                        "A match does not mean the app is safe."))
+                        "A match does not mean the app is safe.")
             } else {
-                findings.add(Finding("IN_DIRECTORY", 0,
+                note(if (withPkg.isEmpty()) Identity.PACKAGE_UNKNOWN else Identity.NAME_MATCH, "IN_DIRECTORY",
                     "Name matches the RBI directory snapshot, package differs or unknown ($who).$unknown " +
-                        "A match does not mean the app is safe."))
+                        "A match does not mean the app is safe.")
             }
         }
-        return AppReport(app, RiskResult.from(findings), loanLike)
+        return AppReport(app, RiskResult.from(findings), loanLike, exposure, identity, identityNote)
     }
 
     fun scan(apps: List<InstalledApp>, directory: RbiDirectory?): List<AppReport> =

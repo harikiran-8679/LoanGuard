@@ -24,10 +24,23 @@ Paste a message, or share it to LoanGuard from another app. It is read as text. 
 ### Device Scan
 Looks at installed apps: where each came from and which permissions it has. It never reads app contents.
 
-- Flags loan-type apps installed outside a known app store.
-- Flags access to contacts, SMS, call log, photos and more.
-- Compares package IDs and names with the directory snapshot, including same-name copies.
-- **Review app** opens the phone's settings page for a flagged app, where it can be uninstalled.
+Each result shows three things separately:
+
+- **What it can access:** contacts, SMS, call log, photos, drawing over other apps, installing apps and more. What is
+  allowed now is shown apart from what was only asked for.
+- **Warning signs:** installed from outside a known app store, a loan-type name, not in the directory snapshot, a
+  directory name with a different package ID.
+- **RBI directory:** whether the package ID or the name matches an entry. A match says who the app claims to be. It
+  says nothing about safety.
+
+Access adds points only for a loan-type app whose identity is not verified. "Verified" here means only that the package
+ID matches a directory entry and a known app store installed it. Such an app shows **Review permissions** instead of a
+risk level. There is no list of trusted brands.
+
+A known limit of this rule: an app whose name does not suggest lending gets no points for its access. A sideloaded one
+that can read contacts and SMS shows **Be careful** for how it was installed, not **High risk**.
+
+- **Review app** opens the phone's settings page for an app, where it can be uninstalled.
 
 ### Apps to watch
 Nothing is watched until you choose. Under **Evidence > Apps to watch**, tick each app LoanGuard may read. It suggests
