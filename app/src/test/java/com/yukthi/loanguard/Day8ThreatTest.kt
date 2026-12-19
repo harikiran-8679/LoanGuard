@@ -49,6 +49,14 @@ class Day8ThreatTest {
     }
 
     @Test
+    fun conditionWithoutPaymentIsNotCoercion() {
+        // Newly written, same class as the 12 benign messages: a condition about something other than money.
+        assertFalse(threat("If you don't pick up tonight, I'll call your parents."))
+        assertFalse(threat("If you do not reply, we will forward the wedding pics to your relatives."))
+        assertFalse(threat("Agar tum nahi aaye to mummy papa ko bata denge."))
+    }
+
+    @Test
     fun directThreatWithoutPaymentStillDetected() {
         assertTrue(threat("I will send your private photos to all your contacts."))
         assertTrue(threat("We will post your morphed pictures online for your office to see."))
