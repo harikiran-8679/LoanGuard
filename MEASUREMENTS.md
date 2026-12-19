@@ -69,3 +69,55 @@ decision as the drawn text. Measured on a synthetic test set written by the team
 |---|---|---|---|
 | tel | 8/12 | 4/8 | 87,807,804 |
 | tel+eng | 9/12 | 5/8 | 89,867,425 |
+
+## Release APK size (Day 7, M2, build machine)
+
+Release = `./gradlew :app:assembleRelease`, signed with the local Android debug keystore (hackathon build; no release
+keystore exists). R8 optimizes only library packages (template setting); whole-app minify was tried and not kept.
+
+| Build | ABIs | Bytes |
+|---|---|---|
+| Debug (`stable-d7-ocr-gate`) | arm64-v8a, armeabi-v7a, x86, x86_64 | 57,587,391 |
+| Release before the ABI filter (unsigned) | all four | 46,396,157 |
+| Release with the ABI filter (signed) | arm64-v8a, armeabi-v7a | 23,181,069 |
+| Release with the ABI filter + whole-app minify + resource shrinking (trial, not kept) | arm64-v8a, armeabi-v7a | 22,517,203 |
+| Release with the ABI filter, after removing the unused `ui-tooling-preview` dependency | arm64-v8a, armeabi-v7a | 23,180,876 |
+
+ABI filter saving: 23,215,088 bytes. Largest parts of the release APK (compressed): `libmlkit_google_ocr_pipeline.so`
+arm64 11,064,544 and armeabi-v7a 6,781,940; dex 2,290,259; ML Kit OCR models in assets 1,908,759 (the Devanagari
+package also carries a Bengali line model); `resources.arsc` 746,792.
+
+## Synthetic scalability (Day 7, M2; NOT a phone)
+
+Made-up records only. JVM: build machine Apple M4, Java 25.0.1, unit-test heap capped at 512 MB, each test capped at
+120 s (`ScalabilityBenchmark`, run with `-Plg.bench=true`). In-memory store: no Keystore encryption and no file I/O,
+so phone times will be higher.
+
+| Records | Encoded size (chars) | Encode (ms) | Load = decode + verify (ms) | Verify only (ms) | One more add at this size, median of 5 (ms) | Heap used (MB) |
+|---|---|---|---|---|---|---|
+| 100 | 38,494 | 1.2 | 5.2 | 2.2 | 0.21 | 38 |
+| 1,000 | 389,494 | 0.9 | 9.8 | 5.9 | 0.75 | 73 |
+| 10,000 | 3,908,494 | 5.2 | 36.7 | 21.5 | 5.06 | 178 |
+
+Each add copies the record list and re-encodes (and on the phone re-encrypts and rewrites) the whole chain, so one add
+grows linearly with the store and filling a store from empty is quadratic overall. At 10,000 records one add is still
+about 5 ms on this machine; no step came near the 60 s stop.
+
+Notification path (JVM, same machine): 10,000 synthetic notifications through `ChatCapture.threats`: median 47.0 µs,
+p95 67.7 µs, max 658.1 µs per message (3,333 classified as threats). Duplicate lookup (`containsMessage`, a miss
+scans every record) over 10,000 records: median 6.5 µs, max 532.5 µs (200 lookups).
+
+PDF export, emulator Pixel 8 (`sdk_gphone16k_arm64`, Android 17, API 37), debug build, `TimingTest`, 1 run each:
+
+| Records | Time (ms) | Pages |
+|---|---|---|
+| 50 | 427 | 9 |
+| 500 | 1,623 | 84 |
+| 2,000 (run because 500 took under 30 s) | 4,934 | 334 |
+
+Peak `TOTAL PSS` of the app process during the 2,000-record export: 125,147 KB (`dumpsys meminfo`, sampled once a
+second). No cap was added.
+
+Emulator dry run of `tools/measure.sh` (same emulator; NOT phone numbers; cold start includes a debug build on an
+emulator): cold start 6,005, 5,586, 6,362, 5,769, 7,054 ms (median 6,005); 1,000 LinkAnalyzer calls 15,522 ms;
+Device Scan 1,837 ms for 260 apps.
