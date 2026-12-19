@@ -13,7 +13,8 @@ The app has **no internet permission**. Messages, app lists and evidence are pro
 Paste a message, or share it to LoanGuard from another app. It is read as text. No link is opened.
 
 - Gives a risk score out of 100 and the reason behind every point.
-- Looks for signs such as advance fees, OTP requests, APK downloads, shortened or raw IP links,
+- Looks for signs such as advance fees, OTP, UPI PIN or CVV requests, requests to install a screen-sharing app,
+  APK downloads, shortened or raw IP links, site names that mix a bank's name with words like "verify",
   "no documents" offers and pressure wording.
 - Skips demand wording inside warnings such as "never share your OTP".
 - Reports "RBI regulated" or "RBI registered" claims as information. Such a claim never lowers a score.
@@ -21,6 +22,10 @@ Paste a message, or share it to LoanGuard from another app. It is read as text. 
 - On a High result, **Save as evidence** stores the message.
 - Includes starter wording for English, Hindi, Telugu and romanised Hindi/Telugu.
 - Checks app names against a bundled snapshot of RBI's public directory of digital lending apps.
+- **Screenshots and photos:** reads English and Hindi text on the phone with ML Kit (the image is not kept), then
+  shows the text to check and correct before analysis. Text that looks misread is marked "may be read wrong" or
+  "cannot be read", and a calm result is never given for it. Telugu screenshots cannot be read yet: type or paste
+  Telugu text instead.
 
 ### Device Scan
 Looks at installed apps: where each came from and which permissions it has. It never reads app contents.
@@ -34,12 +39,15 @@ Each result shows three things separately:
 - **RBI directory:** whether the package ID or the name matches an entry. A match says who the app claims to be. It
   says nothing about safety.
 
-Access adds points only for a loan-type app whose identity is not verified. "Verified" here means only that the package
-ID matches a directory entry and a known app store installed it. Such an app shows **Review permissions** instead of a
-risk level. There is no list of trusted brands.
+Access adds points only for a loan-type app whose identity signals do not line up. A loan-type app whose package ID
+matches a directory entry and that was installed from a store the phone reports (Google Play, Samsung Galaxy Store or
+Xiaomi GetApps, the stores LoanGuard recognises from documentation) shows **Review permissions** instead of a risk
+level. These are identity signals, not proof of who made the app. There is no list of trusted brands.
 
-A known limit of this rule: an app whose name does not suggest lending gets no points for its access. A sideloaded one
-that can read contacts and SMS shows **Be careful** for how it was installed, not **High risk**.
+An app whose name does not suggest lending gets no points for its access. If it can read contacts or SMS and can also
+draw over other apps, use an accessibility service or install apps, it shows **Review permissions** with those
+reasons; installed from outside a recognised store, **Be careful**. It is never called a loan app or a scam for this.
+Each card says where the app came from, and the screen lists what the scan cannot tell you.
 
 - **Review app** opens the phone's settings page for an app, where it can be uninstalled.
 
@@ -93,6 +101,11 @@ reconstructions of public reports. Not independent. Real-world accuracy is unkno
 | Threat Shield: harassment flagged | 5 of 15 | 15 of 15 |
 | Threat Shield: false alarms | 1 of 45 | 0 of 45 |
 
+**Day 7 set of 68 newly written messages** (18 scam, 18 threat, 32 harmless; en, hi, te and romanised): before the
+Day 7 rule changes Link Guard flagged 14 of 18 scams and Threat Shield 14 of 18 threats, with 0 of 32 false alarms
+each; after them 18 of 18 and 18 of 18, still 0 of 32. Newly written, then used for fixes; not independent accuracy.
+Measured on a synthetic test set written by the team, not on real messages.
+
 The "after" column only shows that the rules fit the data they were tuned on. An earlier holdout set, scored once
 with the previous rules, gave much lower results for threats; see [NOTES.md](NOTES.md). The current rules have not
 been scored on any unseen data.
@@ -122,6 +135,11 @@ adb install -r demoloan/build/outputs/apk/debug/demoloan-debug.apk
 ```
 
 Measurements on real phones: run `tools/measure.sh`, see [MEASUREMENTS.md](MEASUREMENTS.md).
+
+Release build (provisional): `./gradlew clean :app:assembleRelease` gives
+`app/build/outputs/apk/release/app-release.apk`, ARM only (arm64-v8a, armeabi-v7a), signed with the local Android
+debug keystore, R8 off. Whether a debug-signed APK is accepted for submission is NOT CONFIRMED: check the Reskilll
+portal instructions. Sizes and checksums: [MEASUREMENTS.md](MEASUREMENTS.md) and `builds/SHA256SUMS.txt`.
 
 Run the unit tests:
 
@@ -178,7 +196,10 @@ tools/                           Demo script and measurement script
 
 ## Status
 
-On the vivo I2304 in airplane mode: Link Guard on the English and Telugu demo scams, and Device Scan finding the
+Day 7 (Pixel 8 emulator, API 37, the provisional release APK): launch, Link Guard, an English screenshot, Device
+Scan, Protection Mode, language switch, saving a typed threat and PDF export all worked. Not yet run on the vivo.
+
+Earlier, on the vivo I2304 in airplane mode: Link Guard on the English and Telugu demo scams, and Device Scan finding the
 demo app. On a Pixel 8 emulator (API 37), with the earlier build: capture, the simulator, PIN unlock and PDF export.
 
 Not yet verified on the phone: Apps to watch, capture from the simulator, the Evidence screen, PDF export, unlock,
@@ -188,7 +209,8 @@ The newest Device Scan screen was looked at on the emulator only, with the demo 
 
 ## Roadmap (not built)
 
-A fuller evidence schema, signed export, rollback checkpoints, OCR for screenshots and on-device machine learning.
+A fuller evidence schema, signed export, rollback checkpoints, Telugu text from screenshots and on-device machine
+learning (not started; no model exists in the app).
 
 ## Known limits
 
@@ -203,7 +225,17 @@ A fuller evidence schema, signed export, rollback checkpoints, OCR for screensho
 - A real threat worded as a report of someone else's threat, together with safety advice, can be missed.
 - The hash chain does not detect removal of the newest records.
 - Times come from the phone's clock.
-- Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched.
+- Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched. The PDF's headings and
+  guidance are in English only.
+- Evidence is tamper-evident, not tamper-proof: someone who rewrites the whole file can recompute every hash.
+- The development numbers above are from sets the rules were tuned on. Hindi and Telugu app text is not
+  native-reviewed (see [docs/TRANSLATION_REVIEW.md](docs/TRANSLATION_REVIEW.md)).
+- Telugu screenshots cannot be read; an experiment with Tesseract did not meet the bar and is not in the app.
+- "Listen" uses the phone's own text-to-speech voices; some phones have no Hindi or Telugu voice.
+- Device Scan sees permissions and install source, not what an app does or its network traffic. Store names are
+  recognised only for Google Play, Samsung Galaxy Store and Xiaomi GetApps.
+- Known gap: a threat worded "we will show your photos to your family" is not caught (found in the Day 7 smoke
+  test, after detection was frozen).
 
 Some test cases come from a public MIT-licensed SMS collection and are used only as test data; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

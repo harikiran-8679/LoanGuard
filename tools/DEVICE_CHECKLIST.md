@@ -225,3 +225,30 @@ start, then left alone.
    (These files can contain app names but no message text. Keep them out of git.)
 6. Record in MEASUREMENTS.md: hours unplugged, battery % at start and end (whole phone), and the
    "Estimated power use (mAh)" line for LoanGuard's UID, if present. Write NOT MEASURED for anything not read.
+
+## Day 7 user checks (vivo I2304, phone unlocked, done by the team lead)
+Install the provisional release APK over the existing app: `adb install -r builds/LoanGuard-day7-provisional-release.apk`
+(same debug signing key as the debug build, so `-r` keeps your data; never uninstall and never clear data, which would
+delete your evidence). Check its SHA-256 against `builds/SHA256SUMS.txt` first.
+
+- [ ] The same Telugu screenshot that failed before: it must show "may be read wrong" or "cannot be read", and never
+  a calm verdict. Then 3 other Telugu, 3 English and 3 Hindi screenshots; note which read well and which do not.
+- [ ] A WhatsApp-compressed English scam screenshot: still readable and analysed.
+- [ ] Share an image into LoanGuard from WhatsApp and from the gallery; take a camera photo; cancel in the middle of a read.
+- [ ] Day 6 regressions: WhatsApp capture of a real threat; the 12 benign notifications (none saved); Device Scan;
+  evidence save; PDF export with the complaint page; biometric lock.
+- [ ] Device Scan (Day 7): each card says where the app came from; "What this scan can and cannot tell you" is shown;
+  payment apps such as PhonePe, Paytm, Google Pay or BHIM installed from Play show at most "Review permissions";
+  note any app from the vivo App Store (LoanGuard does not recognise that store, so it shows "installed by another app").
+- [ ] Evidence (Day 7): "Export for checking (JSON)" shows the warning, saves to Downloads; on a computer
+  `python3 tools/verify_evidence.py <file> --head <hash shown on screen>` says OK. Keep the file private: it is not encrypted.
+- [ ] Link Guard (Day 7): a message asking for a UPI PIN, or asking to install AnyDesk, is not Low.
+- [ ] Release APK size and launch: the app opens (the earlier 23 MB release build crashed at launch; the fixed one is
+  30,031,631 bytes).
+- [ ] Read the `tools/measure.sh` command list in NOTES.md (M2). Only after you agree, run it on the vivo; then start
+  the overnight battery test (section above).
+- [x] The exact OCR text from your Telugu screenshot is in `app/src/test/resources/ocr/user_device_telugu_ocr_output.txt`
+  (done before M1).
+- [ ] Check the Reskilll portal instructions for the APK requirements (signed with what? debug-signed accepted? size
+  limit?) and tell Claude Code what they say. Until then the APK is provisional.
+- [ ] Language switch English, Hindi, Telugu on the main screens, and font scale 1.3 and 2.0 (tab labels stay on one line).

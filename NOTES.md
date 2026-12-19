@@ -1003,3 +1003,48 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   why).
 - Gate: 182 JVM tests, 0 failed (2 skipped benchmarks); lint 0/25; check_strings OK; manifests clean; detection hash
   unchanged.
+
+## Day 7 final checks (section 13; started 17:05 IST, before the 20:00 slot, because every listed item was done)
+- Merged into `day7`: M1 `stable-d7-ocr-gate`, M2 `stable-d7-release`, O2 `stable-d7-scan`, O4 `stable-d7-json`,
+  O3 `stable-d7-detect` (+ `detection-frozen-v2`), O5 `stable-d7-ui`, release fix `stable-d7-release-fix`.
+  Left out: O1 Telugu OCR (branch `day7-telugu-ocr`, results recorded, did not meet the bar); X1 (not in the order
+  given by the user, not done).
+- Gate on the final code (337d920): 182 JVM tests, 0 failed, 2 skipped (benchmarks that need `-Plg.bench=true`);
+  lint 0 errors, 25 warnings; `tools/check_strings.sh` OK; merged manifests (app and demoloan, debug and release):
+  INTERNET 0, ACCESS_NETWORK_STATE 0, CAMERA 0, storage/media 0, QUERY_ALL_PACKAGES in the app, allowBackup false.
+- Final release APK: source commit 337d920f296604565624be6afcedc3c4b2681c72, working tree clean. Command:
+  `./gradlew clean :app:assembleRelease :app:assembleDebug :demoloan:assembleDebug`. Copied to
+  `builds/LoanGuard-day7-provisional-release.apk`, 30,031,631 bytes, SHA-256
+  `2e5f96a3913f69de49ce31ab5d55fc109c3689241763aee8a7889ea093ad37e5` (in `builds/SHA256SUMS.txt` with the debug APK
+  57,628,523 bytes and DemoLoan debug 1,578,896 bytes). The DemoLoan release build is unsigned, so the debug build is
+  the demo copy.
+- Signing (`apksigner verify --print-certs`): v2 only (v1 false, v3 false); one signer, "C=US, O=Android, CN=Android
+  Debug", certificate SHA-256 720340a719aa7c5757282fea41e6750355cc022e8ddbd475958d3a6aac30cc4c; this is the local
+  Android debug keystore. Whether this satisfies the submission requirements: NOT CONFIRMED: the user must check the
+  Reskilll portal instructions. The APK is provisional until the user's vivo checks pass.
+- Permissions of the APK file (`aapt dump permissions`): QUERY_ALL_PACKAGES, USE_BIOMETRIC, USE_FINGERPRINT and the
+  app's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; no INTERNET. allowBackup 0x0. ABIs: arm64-v8a, armeabi-v7a.
+- Smoke test of that exact APK on the emulator (Pixel 8, API 37, installed with `install -r` over the debug build):
+  launch OK; Link Guard advance-fee + APK link -> High 70; English sample screenshot -> preview, High 100 with "Read
+  from a picture"; Device Scan with the limits text; Protection Mode 8 steps; language switch en -> hi -> te -> en;
+  typed threat saved (3 records, synthetic, emulator only); PDF export saved to Downloads (50,260 bytes); 0 crashes
+  in the crash log. NOT RUN on the vivo (needs the user's go-ahead).
+- Found in the smoke test: the first release build crashed at launch (fixed, see "Release fix"); and "Pay today or we
+  will show your photos to your family and boss" is not a threat for Threat Shield ("show" is not an exposure verb).
+  Detection was already frozen as v2, so this is recorded as a known gap, not fixed.
+- Dev-set scorer (development set, tuned on, not independent accuracy): real_dev60 Link Guard 15/15, false alarms
+  0/24; Threat Shield 15/15, 0/45. Day-3 dev: Link Guard 60/60, 0/60; threats 30/30, 0/30. Day 7 new set: 18/18,
+  18/18, 0/32, 0/32 (newly written, then used for fixes). Detection files changed on Day 7 (O2, O3): hash
+  `df2e2cbf8fce94240e3fa9c2d0c2a8ac2af0decaad1fa08a5d55bdeb0e9ea90e` = `detection-frozen-v2`.
+- Confirmed by tests: WhatsApp capture (`ChatCaptureTest` 12), the 12 benign notifications (`BenignNotifications12Test`
+  2, JVM rerun of the user-reported set), Device Scan (`Day5ScanTest` 10, `Day7ScanTest` 7), evidence save
+  (`EvidenceLogTest` 8), JSON export (`EvidenceJsonTest` 6), PDF export (instrumented `TimingTest`, generation only,
+  run in M2). The PDF complaint/next-steps text is not checked by any test (NOT RUN as a test).
+- Performance (from M2, emulator, debug build): cold start 5 runs 5,586-7,054 ms; 1,000 Link Guard calls 15,522 ms;
+  Device Scan 1,837 ms for 260 apps; PDF 50 records 427 ms, 500 records 1,623 ms, 2,000 records 4,934 ms (1 run
+  each). Vivo `tools/measure.sh`: NOT RUN, waiting for the user's go-ahead.
+- Push list (not pushed): branches `day7`, `day7-ocr-gate`, `day7-release`, `day7-telugu-ocr`, `day7-scan`,
+  `day7-json`, `day7-detect`, `day7-ui`, `day7-release-fix`; tags `before-day7`, `stable-d7-ocr-gate`,
+  `stable-d7-release`, `stable-d7-scan`, `stable-d7-json`, `stable-d7-detect`, `detection-frozen-v2`, `stable-d7-ui`,
+  `stable-d7-release-fix`, `day7-freeze-candidate`. `main` still needs `day6` and `day7` merged. `submission-candidate`
+  was not created.
