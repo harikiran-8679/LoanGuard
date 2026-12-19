@@ -116,13 +116,6 @@
     <string name="lg_truncated">सिर्फ़ पहले 20,000 अक्षर जांचे गए।</string>
     <string name="lg_stale">नया नतीजा देखने के लिए जांचें दबाएं</string>
     <string name="lg_save_evidence">सबूत के रूप में सेव करें</string>
-    <string name="lg_not_loan_title">यह लोन का मैसेज नहीं है</string>
-    <string name="lg_not_loan_body">इस मैसेज में लोन का ऑफ़र या पैसे के खतरे के संकेत नहीं मिले।</string>
-    <string name="lg_show_fewer">कम दिखाएं</string>
-    <plurals name="lg_show_all_reasons">
-        <item quantity="one">%d कारण दिखाएं</item>
-        <item quantity="other">सभी %d कारण दिखाएं</item>
-    </plurals>
     <string name="lg_signals_note">ये संकेत हैं, फ़ैसला नहीं।</string>
     <string name="directory_failed">RBI सूची लोड नहीं हो सकी</string>
     <plurals name="directory_snapshot">
@@ -357,10 +350,6 @@
     <string name="ocr_anyway_yes">हां, यह टेक्स्ट जांचें</string>
     <string name="ocr_need_retake">यह फ़ोटो पढ़ी जा चुकी है और हटा दी गई है। दूसरी भाषा में पढ़ने के लिए फ़ोटो फिर से लें।</string>
     <string name="lg_ocr_note">तस्वीर से पढ़ा गया। टेक्स्ट जांच लें।</string>
-    <string name="lg_ocr_no_signs_title">पढ़े गए टेक्स्ट में कोई चेतावनी के संकेत नहीं मिले।</string>
-    <string name="lg_ocr_no_signs_body">तस्वीर गलत पढ़ी जा सकती है, इसलिए असली संदेश खुद जांचें।</string>
-    <string name="lg_ocr_not_enough_title">फ़ैसला करने के लिए पढ़ने लायक टेक्स्ट काफ़ी नहीं है</string>
-    <string name="lg_ocr_not_enough_body">तस्वीर से पढ़ा गया टेक्स्ट साफ़ नहीं है। असली संदेश खुद जांचें, या उसे टाइप करके फिर से जांचें।</string>
     <string name="ocr_clear_text">टेक्स्ट हटाएं</string>
     <string name="finding_permission_combo">संपर्क या SMS पढ़ सकता है और साथ में दूसरे ऐप्स के ऊपर दिख सकता है, सुलभता (accessibility) सेवा चला सकता है या ऐप इंस्टॉल कर सकता है। इस तरह की पहुंच का गलत इस्तेमाल हो सकता है। जांचें कि आपको यह ऐप चाहिए।</string>
     <string name="exposure_special_accessibility">सुलभता (accessibility) सेवा की क्षमता मांगता है, जो चालू होने पर स्क्रीन पढ़ और चला सकती है। LoanGuard नहीं जान सकता कि यह चालू है या नहीं: सेटिंग में देखें।</string>

@@ -138,8 +138,6 @@
     <string name="language_hindi" translatable="false">हिन्दी</string>
     <string name="language_telugu" translatable="false">తెలుగు</string>
     <string name="points_suffix" translatable="false">%1$s (+%2$d)</string>
-    <string name="score_out_of" translatable="false">%1$d / 100</string>
-    <string name="level_with_score" translatable="false">%1$s · %2$d</string>
 
     <!-- Link Guard -->
     <string name="lg_title">Got a loan offer? Check it first.</string>
@@ -150,13 +148,6 @@
     <string name="lg_truncated">Only the first 20,000 characters were checked.</string>
     <string name="lg_stale">Press Check to update</string>
     <string name="lg_save_evidence">Save as evidence</string>
-    <string name="lg_not_loan_title">Not a loan message</string>
-    <string name="lg_not_loan_body">No loan offer or financial risk signals were found in this message.</string>
-    <string name="lg_show_fewer">Show fewer</string>
-    <plurals name="lg_show_all_reasons">
-        <item quantity="one">Show %d reason</item>
-        <item quantity="other">Show all %d reasons</item>
-    </plurals>
     <string name="lg_signals_note">Signals, not a verdict.</string>
     <string name="directory_failed">RBI directory could not be loaded</string>
     <plurals name="directory_snapshot">
@@ -411,10 +402,6 @@
     <string name="ocr_anyway_yes">Yes, analyse this text</string>
     <string name="ocr_need_retake">This photo was already read and deleted. Take the photo again to read it in another language.</string>
     <string name="lg_ocr_note">Read from a picture. Check the text.</string>
-    <string name="lg_ocr_no_signs_title">No warning signs found in the text that was read.</string>
-    <string name="lg_ocr_no_signs_body">A picture can be read wrongly, so check the original message yourself.</string>
-    <string name="lg_ocr_not_enough_title">Not enough readable text to judge</string>
-    <string name="lg_ocr_not_enough_body">The text read from the picture is not clear enough. Check the original message yourself, or type it in and check again.</string>
     <string name="ocr_clear_text">Clear the text</string>
     <string name="finding_permission_combo">Can read contacts or SMS and can also draw over other apps, use an accessibility service or install apps. This mix of access can be misused. Check that you need this app.</string>
     <string name="exposure_special_accessibility">Asks for the ability to use an accessibility service, which can read and use the screen if switched on. LoanGuard cannot tell if it is switched on: check in Settings.</string>

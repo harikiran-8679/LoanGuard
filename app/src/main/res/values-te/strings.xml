@@ -116,13 +116,6 @@
     <string name="lg_truncated">మొదటి 20,000 అక్షరాలు మాత్రమే తనిఖీ చేశాం.</string>
     <string name="lg_stale">కొత్త ఫలితం కోసం తనిఖీ నొక్కండి</string>
     <string name="lg_save_evidence">సాక్ష్యంగా సేవ్ చేయండి</string>
-    <string name="lg_not_loan_title">ఇది లోన్ మెసేజ్ కాదు</string>
-    <string name="lg_not_loan_body">ఈ మెసేజ్‌లో లోన్ ఆఫర్ గానీ ఆర్థిక ప్రమాద సంకేతాలు గానీ కనిపించలేదు.</string>
-    <string name="lg_show_fewer">తక్కువ చూపండి</string>
-    <plurals name="lg_show_all_reasons">
-        <item quantity="one">%d కారణం చూపండి</item>
-        <item quantity="other">అన్ని %d కారణాలు చూపండి</item>
-    </plurals>
     <string name="lg_signals_note">ఇవి సంకేతాలు, తీర్పు కాదు.</string>
     <string name="directory_failed">RBI జాబితా లోడ్ కాలేదు</string>
     <plurals name="directory_snapshot">
@@ -357,10 +350,6 @@
     <string name="ocr_anyway_yes">అవును, ఈ టెక్స్ట్‌ను విశ్లేషించు</string>
     <string name="ocr_need_retake">ఈ ఫోటో ఇప్పటికే చదవబడి తొలగించబడింది. వేరే భాషలో చదవడానికి ఫోటో మళ్లీ తీయండి.</string>
     <string name="lg_ocr_note">చిత్రం నుంచి చదవబడింది. టెక్స్ట్‌ను సరిచూడండి.</string>
-    <string name="lg_ocr_no_signs_title">చదివిన టెక్స్ట్‌లో హెచ్చరిక సంకేతాలు ఏవీ కనిపించలేదు.</string>
-    <string name="lg_ocr_no_signs_body">చిత్రం తప్పుగా చదవబడవచ్చు, కాబట్టి అసలు సందేశాన్ని మీరే సరిచూడండి.</string>
-    <string name="lg_ocr_not_enough_title">నిర్ణయించడానికి చదవగలిగే టెక్స్ట్ సరిపోదు</string>
-    <string name="lg_ocr_not_enough_body">చిత్రం నుంచి చదివిన టెక్స్ట్ స్పష్టంగా లేదు. అసలు సందేశాన్ని మీరే సరిచూడండి, లేదా దాన్ని టైప్ చేసి మళ్లీ తనిఖీ చేయండి.</string>
     <string name="ocr_clear_text">టెక్స్ట్ తొలగించు</string>
     <string name="finding_permission_combo">కాంటాక్ట్‌లు లేదా SMS చదవగలదు, దానితో పాటు ఇతర యాప్‌ల పైన కనిపించగలదు, యాక్సెసిబిలిటీ సేవను వాడగలదు లేదా యాప్‌లను ఇన్‌స్టాల్ చేయగలదు. ఈ రకమైన అనుమతులు దుర్వినియోగం కావచ్చు. ఈ యాప్ మీకు అవసరమో చూసుకోండి.</string>
     <string name="exposure_special_accessibility">యాక్సెసిబిలిటీ సేవ సామర్థ్యం అడుగుతోంది, ఆన్ చేస్తే అది స్క్రీన్‌ను చదివి వాడగలదు. అది ఆన్‌లో ఉందో LoanGuard చెప్పలేదు: సెట్టింగ్‌లలో చూడండి.</string>
