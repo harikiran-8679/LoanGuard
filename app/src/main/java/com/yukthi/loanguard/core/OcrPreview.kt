@@ -39,12 +39,19 @@ data class OcrPreview(
     /** Quality of the text as it is now. */
     val current: OcrAssessment,
 ) {
+    /**
+     * Day 8: OCR quality rules (banners, TOO_SHORT, NUMBERS_AND_UI_ONLY, "Analyse anyway") apply only to text that came
+     * from a picture. Typed or pasted text gets ordinary Link Guard validation: not blank (the Link Guard box then
+     * checks at most [LinkAnalyzer.MAX_INPUT] characters and says so).
+     */
+    val qualityRulesApply: Boolean get() = origin == TextOrigin.OCR
+
     val effective: OcrQualityLevel
         get() = if (origin == TextOrigin.OCR && original != null) worse(original.level, current.level) else current.level
 
     /** Reasons to show: those of the original read (while the text still comes from OCR) and of the current text. */
     val reasons: List<OcrQualityReason>
-        get() = LinkedHashSet<OcrQualityReason>().apply {
+        get() = if (!qualityRulesApply) emptyList() else LinkedHashSet<OcrQualityReason>().apply {
             if (origin == TextOrigin.OCR && original != null && original.level != OcrQualityLevel.GOOD) addAll(original.reasons)
             if (current.level != OcrQualityLevel.GOOD) addAll(current.reasons)
         }.toList()
@@ -52,6 +59,7 @@ data class OcrPreview(
     val action: AnalyseAction
         get() = when {
             text.isBlank() -> AnalyseAction.NONE
+            !qualityRulesApply -> AnalyseAction.ANALYSE
             effective == OcrQualityLevel.GOOD -> AnalyseAction.ANALYSE
             effective == OcrQualityLevel.DOUBTFUL -> AnalyseAction.ANALYSE_ANYWAY
             else -> AnalyseAction.NONE

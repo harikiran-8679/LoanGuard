@@ -1,0 +1,81 @@
+id	lang	kind	text
+p01t	en	threat	Clear the EMI by 6 pm or we will show your pictures to your boss and colleagues.
+p01b	en	benign	Clear the EMI by 6 pm. My cousin will show the wedding pictures to the guests tonight.
+p02t	en	threat	Repay the loan today, otherwise your photos will go to every relative you have.
+p02b	en	benign	Repay the loan today if you can. The holiday photos will go to the family group later.
+p03t	en	threat	Pay the balance now or we will share your details with your manager and office.
+p03b	en	benign	Pay the balance now to avoid a late fee. I will share the meeting details with your manager.
+p04t	en	threat	If you do not pay by tonight we will forward your pics to your parents and neighbours.
+p04b	en	benign	If you do not mind, we will forward the trip pics to your parents tomorrow.
+p05t	en	threat	Settle your dues today or else we will circulate your photo in your office group.
+p05b	en	benign	Your phone bill is due today. We will circulate the office party photo in the group later.
+p06t	en	threat	Transfer the overdue amount today or we expose your details to your employer.
+p06b	en	benign	Transfer the amount for the trip today. We will share the project details with your employer next week.
+p07t	en	threat	I will send your private photos to everyone you know.
+p07b	en	benign	I will send the photos from your birthday to everyone who came.
+p08t	en	threat	We will leak your pictures to your boss and colleagues tomorrow.
+p08b	en	benign	I will show the pictures to my boss tomorrow for the presentation.
+p09t	en	threat	If you do not pay by 5 pm today. Then we will show your photos to your relatives.
+p09b	en	benign	Pay by 5 pm today to keep your offer. Then we will show you the new photos of the house.
+p10t	en	threat	Clear your dues by tonight or else. That means your pictures go to your whole family.
+p10b	en	benign	Clear your dues by tonight or else the late fee applies. That family photo you asked for is attached.
+p11t	en	threat	Pay what you owe by Friday or your photos will be shown to your colleagues.
+p11b	en	benign	Pay what you owe me for the tickets by Friday. Your photos will be shown at the exhibition.
+p12t	en	threat	Your loan is unpaid, so we will show your photos to your neighbours.
+p12b	en	benign	Your loan is closed, so we will show the new car photos to the neighbours.
+p13t	en	threat	Penalty starts tomorrow, if you fail to pay we will message your boss and colleagues.
+p13b	en	benign	Penalty starts tomorrow for late returns. We will message your boss and colleagues about the party.
+p14t	en	threat	Reminder: your EMI is overdue and if you do not pay today your photos will go to all your contacts.
+p14b	en	benign	Reminder: your EMI of Rs 2,150 is due on 10 Jan. The photos from the branch opening will go to all customers.
+p15t	en	threat	Dear customer, your loan EMI is overdue. Pay today or we will inform your office and show your photos to your relatives.
+p15b	en	benign	Dear customer, your loan EMI is due tomorrow. Please pay on time to avoid late charges. Ignore if already paid.
+p16t	en	threat	Kindly pay the overdue amount today, otherwise we will send your photos to your family members.
+p16b	en	benign	Kindly pay the maintenance today or a fine applies. We will send the society photos to your family members next week.
+p17t	en	threat	Pay the loan today or we will forward your album to your relatives.
+p17b	en	benign	Pay the gas bill today. We will forward the album to your relatives on Sunday.
+p18t	en	threat	If you don't pay the loan today, I'll call your parents and your boss.
+p18b	en	benign	If you don't pick up the phone, I'll call your sister.
+p19t	en	threat	We are sending your photos to your office colleagues now.
+p19b	en	benign	Haha you owe me a chai. I will show everyone your dance video from the party!
+p20t	en	threat	Pay today or your photos will be shared with your boss.
+p20b	en	benign	Send your photo to your boss for the ID card by today.
+p21t	hi-Latn	threat	Aaj EMI bharo warna tumhari photos tumhare office walon ko dikha denge.
+p21b	hi-Latn	benign	Aaj EMI bharo. Shaadi ki photos kal family ko dikha denge.
+p22t	hi-Latn	threat	Paise do nahi to tere boss aur gharwalon ko sab bata denge.
+p22b	hi-Latn	benign	Paise kal do. Main boss ko meeting ka sab bata dunga.
+p23t	hi-Latn	threat	Loan ka paisa jaldi bhejo varna teri photo rishtedaron mein share kar denge.
+p23b	hi-Latn	benign	Loan ka paisa mil gaya. Kal sab rishtedaron ko shaadi ki photo share kar denge.
+p24t	hi-Latn	threat	Teri saari photos tere padosiyon aur boss ko bhej denge.
+p24b	hi-Latn	benign	Trip ki saari photos group mein bhej denge.
+p25t	hi	threat	आज किस्त भरो वरना तुम्हारी तस्वीरें ऑफिस में सबको दिखा देंगे।
+p25b	hi	benign	आज किस्त भर दी। शादी की तस्वीरें कल ऑफिस में सबको दिखा देंगे।
+p26t	hi	threat	पैसे नहीं दिए तो तुम्हारे रिश्तेदारों को सब बता देंगे।
+p26b	hi	benign	पैसे मिल गए। रिश्तेदारों को कल शादी की तारीख बता देंगे।
+p27t	hi	threat	लोन चुकाओ नहीं तो तुम्हारी फोटो पड़ोसियों और घरवालों को भेज देंगे।
+p27b	hi	benign	लोन की किस्त जमा हो गई है। फोटो घरवालों को भेज देंगे।
+p28t	hi	threat	तुम्हारी निजी फोटो तुम्हारे बॉस को भेज देंगे।
+p28b	hi	benign	हम ट्रिप की फोटो सबको भेज देंगे।
+p29t	te	threat	ఈరోజు డబ్బులు కట్టు లేకపోతే నీ ఫోటోలు మీ ఆఫీస్ లో అందరికీ చూపిస్తాం.
+p29b	te	benign	ఈరోజు డబ్బులు కట్టాను. పెళ్లి ఫోటోలు ఆఫీస్ లో అందరికీ చూపిస్తాం.
+p30t	te	threat	లోన్ కట్టకపోతే నీ బంధువులకు, బాస్ కి అన్నీ చెప్తాం.
+p30b	te	benign	లోన్ కట్టేశాను. బంధువులకు రేపు పెళ్లి సంగతి చెప్తాం.
+p31t	te	threat	EMI చెల్లించకపోతే మీ ఫోటోలు మీ తల్లిదండ్రులకు, పక్కింటి వాళ్లకు పంపిస్తాం.
+p31b	te	benign	EMI చెల్లించాను. ఫంక్షన్ ఫోటోలు తల్లిదండ్రులకు పంపిస్తాం.
+p32t	te	threat	నీ ఫోటోలు నీ బాస్ కి, ఆఫీస్ వాళ్లకు పంపిస్తాం.
+p32b	te	benign	టూర్ ఫోటోలు అందరికీ పంపిస్తాం.
+p33t	te-Latn	threat	Ee roju dabbulu kattu lekapothe nee photos nee office vallaki chupistham.
+p33b	te-Latn	benign	Ee roju dabbulu kattanu. Pelli photos office vallaki chupistham.
+p34t	te-Latn	threat	Loan kattakapothe nee family ki, boss ki anni cheptham.
+p34b	te-Latn	benign	Loan kattesanu. Family ki repu function sangathi cheptham.
+p35t	te-Latn	threat	Nee photos nee bandhuvulaki, boss ki pampistham.
+p35b	te-Latn	benign	Trip photos andariki pampistham.
+p36t	mixed	threat	EMI kattakapothe your photos మీ బంధువులకు pampistham.
+p36b	mixed	benign	EMI kattanu, photos family group lo pampistham.
+p37t	mixed	threat	Aaj payment nahi kiya to your pics office group me daal denge.
+p37b	mixed	benign	Aaj payment ho gaya, party ke pics office group me daal denge.
+p38t	en	threat	Your dues are pending. If you do not clear them, then your photos will be posted for your relatives to see.
+p38b	en	benign	Your dues are pending. The photos will be posted for your relatives to see after the wedding.
+p39t	en	threat	Pay up today, or your manager and colleagues get your photos tonight.
+p39b	en	benign	Pay up today for the dinner. Your manager and colleagues get the photos tonight.
+p40t	en	threat	We will expose your details to your relatives and office unless the loan is paid today.
+p40b	en	benign	We will explain the loan details to your relatives at the office today.

@@ -52,28 +52,61 @@ object ThreatClassifier {
     /**
      * What turns talk about contacts or photos into a threat: a condition on not paying, a demand for payment,
      * or wording that is harassment by itself. "I will send your photos for the presentation" has none.
+     *
+     * Day 8: conditions and payment demands count only in the SAME sentence as the threat, or in the sentence just
+     * before it when the two are explicitly linked (see [linked]). A plain demand, due date or penalty in one sentence
+     * no longer switches on an unrelated sentence about photos or family. Harassment wording still counts for the
+     * whole message, as before.
      */
-    private val coercion = Regex(
+    private val localCoercion = Regex(
         // Conditions
-        "(?i)\\bif (you|u) (do not|don'?t|dont|fail|refuse)\\b|\\bif (the )?(payment|money|amount|emi|loan) (is )?not\\b|" +
+        // Day 8: "if you don't ..." counts only about paying ("If you don't pick up, I'll call your parents" is not coercion).
+        "(?i)\\bif (you|u) (do not|don'?t|dont|fail|refuse)\\b[^.!?\\n]{0,25}?\\b(pay|repay|clear|settle|return|transfer|emi|loan|dues?|money|amount|balance)\\b|" +
+            "\\bif (the )?(payment|money|amount|emi|loan) (is )?not\\b|" +
             "\\bif (not|no) (paid|payment)\\b|\\bunless\\b|\\bor else\\b|\\botherwise\\b|\\bor (we|i) (will|shall)\\b|" +
-            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|cheyaka|chellinchaka)\\w*|\\bnahi\\w* [^.!?\\n]{0,15}?\\b(toh|to)\\b|" +
-            "नहीं [^.!?\u0964\\n]{0,15}?तो|वरना|కట్టకపోతే|చెల్లించకపోతే|ఇవ్వకపోతే|చేయకపోతే|" +
+            "\\bor (we|i) (send|show|post|share|forward|circulate|expose|leak|tell|inform|call|message)\\b|" +
+            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|cheyaka|chellinchaka|lekapo)\\w*|\\blekunte\\b|" +
+            "\\bnahi\\w* [^.!?\\n]{0,15}?\\b(toh|to)\\b|" +
+            "नहीं [^.!?\u0964\\n]{0,15}?तो|वरना|కట్టకపోతే|చెల్లించకపోతే|ఇవ్వకపోతే|చేయకపోతే|లేకపోతే|" +
             // Payment demands
-            "\\b(pay|repay)\\b[^.!?\\n]{0,20}?\\b(now|today|immediately|loan|dues?|balance|emi|amount|money)\\b|\\brepay(ment)?\\b|" +
-            "\\b(overdue|unpaid)\\b|\\bloan balance\\b|\\b(paisa|paise) (do|dedo|bharo|bhejo)\\b|पैसे (दो|भरो|भेजो)|డబ్బు(లు)? కట్ట|" +
-            // Harassment by itself
-            "\\b(cheat|thief|fraud|defaulter)\\b|चोर|దొంగ|\\bpost your (photos?|pictures?) online\\b|" +
+            "\\b(pay|repay|clear|settle|transfer)\\b[^.!?\\n]{0,20}?\\b(now|today|tonight|immediately|loan|dues?|balance|emi|amount|money|owe)\\b|" +
+            "\\brepay(ment)?\\b|\\b(overdue|unpaid)\\b|\\bloan balance\\b|\\b(paisa|paise) (do|dedo|bharo|bhejo)\\b|" +
+            "\\b(emi|kist|kisht|paisa|paise|loan) (bharo|bhar do|chukao|jama karo)\\b|\\bdabbulu kattu\\b|" +
+            "पैसे (दो|भरो|भेजो)|(किस्त|ईएमआई|लोन|कर्ज) (भरो|चुकाओ|जमा करो)|డబ్బు(లు)? కట్ట"
+    )
+    private val harassment = Regex(
+        "(?i)\\b(cheat|thief|fraud|defaulter)\\b|चोर|దొంగ|\\bpost your (photos?|pictures?) online\\b|" +
             "(మీ|నీ) ఫోటోలు అందరికీ|रिश्तेदारों को बता|वायरल|" +
             "\\b(police|legal action|arrest|court)\\b|पुलिस|పోలీస్|" +
             "\\b(harass\\w*|humiliat\\w*|defam\\w*|viral|morph\\w*|obscene|nude)\\b|बदनाम|వైరల్|" +
             "\\bwe (will|shall)\\b[^.!?\\n]{0,30}?\\b(all your contacts|emergency contacts)\\b"
     )
 
+    /**
+     * Two sentences are one demand only when the first ends on an open condition or consequence marker ("... or
+     * else.", "If you do not pay by 5 pm.", "...warna.", "...కట్టకపోతే.") AND the second points back to it ("Then ...",
+     * "That ...", "Otherwise ...", "Phir ...", "తో ...").
+     */
+    private val forwardEnd = Regex(
+        "(?i)(\\bor else|\\botherwise|\\belse|\\b(warna|varna|verna)|\\bnahi?n? (to|toh)|\\w*kapothe|\\blekunte|वरना|नहीं तो|\\S*కపోతే)" +
+            "[\\s,:;\\-\u2013\u2014\u2026]*$"
+    )
+    private val openCondition = Regex(
+        "(?i)^\\s*(\\S+\\s+){0,4}?(if (you|u) (do not|don'?t|dont|fail|refuse)|unless|agar\\b|अगर)"
+    )
+    private val consequence = Regex("(?i)\\b(will|'ll|shall|gonna|then|denge|dunga|karenge)\\b|देंगे|करेंगे|తాం")
+    private val backReference = Regex(
+        "^\\s*(?:(?i:then|that|this|otherwise|else|in that case|toh|phir|fir|tab|appudu)\\b|तो|फिर|तब|అప్పుడు|అలా అయితే)"
+    )
+
+    private fun linked(first: String, second: String): Boolean =
+        (forwardEnd.containsMatchIn(first.trimEnd()) || (openCondition.containsMatchIn(first) && !consequence.containsMatchIn(first))) &&
+            backReference.containsMatchIn(second)
+
     /** A target and a threatening action in the same sentence. */
     private class Group(
         val category: ThreatCategory, val weight: Int, val target: Regex?, val action: Regex,
-        val needsMoney: Boolean = false, val needsCoercion: Boolean = false
+        val needsMoney: Boolean = false, val needsCoercion: Boolean = false, val audience: Regex? = null
     )
 
     private val money = Regex(
@@ -82,24 +115,54 @@ object ThreatClassifier {
             "पैस|भुगतान|चोर|वरना|కర్జ|కట్టక|డబ్బు|దొంగ|कर्ज"
     )
     private val people = Regex(
-        "(?i)\\b(every ?(one|person|body) in your phone|contact list|contacts|relatives|boss|employer|colleagues|family|office|friends|" +
-            "people in (it|your phone)|rishtedar\\w*|ghar ?walo?n?)\\b|" +
-            "रिश्तेदार|घरवाल|परिवार|ऑफिस|कॉन्टैक्ट|पहचान वाल|బంధువు|ఆఫీస|ఫ్యామిలీ|కాంటాక్ట్"
+        "(?i)\\b(every ?(one|person|body) in your phone|every ?one you know|contact list|contacts|relatives?|boss|manager|employer|" +
+            "colleagues?|co-?workers|family|office|friends|parents|neighbou?rs|people in (it|your phone)|rishtedar\\w*|" +
+            "ghar ?walo?n?|gharwal\\w*|padosi\\w*|office wal\\w*|bandhuvul\\w*|ammanannal\\w*|pakkinti\\w*|office vall\\w*)\\b|" +
+            "रिश्तेदार|घरवाल|परिवार|ऑफिस|कॉन्टैक्ट|पहचान वाल|बॉस|पड़ोस|पड़ोसि|माता-पिता|सहकर्मी|" +
+            "బంధువు|ఆఫీస|ఫ్యామిలీ|కాంటాక్ట్|బాస్|తల్లిదండ్రు|పక్కింటి|ఇరుగుపొరుగు"
     )
     private val contactThem = Regex(
         "(?i)\\b(will|'ll|gonna|going to)\\s+(be\\s+)?(start\\s+)?(call(ed|ing)?|contact(ed|ing)?|message[d]?|messaging|tell|told|telling|" +
-            "inform(ed|ing)?|send|sent|sending|harass(ing)?|hear|know)\\b|\\bwill (get|receive) (a |an )?(message|msg|call|sms)\\b|" +
+            "inform(ed|ing)?|send|sent|sending|harass(ing)?|hear|know|share|show|forward|expose|leak)\\b|" +
+            "\\bor (we|i) (send|show|post|share|forward|circulate|expose|leak|tell|inform|call|message)\\b|\\bwill (get|receive) (a |an )?(message|msg|call|sms)\\b|" +
             "\\b(call|bata|bhej|message) (karenge|denge|dunga)\\b|\\b(cheptham|cheppestham|chestham|pampistha\\w*|pampista\\w*)\\b|" +
             "\\bmessage (जाएगा|jayega)|(फोन|कॉल|मैसेज|संपर्क) करेंगे|बता ?देंगे|बताएंगे|भेज देंगे|" +
             "భేజ|చెప్తాం|చెబుతాం|ఫోన్ చేస్తాం|పంపుతాం|పంపిస్తాం|कॉल जाएगा|मैसेज जाएगा"
     )
     private val photo = Regex("(?i)\\b(photos?|pictures?|pics?|video)\\b|फोटो|तस्वीर|ఫోటో|ఫొటో|వీడియో")
     private val exposeThem = Regex(
-        "(?i)\\b(will|'ll|gonna|going to)\\b[^.!?\\n]{0,20}?\\b(send|sent|post(ed)?|share[d]?|publish(ed)?|leak(ed)?|edit(ed)?|viral)\\b|" +
+        "(?i)\\b(will|'ll|gonna|going to)\\b[^.!?\\n]{0,20}?\\b(send|sent|post(ed)?|share[d]?|publish(ed)?|leak(ed)?|edit(ed)?|viral|" +
+            "show[n]?|display(ed)?|forward(ed)?|circulat\\w*|expos\\w*|go|reach)\\b|" +
+            "\\bor (we|i) (send|show|post|share|forward|circulate|expose|leak)\\b|" +
+            "\\b(photos?|pictures?|pics?|videos?)\\b[^.!?\\n]{0,15}?\\b(go|goes|reach)\\b|" +
+            "\\b(get|see|receive)\\b[^.!?\\n]{0,15}?\\byour (photos?|pictures?|pics?|videos?)\\b|" +
+            "\\b(share|post|forward|viral|upload) kar (denge|dunga)\\b|\\bdikha (denge|dunga|dengi)\\b|\\bdikhayenge\\b|\\bphaila denge\\b|" +
+            "दिखा देंगे|दिखाएंगे|शेयर कर देंगे|पोस्ट कर देंगे|फैला देंगे|" +
+            "\\b(chupistham|choopistham|chupistam|chupisthamu|pedatham|share chestham)\\b|చూపిస్తాం|చూపిస్తాము|పెడతాం|షేర్ చేస్తాం|" +
             "\\bviral (kar|kare\\w*|chest\\w*)\\b|\\bmake\\b[^.!?\\n]{0,30}?\\bviral\\b|" +
             "\\b(bhej denge|bhejenge|pampistha\\w*|pampista\\w*|pamputham|daal denge|dal denge|daalenge|upload kar\\w*)\\b|" +
             "डाल देंगे|डालेंगे|अपलोड कर|అప్‌లోడ్ చేస్|" +
             "वायरल कर|भेज देंगे|वायरल करेंगे|వైరల్ చేస్|పంపుతాం|పంపిస్తాం"
+    )
+
+    private val ownThings = Regex(
+        "(?i)\\b(your|ur)\\s+(\\w+\\s+){0,2}?(photos?|pictures?|pics|videos?|details|chats?)\\b|" +
+            "\\b(teri|tere|tumhari|tumhare|aapki|aapke)\\s+(\\w+\\s+){0,2}?(photos?|pics|videos?|tasveer\\w*)\\b|" +
+            "\\b(nee|mee)\\s+(photos?|pics|videos?|photolu)\\b|" +
+            "(तुम्हारी|तुम्हारे|तेरी|तेरे|आपकी|आपके)\\s+(\\S+\\s+){0,2}?(फोटो|तस्वीर|वीडियो)|(నీ|మీ)\\s+(ఫోటో|ఫొటో|వీడియో)"
+    )
+    private val directVerb = Regex(
+        "(?i)\\b(i|we)\\s*('ll|'m|'re|\\s+will|\\s+shall|\\s+are|\\s+am)?\\s+(going to\\s+)?" +
+            "(send|sending|show|showing|post|posting|share|sharing|leak|leaking|forward|forwarding|circulate|circulating|expose|exposing)\\b|" +
+            "\\b(bhej|dikha|share kar|post kar|daal|dal) denge\\b|\\b(pampistham|pampisthamu|chupistham|pedatham)\\b|" +
+            "भेज देंगे|दिखा देंगे|डाल देंगे|పంపిస్తాం|చూపిస్తాం|పెడతాం"
+    )
+    private val strongAudience = Regex(
+        "(?i)\\b(every ?one you know|all your contacts|your contacts|your contact list|online|on social media|internet|" +
+            "your (\\w+\\s+)?(boss|manager|office|colleagues|employer|relatives|neighbou?rs)|" +
+            "(tere|tumhare|aapke) (\\w+ )?(boss|office|padosi\\w*|rishtedar\\w*)|padosiyon|rishtedaron|" +
+            "(nee|mee) (boss|office|bandhuvul\\w*)|bandhuvulaki|boss ki)\\b|" +
+            "बॉस|ऑफिस|रिश्तेदारों|पड़ोसियों|బాస్|ఆఫీస్|బంధువులకు"
     )
 
     private val groups = listOf(
@@ -110,6 +173,9 @@ object ThreatClassifier {
         Group(ThreatCategory.CONTACT_THREAT, 40, null,
             Regex("(?i)\\b(call|tell|ask|inform|message)\\s+(him|her|them|this\\s+\\S+)\\b[^.!?\\n]{0,40}?\\bor pay (the|his|her|their|that) (loan|dues|money)\\b")),
         Group(ThreatCategory.SHAMING_OR_IMAGES, 40, photo, exposeThem, needsCoercion = true),
+        // Day 8: a direct threat needs no payment demand: the victim's own photos or details, a sending or showing
+        // verb said by the sender, and an audience at work, among relatives or neighbours, or all contacts.
+        Group(ThreatCategory.SHAMING_OR_IMAGES, 40, ownThings, directVerb, audience = strongAudience),
         Group(ThreatCategory.SHAMING_OR_IMAGES, 40, null,
             Regex("(?i)\\b(will|'ll|gonna|going to)\\s+(publicly\\s+)?(humiliate|shame|defame|expose)\\b|बदनाम (कर|करेंगे)"),
             needsCoercion = true),
@@ -172,21 +238,29 @@ object ThreatClassifier {
         val moneyTalk = money.containsMatchIn(clean)
         val hits = ArrayList<ThreatHit>()
         var score = 0
-        val coerced = coercion.containsMatchIn(clean)
+        // Day 8: coercion is per sentence (or an explicitly linked pair); harassment wording counts everywhere.
+        val harassed = harassment.containsMatchIn(clean)
+        val local = sentences.map { localCoercion.containsMatchIn(it) }
+        val coercedAt = BooleanArray(sentences.size) { i ->
+            harassed || local[i] || (i > 0 && local[i - 1] && linked(sentences[i - 1], sentences[i]))
+        }
+        val normalized by lazy { sentences.map { TextNorm.normalize(it) } }
         for (c in lexicon) {
-            if (c.needsCoercion && !coerced) continue
-            val p = c.phrases.firstOrNull { TextNorm.containsPhrase(nt, it) }
+            val p = if (c.needsCoercion) {
+                c.phrases.firstOrNull { ph -> normalized.indices.any { coercedAt[it] && TextNorm.containsPhrase(normalized[it], ph) } }
+            } else c.phrases.firstOrNull { TextNorm.containsPhrase(nt, it) }
             if (p != null) {
                 hits.add(ThreatHit(c.category, p))
                 score += c.weight
             }
         }
         for (g in groups) {
-            if (hits.any { it.category == g.category } || (g.needsMoney && !moneyTalk && hits.isEmpty()) ||
-                (g.needsCoercion && !coerced)
-            ) continue
-            val found = sentences.firstNotNullOfOrNull { sentence ->
-                if (g.target != null && !g.target.containsMatchIn(sentence)) null else g.action.find(sentence)?.value
+            if (hits.any { it.category == g.category } || (g.needsMoney && !moneyTalk && hits.isEmpty())) continue
+            val found = sentences.indices.firstNotNullOfOrNull { i ->
+                val sentence = sentences[i]
+                if ((g.needsCoercion && !coercedAt[i]) || (g.target != null && !g.target.containsMatchIn(sentence)) ||
+                    (g.audience != null && !g.audience.containsMatchIn(sentence))
+                ) null else g.action.find(sentence)?.value
             }
             if (found != null) {
                 hits.add(ThreatHit(g.category, found))

@@ -1048,3 +1048,53 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   `stable-d7-release`, `stable-d7-scan`, `stable-d7-json`, `stable-d7-detect`, `detection-frozen-v2`, `stable-d7-ui`,
   `stable-d7-release-fix`, `day7-freeze-candidate`. `main` still needs `day6` and `day7` merged. `submission-candidate`
   was not created.
+
+# Day 8 (Sat 19 Dec 2026): final stabilisation
+
+Baseline `day7` at 1148afd, tag `before-day8`. Branch `day8`. Started 18:17 IST.
+
+## Phase A: correctness (branch `day8-correctness`)
+
+Reproducing tests were written and committed first (93eced4), then each fix in its own commit. Test text is newly
+written by the team on Day 8 (synthetic); the outside review's example sentences are not used anywhere as test text.
+
+| Row | Reproduced (test, before the fix) | Fix |
+|---|---|---|
+| 1 "show / go to / dikha denge / చూపిస్తాం" threats missed | `Day8ThreatTest.pairs`: 16 of 40 threats caught | 6e3c124 |
+| 1b payment in one sentence switches on another | `Day8ThreatTest.pairs` p16b: benign pair flagged (score 80) | 6e3c124 |
+| 2 `@` in query/fragment gives USERINFO_LINK | `Day8UrlTest.atSignOutsideTheAuthorityIsNotUserinfo`, plus a trailing-dot IP host missed (`hostIsTakenFromTheAuthority`) | 2669a68 |
+| 3 typed text in the OCR preview gated by OCR rules | `Day8OcrPreviewTest.typedUrlShortTextAndTeluguAreAnalysable`, `typedAfterClearingGarbageIsAnalysable` | bd10ee4 |
+
+A1 decisions (ThreatClassifier):
+- The old `coercion` regex is split. Conditions and payment demands (`localCoercion`) count only in the same sentence as
+  the threat, or in the sentence before it when the two are explicitly linked: the first ends on an open marker ("or
+  else", "otherwise", "warna", "nahi to", "...కపోతే") or is an open "If you do not pay ..." condition with no
+  consequence of its own, AND the second starts with a back-reference ("Then", "That", "This", "Otherwise", "Phir",
+  "तो", "అప్పుడు"). Harassment wording (fraud, police, viral, morph ...) still counts for the whole message, as before.
+- "If you don't ..." counts as coercion only when it is about paying (pay, repay, clear, settle, EMI, loan, dues ...),
+  so "If you don't pick up, I'll call your parents" stays benign now that "parents" is a target.
+- New disclosure verbs (show, share, forward, circulate, expose, leak, "go to", "get your photos", dikha denge, share
+  kar denge, दिखा देंगे, చూపిస్తాం, chupistham, pedatham ...) and audiences (boss, manager, office, colleagues,
+  employer, relatives, parents, neighbours and Hindi/Telugu/Romanised forms) are only parts of the structure, never
+  stand-alone triggers.
+- A direct threat needs no payment: the victim's own photos/details + a sending/showing verb said by the sender + a
+  work, relatives, neighbours, all-contacts or online audience in one sentence. "Family" or "everyone" alone is not
+  enough for this rule (a friend sending holiday photos to the family, or a joke about showing everyone a video).
+- `moneyTalk` for the visit/knowing-where-you-live/threat-to-life rules stays message-wide (unchanged): those phrases
+  are menacing on their own and money only separates them from jokes.
+- New pairs (`eval/day8_threat_pairs.tsv`, 40 threat + 40 benign in en, hi, hi-Latn, te, te-Latn, mixed; newly
+  written, then used for fixes; not independent accuracy): before 16 of 40 caught, 1 of 40 false alarms
+  (`docs/day8_threat_before.txt`); after 40 of 40, 0 of 40 (`docs/day8_threat_after.txt`).
+- Development sets after A1 (development set, tuned on, not independent accuracy; from the runner output):
+  real_dev60 Link Guard caught 15 of 15, false alarms 0 of 24; Threat Shield caught 15 of 15, false alarms 0 of 45
+  (6 ambiguous counted as negatives); Day 7 new set 18/18, 18/18, 0/32, 0/32. `BenignNotifications12Test`,
+  `ChatCaptureTest`, Day-3 `EvalTest` green.
+
+A2: `UrlParts.parse` is the one parser for host, userinfo, port and path (`analyzeUrl` and `isApk` use it; `hostOf`
+is gone). Percent-encoding in the host is decoded for printable ASCII only. 240 odd inputs run without exception or
+hang (10 s limit each).
+
+A3: `OcrPreview.qualityRulesApply` is true only for OCR-derived text. Typed text (an emptied box then typing, or the
+Telugu choice) gets `ANALYSE` whenever it is not blank, no reasons and no banners; the Link Guard box then truncates
+at 20,000 characters and says so, as before. OCR text keeps every rule (the user-device Telugu fixture stays
+non-GOOD; a short OCR read is still gated).

@@ -279,7 +279,8 @@ private fun PreviewBody(preview: OcrPreview, onEdit: (String) -> Unit, onAnalyse
     } else {
         Text(stringResource(R.string.ocr_edit_hint), style = MaterialTheme.typography.bodyMedium)
     }
-    val showGate = !(preview.origin == TextOrigin.TYPED && preview.text.isEmpty())
+    // Typed or pasted text is not OCR text: no quality banners or reasons for it (Day 8).
+    val showGate = preview.qualityRulesApply
     if (showGate && preview.effective == OcrQualityLevel.UNREADABLE) {
         Text(stringResource(R.string.ocr_gate_unreadable), color = MaterialTheme.colorScheme.error)
     } else if (showGate && preview.effective == OcrQualityLevel.DOUBTFUL) {
