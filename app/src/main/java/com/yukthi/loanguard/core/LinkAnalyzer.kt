@@ -304,7 +304,8 @@ object LinkAnalyzer {
 
     private fun analyzeUrl(url: String): List<Finding> {
         val out = ArrayList<Finding>()
-        val host = hostOf(url)
+        val parts0 = UrlParts.parse(url)
+        val host = parts0.host
         if (url.lowercase().startsWith("http://"))
             out.add(Finding("PLAIN_HTTP", 10, "Link \"$host\" uses plain http, so the connection is not encrypted.", listOf(host)))
         if (isApk(url))
@@ -320,7 +321,7 @@ object LinkAnalyzer {
         if (host.split('.').any { it.startsWith("xn--") })
             out.add(Finding("PUNYCODE_HOST", 15,
                 "Link name \"$host\" is written in a special encoding that can make a fake site look like a real one.", listOf(host)))
-        if (url.substringAfter("://", url).substringBefore('/').contains('@'))
+        if (parts0.userinfo != null)
             out.add(Finding("USERINFO_LINK", 15,
                 "Link has an @ sign before the site name, a trick that makes it look like a different site. The real site is \"$host\".",
                 listOf(host)))
@@ -332,16 +333,56 @@ object LinkAnalyzer {
         return out
     }
 
-    private fun isApk(url: String): Boolean {
-        val s = url.substringAfter("://", url)
-        val path = s.substringAfter('/', "").substringBefore('?').substringBefore('#').lowercase()
-        return path.endsWith(".apk")
-    }
+    private fun isApk(url: String): Boolean = UrlParts.parse(url).path.lowercase().endsWith(".apk")
+}
 
-    private fun hostOf(url: String): String {
-        var s = url.substringAfter("://", url)
-        s = s.substringBefore('/').substringBefore('?').substringBefore('#')
-        s = s.substringAfterLast('@').substringBefore(':')
-        return s.lowercase()
+/**
+ * Day 8: one structural parser for a link found in text. The authority ends at the first '/', '?' or '#'; userinfo is
+ * only what comes before the last '@' INSIDE the authority; host and port come from what remains. Handles a missing
+ * scheme, IPv6 literals in brackets, a port, a trailing dot, upper case and percent-encoding in the host. Never throws;
+ * never opens, resolves or fetches anything.
+ */
+internal data class UrlParts(val userinfo: String?, val host: String, val port: String?, val path: String) {
+    companion object {
+        fun parse(url: String): UrlParts {
+            val schemeEnd = url.indexOf("://")
+            val rest = if (schemeEnd >= 0) url.substring(schemeEnd + 3) else url
+            val authEnd = rest.indexOfFirst { it == '/' || it == '?' || it == '#' }.let { if (it < 0) rest.length else it }
+            val authority = rest.substring(0, authEnd)
+            val afterAuth = rest.substring(authEnd)
+            val path = if (afterAuth.startsWith("/")) afterAuth.substringBefore('?').substringBefore('#') else ""
+            val at = authority.lastIndexOf('@')
+            val userinfo = if (at >= 0) authority.substring(0, at) else null
+            val hostPort = if (at >= 0) authority.substring(at + 1) else authority
+            var host: String
+            var port: String? = null
+            if (hostPort.startsWith("[")) {
+                val close = hostPort.indexOf(']')
+                host = if (close > 0) hostPort.substring(0, close + 1) else hostPort
+                if (close > 0 && close + 1 < hostPort.length && hostPort[close + 1] == ':') port = hostPort.substring(close + 2)
+            } else {
+                val colon = hostPort.indexOf(':')
+                host = if (colon >= 0) hostPort.substring(0, colon) else hostPort
+                if (colon >= 0) port = hostPort.substring(colon + 1)
+            }
+            host = decodeHost(host).lowercase().trimEnd('.')
+            return UrlParts(userinfo, host, port, path)
+        }
+
+        /** Percent-decodes ASCII bytes only ("%41" -> "A"); anything else is left as written. */
+        private fun decodeHost(h: String): String {
+            if ('%' !in h) return h
+            val sb = StringBuilder()
+            var i = 0
+            while (i < h.length) {
+                val c = h[i]
+                if (c == '%' && i + 2 < h.length) {
+                    val v = h.substring(i + 1, i + 3).toIntOrNull(16)
+                    if (v != null && v in 0x21..0x7e) { sb.append(v.toChar()); i += 3; continue }
+                }
+                sb.append(c); i++
+            }
+            return sb.toString()
+        }
     }
 }
