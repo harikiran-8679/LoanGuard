@@ -67,6 +67,9 @@ import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.AppRiskScorer
 import com.yukthi.loanguard.core.AppVerdict
 import com.yukthi.loanguard.core.LinkAnalyzer
+import com.yukthi.loanguard.core.OcrQualityLevel
+import com.yukthi.loanguard.core.OcrResult
+import com.yukthi.loanguard.core.ResultView
 import com.yukthi.loanguard.core.CheckView
 import com.yukthi.loanguard.core.DIRECTORY_SNAPSHOT_DATE
 import com.yukthi.loanguard.core.DirectoryLoad
@@ -156,10 +159,15 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
     var text by rememberSaveable { mutableStateOf("") }
     var checked by rememberSaveable { mutableStateOf<String?>(null) }
     var truncated by rememberSaveable { mutableStateOf(false) }
+    // Where the text and the checked text came from: the effective OCR quality name, or null for typed text. Saved
+    // together with the text, so an OCR-derived result is never shown without its "read from a picture" wording.
+    var textOcr by rememberSaveable { mutableStateOf<String?>(null) }
+    var checkedOcr by rememberSaveable { mutableStateOf<String?>(null) }
     fun setText(value: String) {
         truncated = value.length > LinkAnalyzer.MAX_INPUT
         text = value.take(LinkAnalyzer.MAX_INPUT)
     }
+    fun ocrLevel(name: String?) = name?.let { n -> OcrQualityLevel.entries.firstOrNull { it.name == n } ?: OcrQualityLevel.UNREADABLE }
     // The image being read. Held in memory only, never in saved state.
     var ocr by remember { mutableStateOf<OcrSession?>(null) }
     var retake by remember { mutableIntStateOf(0) }
@@ -174,9 +182,11 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
     ocr?.let { session ->
         OcrDialog(
             session,
-            onAnalyse = {
-                setText(it)
+            onAnalyse = { value, quality ->
+                setText(value)
+                textOcr = quality?.name
                 checked = text
+                checkedOcr = textOcr
                 tab = 0
                 ocr = null
             },
@@ -191,7 +201,9 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
     LaunchedEffect(shared) {
         if (shared != null) {
             setText(shared)
+            textOcr = null
             checked = text
+            checkedOcr = null
             EvidenceLock.lock()
             tab = 0
             onSharedUsed()
@@ -210,10 +222,21 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, o
             Header()
             when (tab) {
                 0 -> LinkGuardScreen(
-                    rbi, text, checked, truncated,
-                    onText = { setText(it) },
-                    onCheck = { checked = text },
-                    onClear = { setText(""); checked = null },
+                    rbi, text, checked, truncated, ocrLevel(checkedOcr),
+                    onText = {
+                        setText(it)
+                        textOcr = OcrResult.afterEdit(ocrLevel(textOcr), text)?.name
+                    },
+                    onCheck = {
+                        checked = text
+                        checkedOcr = textOcr
+                    },
+                    onClear = {
+                        setText("")
+                        checked = null
+                        textOcr = null
+                        checkedOcr = null
+                    },
                     onEvidence = { tab = 2 },
                     onImage = { ocr = it },
                     retake = retake
@@ -323,6 +346,8 @@ fun LinkGuardScreen(
     text: String,
     checked: String?,
     truncated: Boolean,
+    /** Effective OCR quality of [checked], or null when it was typed. */
+    checkedOcr: OcrQualityLevel?,
     onText: (String) -> Unit,
     onCheck: () -> Unit,
     onClear: () -> Unit,
@@ -374,7 +399,13 @@ fun LinkGuardScreen(
         if (view == CheckView.STALE) {
             Text(stringResource(R.string.lg_stale), style = MaterialTheme.typography.bodyMedium)
         } else if (r != null) {
-            if (r.loanRelated) ResultCard(r) else NotLoanCard()
+            // Display only: an OCR-derived LOW or not-loan result never reads as calm. Scores are unchanged.
+            when (OcrResult.view(if (r.loanRelated) r.level else RiskLevel.LOW, checkedOcr)) {
+                ResultView.NORMAL -> if (r.loanRelated) ResultCard(r) else NotLoanCard()
+                ResultView.OCR_WITH_NOTE -> ResultCard(r, fromPicture = true)
+                ResultView.OCR_NO_SIGNS -> OcrNoticeCard(R.string.lg_ocr_no_signs_title, R.string.lg_ocr_no_signs_body)
+                ResultView.OCR_NOT_ENOUGH -> OcrNoticeCard(R.string.lg_ocr_not_enough_title, R.string.lg_ocr_not_enough_body)
+            }
             if (r.level == RiskLevel.HIGH && checked != null) {
                 SaveAsEvidence(checked)
                 WhatToDoButton(onEvidence)
@@ -497,7 +528,7 @@ fun levelWord(level: RiskLevel): String = when (level) {
 
 
 @Composable
-fun ResultCard(result: RiskResult) {
+fun ResultCard(result: RiskResult, fromPicture: Boolean = false) {
     val fg = riskFg(result.level)
     var expanded by remember(result) { mutableStateOf(false) }
     val shown = if (expanded) result.findings else result.findings.take(3)
@@ -510,6 +541,9 @@ fun ResultCard(result: RiskResult) {
             Text(stringResource(R.string.score_out_of, result.score), style = MaterialTheme.typography.titleMedium, color = fg)
         }
         ScoreBar(result.score / 100f, fg)
+        if (fromPicture) {
+            Text(stringResource(R.string.lg_ocr_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        }
         Text(stringResource(Localized.adviceRes(result.level)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         if (result.level == RiskLevel.HIGH) {
             // Fixed advice only. The message and its reasons (which can quote a link or a name) are never spoken.
@@ -527,6 +561,19 @@ fun ResultCard(result: RiskResult) {
             }
         }
         Text(stringResource(R.string.lg_signals_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** For text read from a picture: neutral colours, no level word, never "safe". */
+@Composable
+fun OcrNoticeCard(title: Int, body: Int) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.lg_ocr_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

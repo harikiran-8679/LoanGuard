@@ -88,7 +88,6 @@
     <string name="ocr_lang_auto">ఆటో</string>
     <string name="ocr_lang_english">ఇంగ్లీష్</string>
     <string name="ocr_lang_hindi">హిందీ</string>
-    <string name="ocr_language_rescan">భాష మార్చారా? మళ్లీ స్కాన్ నొక్కండి.</string>
     <string name="ocr_language_retake">భాష మార్చారా? ఫోటో మళ్లీ తీయండి.</string>
     <string name="ocr_reading">ఈ ఫోన్‌లో టెక్స్ట్ చదువుతోంది…</string>
     <string name="ocr_edit_hint">టెక్స్ట్‌ను చూడండి. విశ్లేషించే ముందు తప్పులు సరిచేయండి.</string>
@@ -344,4 +343,25 @@
     <string name="lock_no_screen_lock">ఈ ఫోన్‌కు స్క్రీన్ లాక్ లేదు, కాబట్టి ఫోన్ తీసుకున్నవారి నుంచి సాక్ష్యం సురక్షితంగా లేదు.</string>
     <string name="lock_open_security">భద్రతా సెట్టింగ్‌లు తెరవండి</string>
     <string name="lock_security_failed">ఫోన్ సెట్టింగ్‌లు తెరిచి స్క్రీన్ లాక్ పెట్టండి.</string>
+    <string name="ocr_lang_telugu">తెలుగు (ఇంకా సపోర్ట్ లేదు)</string>
+    <string name="ocr_telugu_type">LoanGuard ఇంకా చిత్రాల నుంచి తెలుగు చదవలేదు. సందేశం టెక్స్ట్‌ను కింద టైప్ చేయండి లేదా పేస్ట్ చేయండి.</string>
+    <string name="ocr_gate_unreadable">LoanGuard ఈ చిత్రాన్ని సరిగ్గా చదవలేకపోయింది. ఇది చిత్రాల నుంచి ఇంకా చదవలేని భాషలో ఉండవచ్చు, ఉదాహరణకు తెలుగు. బదులుగా సందేశం టెక్స్ట్‌ను టైప్ చేయండి లేదా పేస్ట్ చేయండి.</string>
+    <string name="ocr_gate_doubtful">ఈ టెక్స్ట్ తప్పుగా చదవబడి ఉండవచ్చు. విశ్లేషించే ముందు చిత్రంతో పోల్చి చూడండి.</string>
+    <string name="ocr_reason_too_short">టెక్స్ట్ చాలా తక్కువగా ఉంది.</string>
+    <string name="ocr_reason_symbols">ఇందులో ఎక్కువగా గుర్తులు ఉన్నాయి, అక్షరాలు కాదు.</string>
+    <string name="ocr_reason_numbers_ui">అంకెలు, సమయాలు, చాట్ యాప్ లేబుల్‌లు మాత్రమే దొరికాయి.</string>
+    <string name="ocr_reason_gibberish">చాలా పదాలు నిజమైన పదాల్లా కనిపించడం లేదు.</string>
+    <string name="ocr_reason_script">కొన్ని అక్షరాలు LoanGuard చిత్రాల నుంచి చదవలేని లిపిలో ఉన్నాయి.</string>
+    <string name="ocr_reason_low_confidence">చదివే భాగానికి ఈ టెక్స్ట్ గురించి ఖచ్చితత లేదు.</string>
+    <string name="ocr_reason_no_sentences">పూర్తి వాక్యాలు ఏవీ దొరకలేదు.</string>
+    <string name="ocr_analyse_anyway">అయినా విశ్లేషించు</string>
+    <string name="ocr_anyway_confirm">టెక్స్ట్ తప్పు కావచ్చు, కాబట్టి ఫలితం కూడా తప్పు కావచ్చు. అయినా విశ్లేషించాలా?</string>
+    <string name="ocr_anyway_yes">అవును, ఈ టెక్స్ట్‌ను విశ్లేషించు</string>
+    <string name="ocr_need_retake">ఈ ఫోటో ఇప్పటికే చదవబడి తొలగించబడింది. వేరే భాషలో చదవడానికి ఫోటో మళ్లీ తీయండి.</string>
+    <string name="lg_ocr_note">చిత్రం నుంచి చదవబడింది. టెక్స్ట్‌ను సరిచూడండి.</string>
+    <string name="lg_ocr_no_signs_title">చదివిన టెక్స్ట్‌లో హెచ్చరిక సంకేతాలు ఏవీ కనిపించలేదు.</string>
+    <string name="lg_ocr_no_signs_body">చిత్రం తప్పుగా చదవబడవచ్చు, కాబట్టి అసలు సందేశాన్ని మీరే సరిచూడండి.</string>
+    <string name="lg_ocr_not_enough_title">నిర్ణయించడానికి చదవగలిగే టెక్స్ట్ సరిపోదు</string>
+    <string name="lg_ocr_not_enough_body">చిత్రం నుంచి చదివిన టెక్స్ట్ స్పష్టంగా లేదు. అసలు సందేశాన్ని మీరే సరిచూడండి, లేదా దాన్ని టైప్ చేసి మళ్లీ తనిఖీ చేయండి.</string>
+    <string name="ocr_clear_text">టెక్స్ట్ తొలగించు</string>
 </resources>

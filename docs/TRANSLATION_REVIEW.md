@@ -88,7 +88,6 @@ Not translated on purpose: evidence text, hashes, message content, RBI directory
 | `ocr_lang_auto` | Auto | अपने-आप | ఆటో | NOT native-reviewed |
 | `ocr_lang_english` | English | अंग्रेज़ी | ఇంగ్లీష్ | NOT native-reviewed |
 | `ocr_lang_hindi` | Hindi | हिन्दी | హిందీ | NOT native-reviewed |
-| `ocr_language_rescan` | Changed the language? Tap Re-scan. | भाषा बदली? फिर से स्कैन करें दबाएं। | భాష మార్చారా? మళ్లీ స్కాన్ నొక్కండి. | NOT native-reviewed |
 | `ocr_language_retake` | Changed the language? Take the photo again. | भाषा बदली? फ़ोटो फिर से लें। | భాష మార్చారా? ఫోటో మళ్లీ తీయండి. | NOT native-reviewed |
 | `ocr_reading` | Reading the text on this phone… | इसी फ़ोन पर टेक्स्ट पढ़ा जा रहा है… | ఈ ఫోన్‌లో టెక్స్ట్ చదువుతోంది… | NOT native-reviewed |
 | `ocr_edit_hint` | Check the text. Fix any mistakes before you analyse it. | टेक्स्ट जांचें। जांचने से पहले गलतियां ठीक करें। | టెక్స్ట్‌ను చూడండి. విశ్లేషించే ముందు తప్పులు సరిచేయండి. | NOT native-reviewed |
@@ -326,3 +325,24 @@ Not translated on purpose: evidence text, hashes, message content, RBI directory
 | `lock_no_screen_lock` | This phone has no screen lock, so evidence is not protected from someone who picks it up. | इस फ़ोन में स्क्रीन लॉक नहीं है, इसलिए फ़ोन उठाने वाले से सबूत सुरक्षित नहीं है। | ఈ ఫోన్‌కు స్క్రీన్ లాక్ లేదు, కాబట్టి ఫోన్ తీసుకున్నవారి నుంచి సాక్ష్యం సురక్షితంగా లేదు. | NOT native-reviewed |
 | `lock_open_security` | Open security settings | सुरक्षा सेटिंग खोलें | భద్రతా సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
 | `lock_security_failed` | Open the phone\'s Settings and set a screen lock. | फ़ोन की सेटिंग खोलें और स्क्रीन लॉक लगाएं। | ఫోన్ సెట్టింగ్‌లు తెరిచి స్క్రీన్ లాక్ పెట్టండి. | NOT native-reviewed |
+| `ocr_lang_telugu` | Telugu (not supported yet) | तेलुगु (अभी समर्थित नहीं) | తెలుగు (ఇంకా సపోర్ట్ లేదు) | NOT native-reviewed |
+| `ocr_telugu_type` | LoanGuard cannot read Telugu from pictures yet. Type or paste the message text below. | LoanGuard अभी तस्वीरों से तेलुगु नहीं पढ़ सकता। नीचे संदेश का टेक्स्ट टाइप या पेस्ट करें। | LoanGuard ఇంకా చిత్రాల నుంచి తెలుగు చదవలేదు. సందేశం టెక్స్ట్‌ను కింద టైప్ చేయండి లేదా పేస్ట్ చేయండి. | NOT native-reviewed |
+| `ocr_gate_unreadable` | LoanGuard could not read this image reliably. It may be in a language it cannot read from pictures yet, for example Telugu. Type or paste the message text instead. | LoanGuard इस तस्वीर को ठीक से नहीं पढ़ सका। हो सकता है यह ऐसी भाषा में हो जिसे वह अभी तस्वीरों से नहीं पढ़ सकता, जैसे तेलुगु। इसकी जगह संदेश का टेक्स्ट टाइप या पेस्ट करें। | LoanGuard ఈ చిత్రాన్ని సరిగ్గా చదవలేకపోయింది. ఇది చిత్రాల నుంచి ఇంకా చదవలేని భాషలో ఉండవచ్చు, ఉదాహరణకు తెలుగు. బదులుగా సందేశం టెక్స్ట్‌ను టైప్ చేయండి లేదా పేస్ట్ చేయండి. | NOT native-reviewed |
+| `ocr_gate_doubtful` | This text may have been read wrongly. Check it against the picture before you analyse it. | यह टेक्स्ट गलत पढ़ा गया हो सकता है। जांचने से पहले इसे तस्वीर से मिलाएं। | ఈ టెక్స్ట్ తప్పుగా చదవబడి ఉండవచ్చు. విశ్లేషించే ముందు చిత్రంతో పోల్చి చూడండి. | NOT native-reviewed |
+| `ocr_reason_too_short` | There is very little text. | टेक्स्ट बहुत कम है। | టెక్స్ట్ చాలా తక్కువగా ఉంది. | NOT native-reviewed |
+| `ocr_reason_symbols` | Most of it is symbols, not letters. | इसमें ज़्यादातर चिह्न हैं, अक्षर नहीं। | ఇందులో ఎక్కువగా గుర్తులు ఉన్నాయి, అక్షరాలు కాదు. | NOT native-reviewed |
+| `ocr_reason_numbers_ui` | Only numbers, times and chat-app labels were found. | सिर्फ़ अंक, समय और चैट ऐप के लेबल मिले। | అంకెలు, సమయాలు, చాట్ యాప్ లేబుల్‌లు మాత్రమే దొరికాయి. | NOT native-reviewed |
+| `ocr_reason_gibberish` | Many words do not look like real words. | कई शब्द असली शब्दों जैसे नहीं लगते। | చాలా పదాలు నిజమైన పదాల్లా కనిపించడం లేదు. | NOT native-reviewed |
+| `ocr_reason_script` | Some letters are from a script LoanGuard cannot read from pictures. | कुछ अक्षर ऐसी लिपि के हैं जिसे LoanGuard तस्वीरों से नहीं पढ़ सकता। | కొన్ని అక్షరాలు LoanGuard చిత్రాల నుంచి చదవలేని లిపిలో ఉన్నాయి. | NOT native-reviewed |
+| `ocr_reason_low_confidence` | The reader was not sure about this text. | पढ़ने वाला हिस्सा इस टेक्स्ट को लेकर पक्का नहीं था। | చదివే భాగానికి ఈ టెక్స్ట్ గురించి ఖచ్చితత లేదు. | NOT native-reviewed |
+| `ocr_reason_no_sentences` | No full sentences were found. | कोई पूरा वाक्य नहीं मिला। | పూర్తి వాక్యాలు ఏవీ దొరకలేదు. | NOT native-reviewed |
+| `ocr_analyse_anyway` | Analyse anyway | फिर भी जांचें | అయినా విశ్లేషించు | NOT native-reviewed |
+| `ocr_anyway_confirm` | The text may be wrong, so the result may be wrong too. Analyse it anyway? | टेक्स्ट गलत हो सकता है, इसलिए नतीजा भी गलत हो सकता है। फिर भी जांचें? | టెక్స్ట్ తప్పు కావచ్చు, కాబట్టి ఫలితం కూడా తప్పు కావచ్చు. అయినా విశ్లేషించాలా? | NOT native-reviewed |
+| `ocr_anyway_yes` | Yes, analyse this text | हां, यह टेक्स्ट जांचें | అవును, ఈ టెక్స్ట్‌ను విశ్లేషించు | NOT native-reviewed |
+| `ocr_need_retake` | This photo was already read and deleted. Take the photo again to read it in another language. | यह फ़ोटो पढ़ी जा चुकी है और हटा दी गई है। दूसरी भाषा में पढ़ने के लिए फ़ोटो फिर से लें। | ఈ ఫోటో ఇప్పటికే చదవబడి తొలగించబడింది. వేరే భాషలో చదవడానికి ఫోటో మళ్లీ తీయండి. | NOT native-reviewed |
+| `lg_ocr_note` | Read from a picture. Check the text. | तस्वीर से पढ़ा गया। टेक्स्ट जांच लें। | చిత్రం నుంచి చదవబడింది. టెక్స్ట్‌ను సరిచూడండి. | NOT native-reviewed |
+| `lg_ocr_no_signs_title` | No warning signs found in the text that was read. | पढ़े गए टेक्स्ट में कोई चेतावनी के संकेत नहीं मिले। | చదివిన టెక్స్ట్‌లో హెచ్చరిక సంకేతాలు ఏవీ కనిపించలేదు. | NOT native-reviewed |
+| `lg_ocr_no_signs_body` | A picture can be read wrongly, so check the original message yourself. | तस्वीर गलत पढ़ी जा सकती है, इसलिए असली संदेश खुद जांचें। | చిత్రం తప్పుగా చదవబడవచ్చు, కాబట్టి అసలు సందేశాన్ని మీరే సరిచూడండి. | NOT native-reviewed |
+| `lg_ocr_not_enough_title` | Not enough readable text to judge | फ़ैसला करने के लिए पढ़ने लायक टेक्स्ट काफ़ी नहीं है | నిర్ణయించడానికి చదవగలిగే టెక్స్ట్ సరిపోదు | NOT native-reviewed |
+| `lg_ocr_not_enough_body` | The text read from the picture is not clear enough. Check the original message yourself, or type it in and check again. | तस्वीर से पढ़ा गया टेक्स्ट साफ़ नहीं है। असली संदेश खुद जांचें, या उसे टाइप करके फिर से जांचें। | చిత్రం నుంచి చదివిన టెక్స్ట్ స్పష్టంగా లేదు. అసలు సందేశాన్ని మీరే సరిచూడండి, లేదా దాన్ని టైప్ చేసి మళ్లీ తనిఖీ చేయండి. | NOT native-reviewed |
+| `ocr_clear_text` | Clear the text | टेक्स्ट हटाएं | టెక్స్ట్ తొలగించు | NOT native-reviewed |

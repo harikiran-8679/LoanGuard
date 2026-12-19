@@ -88,7 +88,6 @@
     <string name="ocr_lang_auto">अपने-आप</string>
     <string name="ocr_lang_english">अंग्रेज़ी</string>
     <string name="ocr_lang_hindi">हिन्दी</string>
-    <string name="ocr_language_rescan">भाषा बदली? फिर से स्कैन करें दबाएं।</string>
     <string name="ocr_language_retake">भाषा बदली? फ़ोटो फिर से लें।</string>
     <string name="ocr_reading">इसी फ़ोन पर टेक्स्ट पढ़ा जा रहा है…</string>
     <string name="ocr_edit_hint">टेक्स्ट जांचें। जांचने से पहले गलतियां ठीक करें।</string>
@@ -344,4 +343,25 @@
     <string name="lock_no_screen_lock">इस फ़ोन में स्क्रीन लॉक नहीं है, इसलिए फ़ोन उठाने वाले से सबूत सुरक्षित नहीं है।</string>
     <string name="lock_open_security">सुरक्षा सेटिंग खोलें</string>
     <string name="lock_security_failed">फ़ोन की सेटिंग खोलें और स्क्रीन लॉक लगाएं।</string>
+    <string name="ocr_lang_telugu">तेलुगु (अभी समर्थित नहीं)</string>
+    <string name="ocr_telugu_type">LoanGuard अभी तस्वीरों से तेलुगु नहीं पढ़ सकता। नीचे संदेश का टेक्स्ट टाइप या पेस्ट करें।</string>
+    <string name="ocr_gate_unreadable">LoanGuard इस तस्वीर को ठीक से नहीं पढ़ सका। हो सकता है यह ऐसी भाषा में हो जिसे वह अभी तस्वीरों से नहीं पढ़ सकता, जैसे तेलुगु। इसकी जगह संदेश का टेक्स्ट टाइप या पेस्ट करें।</string>
+    <string name="ocr_gate_doubtful">यह टेक्स्ट गलत पढ़ा गया हो सकता है। जांचने से पहले इसे तस्वीर से मिलाएं।</string>
+    <string name="ocr_reason_too_short">टेक्स्ट बहुत कम है।</string>
+    <string name="ocr_reason_symbols">इसमें ज़्यादातर चिह्न हैं, अक्षर नहीं।</string>
+    <string name="ocr_reason_numbers_ui">सिर्फ़ अंक, समय और चैट ऐप के लेबल मिले।</string>
+    <string name="ocr_reason_gibberish">कई शब्द असली शब्दों जैसे नहीं लगते।</string>
+    <string name="ocr_reason_script">कुछ अक्षर ऐसी लिपि के हैं जिसे LoanGuard तस्वीरों से नहीं पढ़ सकता।</string>
+    <string name="ocr_reason_low_confidence">पढ़ने वाला हिस्सा इस टेक्स्ट को लेकर पक्का नहीं था।</string>
+    <string name="ocr_reason_no_sentences">कोई पूरा वाक्य नहीं मिला।</string>
+    <string name="ocr_analyse_anyway">फिर भी जांचें</string>
+    <string name="ocr_anyway_confirm">टेक्स्ट गलत हो सकता है, इसलिए नतीजा भी गलत हो सकता है। फिर भी जांचें?</string>
+    <string name="ocr_anyway_yes">हां, यह टेक्स्ट जांचें</string>
+    <string name="ocr_need_retake">यह फ़ोटो पढ़ी जा चुकी है और हटा दी गई है। दूसरी भाषा में पढ़ने के लिए फ़ोटो फिर से लें।</string>
+    <string name="lg_ocr_note">तस्वीर से पढ़ा गया। टेक्स्ट जांच लें।</string>
+    <string name="lg_ocr_no_signs_title">पढ़े गए टेक्स्ट में कोई चेतावनी के संकेत नहीं मिले।</string>
+    <string name="lg_ocr_no_signs_body">तस्वीर गलत पढ़ी जा सकती है, इसलिए असली संदेश खुद जांचें।</string>
+    <string name="lg_ocr_not_enough_title">फ़ैसला करने के लिए पढ़ने लायक टेक्स्ट काफ़ी नहीं है</string>
+    <string name="lg_ocr_not_enough_body">तस्वीर से पढ़ा गया टेक्स्ट साफ़ नहीं है। असली संदेश खुद जांचें, या उसे टाइप करके फिर से जांचें।</string>
+    <string name="ocr_clear_text">टेक्स्ट हटाएं</string>
 </resources>
