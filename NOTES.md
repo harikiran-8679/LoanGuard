@@ -992,3 +992,14 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - NOT RUN: TalkBack spoken output (only the accessibility tree was checked); the Require unlock switch on screen (the
   emulator has no screen lock); 1.3 and 2.0 on the vivo; Device Scan result cards at 2.0.
 - Tag `stable-d7-ui` on `day7` merge commit c00ed6b. Debug APK 57628523 bytes (`builds/LoanGuard-stable-d7-ui.apk`), 182 JVM tests.
+
+## Release fix (branch `day7-release-fix`)
+- Found in the section 13 smoke test: the release APK built with the template R8 setting (optimise only
+  androidx/kotlin/kotlinx) crashed at launch on the emulator: `IllegalAccessError: Class kotlin.collections.i extended
+  by class un is inaccessible`. The M2 release APK (23,181,069 bytes) was measured and inspected but never launched,
+  so it had the same fault. Debug builds were not affected.
+- Fix: `optimization { enable = false }` in the release build type (no R8). Release APK 30,031,631 bytes (+6.85 MB,
+  mostly unoptimised dex). It launches on the emulator with no crash. Whole-app minify was not retried (see M2 for
+  why).
+- Gate: 182 JVM tests, 0 failed (2 skipped benchmarks); lint 0/25; check_strings OK; manifests clean; detection hash
+  unchanged.

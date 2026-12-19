@@ -28,11 +28,11 @@ android {
             ndk {
                 abiFilters += listOf("arm64-v8a", "armeabi-v7a")
             }
-            // Template setting kept: R8 optimizes only library packages. Whole-app minify + resource shrinking was
-            // tried on Day 7 (saves 663,866 bytes) and not kept: see NOTES.md, M2.
+            // R8 is off for release. The template's library-only optimisation (packageScope androidx/kotlin/kotlinx)
+            // renamed kotlin.collections classes that app classes extend, and the release APK crashed at launch with
+            // IllegalAccessError (found in the Day 7 final smoke test). Whole-app minify was tried in M2 and not kept.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
             }
         }
     }
