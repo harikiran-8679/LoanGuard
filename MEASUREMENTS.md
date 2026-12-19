@@ -25,3 +25,25 @@ Debug build, so timings are slower than a release build would be.
 | stable-day5 | 2b48a46 | 13,096,354 | 1,578,896 | 112 passed, 0 failed, 0 skipped |
 
 Everything else above stays NOT MEASURED until it is run on a phone.
+
+## OCR on the vivo I2304 (Android 16, PD2338F_EX_A_16.2.16.0.W30), 19 Dec 2026
+
+Debug build, `OcrSamplesTest#timing` run alone in a fresh process. Auto language (both recognizers run).
+Team-written samples from `tools/ocr_samples/`. Airplane mode was off; no network permission in the app.
+
+| Sample | First read in process (ms) | Warm median of 5 (ms), after 1 warm-up | Warm runs (ms) |
+|---|---|---|---|
+| english_scam.png (1080x527) | 537 | 299 | 270, 279, 299, 330, 359 |
+| hindi_scam.png (1080x388) | 195 | 235 | 206, 228, 235, 242, 258 |
+| tall_chat.png (1080x5630, 3 bands) | 1,623 | 1,583 | 1,507, 1,577, 1,583, 1,599, 1,633 |
+
+Only the English row is a cold start (first read in the process). The other "first" values come after it.
+Memory: peak `TOTAL PSS` 270,358 KB from `dumpsys meminfo` sampled once a second during that run (16 samples). It
+includes the test runner, which runs in the same process.
+
+| APK size (debug) | Bytes |
+|---|---|
+| stable-day5 | 13,096,354 |
+| + Protection Mode (stable-p1-protection) | 13,175,370 |
+| + ML Kit libraries only | 57,256,295 |
+| + OCR code (stable-p2-ocr) | 57,316,335 |

@@ -500,3 +500,44 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
     apps (for DemoLoan and for all apps) each opened the matching vivo Settings screen, so the fallback was not
     needed there. Nothing was ticked or changed on the vivo.
 - NOT RUN on the vivo: ticks persisting after a restart; the "Go to Evidence" buttons; PDF export.
+
+## Phase 2: offline OCR (branch `day6-ocr`, merged)
+- Libraries: `com.google.mlkit:text-recognition:16.0.1` and `text-recognition-devanagari:16.0.1` (bundled models,
+  no `play-services-mlkit-*`).
+- Merged manifest right after adding them: ML Kit's telemetry library
+  `com.google.android.datatransport:transport-backend-cct:2.3.3` added `android.permission.INTERNET` and
+  `android.permission.ACCESS_NETWORK_STATE`. No `com.google.mlkit.vision.DEPENDENCIES` meta-data (no model
+  download). New components: `MlKitComponentDiscoveryService`, `MlKitInitProvider`, `GoogleApiActivity`, the
+  datatransport `TransportBackendDiscovery`, `JobInfoSchedulerService` and `AlarmManagerSchedulerBroadcastReceiver`.
+- Removed in `app/src/main/AndroidManifest.xml` with `tools:node="remove"`: INTERNET, ACCESS_NETWORK_STATE, and the
+  `backend:...CctBackendFactory` meta-data. Without a backend, ML Kit's usage events are dropped before they are
+  stored or scheduled (logcat: "Transport backend 'cct' is not registered"; `dumpsys jobscheduler` shows no job for
+  the app). Both merged manifests (debug, release): INTERNET 0, ACCESS_NETWORK_STATE 0, CAMERA 0, storage 0.
+- APK size: 13,175,370 -> 57,256,295 bytes after the libraries (+44,080,925), 57,316,335 with the OCR code. Most of it
+  is `libmlkit_google_ocr_pipeline.so` for four ABIs (arm64 11.1 MB, armeabi-v7a 6.8 MB, x86 11.6 MB, x86_64
+  11.6 MB). Limiting `abiFilters` to the two ARM ABIs would save about 23 MB; not done (it would drop x86 devices).
+- Input: photo picker (`PickVisualMedia`, no storage permission), share target (`image/*`, also through
+  `onNewIntent`), camera through `TakePicture` into `cache/ocr/` via the existing FileProvider (no CAMERA permission).
+- The camera photo is deleted in a `finally` right after reading (also on failure, timeout and cancel), and leftover
+  files in `cache/ocr/` are deleted at a fresh start. Picked and shared images are only read, never copied.
+  OCR text is held in memory (`remember`, not saved state) and goes to Link Guard only on Analyse.
+- A camera photo can be read once, so its preview offers "Take the photo again" instead of Re-scan.
+- EXIF-rotated photos are decoded whole and turned upright. Tall images (height more than 3x width) are read in
+  overlapping bands with `BitmapRegionDecoder`, so a long screenshot is never decoded whole; overlap lines are
+  dropped when joining.
+- Script choice (Auto): the Devanagari result is used when at least 15% of its letters are Devanagari, otherwise the
+  Latin result. The user can choose English or Hindi.
+- Link Guard was not changed. On the Hindi sample the OCR text scores MEDIUM; the typed text was not compared.
+- Samples: `tools/ocr_samples/` (team-written, rendered by `render.swift` with macOS text shaping; PIL here cannot
+  shape Devanagari). English, Hindi, sideways pixels, EXIF-rotated, tall chat (1080x5630), blank, non-image file.
+- Checks run:
+  - JVM `OcrTest`: 16 tests (script chooser, band plan for zero/huge/extreme sizes, tile joining, cleanup keeps
+    ZWJ/ZWNJ/nukta, weak-text check).
+  - `OcrSamplesTest` (instrumented, 8 tests) passed on the emulator (Pixel 8, API 37) and on the vivo I2304.
+  - Fresh install in airplane mode, emulator only: uninstalled, airplane mode on (no network), installed, English
+    and Hindi samples read. Models loaded from the APK's assets.
+  - Emulator UI: photo picker -> preview -> Analyse gave High 100; camera -> photo read -> file deleted, no new
+    gallery entry; shared image without read access -> friendly error.
+  - vivo I2304 latency (debug build, airplane mode off, `OcrSamplesTest#timing`): see MEASUREMENTS.md.
+- NOT RUN: gallery, camera and share UI on the vivo; OCR in airplane mode on the vivo (needs the user to switch it on);
+  a corrupt JPEG (only a non-image file was tried).
