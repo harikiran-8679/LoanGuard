@@ -127,6 +127,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     var confirmSave by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDamaged by remember { mutableStateOf(false) }
+    var confirmJson by remember { mutableStateOf(false) }
     val dropped by remember { EvidenceRepository.dropped(context) }.collectAsState()
 
     // Damage is acted on only after it is seen twice, a few seconds apart.
@@ -189,6 +190,30 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             .putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         context.startActivity(Intent.createChooser(send, res.getString(R.string.ev_share_report)))
+                    }
+                }
+            }
+        }
+    }
+
+    /** JSON copy of the current records, only after the confirmation dialog. */
+    fun exportJson() {
+        exporting = true
+        exportMessage = null
+        val records = state.records
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { JsonExporter.export(context, records) }
+            exporting = false
+            when (result) {
+                is ExportResult.Failed -> exportMessage = result.message
+                is ExportResult.Done -> {
+                    exportMessage = result.message
+                    result.shareUri?.let { uri ->
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("application/json")
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        context.startActivity(Intent.createChooser(send, res.getString(R.string.ev_json_share)))
                     }
                 }
             }
@@ -353,7 +378,14 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 ) {
                     Text(stringResource(if (exporting) R.string.ev_creating_pdf else R.string.ev_export_pdf), fontWeight = FontWeight.SemiBold)
                 }
+                OutlinedButton(
+                    onClick = { confirmJson = true },
+                    enabled = state.records.isNotEmpty() && !exporting,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp)
+                ) { Text(stringResource(R.string.ev_export_json)) }
                 exportMessage?.let { Muted(it) }
+                state.records.lastOrNull()?.let { Muted(stringResource(R.string.ev_head_hash, it.hash)) }
                 TextButton(
                     onClick = { confirmDelete = true },
                     enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()
@@ -373,6 +405,17 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
             text = { Text(stringResource(R.string.ev_confirm_save)) },
             confirmButton = { TextButton(onClick = { confirmSave = false; save() }) { Text(stringResource(R.string.ev_save_anyway)) } },
             dismissButton = { TextButton(onClick = { confirmSave = false }) { Text(stringResource(R.string.ev_cancel)) } }
+        )
+    }
+    if (confirmJson) {
+        AlertDialog(
+            onDismissRequest = { confirmJson = false },
+            title = { Text(stringResource(R.string.ev_json_title)) },
+            text = { Text(stringResource(R.string.ev_json_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmJson = false; exportJson() }) { Text(stringResource(R.string.ev_json_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmJson = false }) { Text(stringResource(R.string.ev_cancel)) } }
         )
     }
     if (confirmDelete) {

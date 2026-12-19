@@ -430,4 +430,13 @@
     <string name="scan_limit_rbi">The RBI list is a dated snapshot. Being on it is not an endorsement.</string>
     <string name="scan_limit_identity">A matching package ID and the install source are identity signals. They do not prove who made an app or that it is safe.</string>
     <string name="scan_limit_behaviour">The scan cannot see network traffic or what an app does.</string>
+    <string name="ev_export_json">Export for checking (JSON)</string>
+    <string name="ev_json_title">Export a JSON copy?</string>
+    <string name="ev_json_body">This file holds all saved messages in plain text. It is sensitive and NOT encrypted. Keep it private and share it only with people you trust, such as the police or a lawyer. It lets anyone check the hash chain on a computer. The chain is tamper-evident: it can show later changes, but it cannot stop them.</string>
+    <string name="ev_json_yes">Export JSON</string>
+    <string name="ev_json_saved">Saved to Downloads/%1$s. This file is not encrypted.</string>
+    <string name="ev_json_ready">JSON ready. Choose where to save or send it. This file is not encrypted.</string>
+    <string name="ev_json_failed">Could not create the JSON file.</string>
+    <string name="ev_json_share">Share JSON</string>
+    <string name="ev_head_hash">Latest record hash (write it down to check later that no newest record was removed): %1$s</string>
 </resources>
