@@ -337,7 +337,7 @@
     <string name="ev_save_anyway">Save anyway</string>
     <string name="ev_cancel">Cancel</string>
     <string name="ev_delete_title">Delete all evidence?</string>
-    <string name="ev_delete_body">Every record saved in this app will be removed. This cannot be undone. PDF files you already exported are not deleted.</string>
+    <string name="ev_delete_body">Every record saved in this app, and the temporary files LoanGuard made, will be removed. This cannot be undone. PDF or JSON files already saved to Downloads or shared with other apps are NOT removed and may still contain evidence: delete them yourself, or ask the other app or person.</string>
     <string name="ev_delete_failed">Could not delete the file. Try again.</string>
     <string name="ev_damaged_delete_title">Also delete damaged copies?</string>
     <string name="ev_damaged_delete_body">These files will be removed for good:</string>
@@ -438,10 +438,17 @@
     <string name="ev_json_ready">JSON ready. Choose where to save or send it. This file is not encrypted.</string>
     <string name="ev_json_failed">Could not create the JSON file.</string>
     <string name="ev_json_share">Share JSON</string>
-    <string name="ev_head_hash">Latest record hash (write it down to check later that no newest record was removed): %1$s</string>
+    <string name="ev_head_hash">Current vault, latest record hash (write it down to check later that no newest record was removed): %1$s</string>
     <string name="finding_remote_access">Asks you to install or open a screen-sharing app. Anyone who can see your screen can see your OTPs and PINs.</string>
     <string name="finding_pin_request">Asks for your UPI PIN, card PIN or CVV. You never need to share a PIN to receive money.</string>
     <string name="finding_punycode_host">Link name \"%1$s\" is written in a special encoding that can make a fake site look like a real one.</string>
     <string name="finding_userinfo_link">Link has an @ sign before the site name, a trick that makes it look like a different site. The real site is \"%1$s\".</string>
     <string name="finding_lookalike_host">Link name \"%1$s\" mixes a bank, payment or government name with words like verify or KYC. Look-alike sites do this; official sites seldom do.</string>
+    <string name="ev_export_facts">This export (made %2$s): records %1$d, head hash %3$s</string>
+    <string name="ev_copy_vault_hash">Copy current vault hash</string>
+    <string name="ev_copy_export_hash">Copy this export\'s hash</string>
+    <string name="ev_hash_copied">Hash copied. Only the hash was copied, no message text.</string>
+    <string name="ev_export_stopped">Export stopped because the evidence was deleted. No file was kept.</string>
+    <string name="ev_export_busy">Please wait: an export or delete is still running.</string>
+    <string name="ev_export_reopen">The export finished after the screen changed, so it was not shared. Export again to share it.</string>
 </resources>

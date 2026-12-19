@@ -174,6 +174,17 @@ class Day8VaultTest {
     }
 
     @Test
+    fun ticketTakenAtTheTapBlocksDeleteBeforeWorkStarts() {
+        val c = VaultCoordinator()
+        val ticket = c.beginExport()!!
+        // The background work has not started yet, but Delete All is already refused.
+        assertNull(c.delete { true })
+        val run = c.exportWith(ticket, synthetic(1).state.value.records, 5L) { s, _, _ -> FakeFile(s) }
+        assertTrue(run is ExportRun.Finished)
+        assertEquals(VaultOp.IDLE, c.current)
+    }
+
+    @Test
     fun stateChangesAreReported() {
         val seen = mutableListOf<VaultOp>()
         val c = VaultCoordinator { seen += it }

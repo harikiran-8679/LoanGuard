@@ -104,6 +104,17 @@ class VaultCoordinator(private val onChange: (VaultOp) -> Unit = {}) {
         snapshot: List<EvidenceRecord>, nowMillis: Long, write: (List<EvidenceRecord>, ExportFacts, () -> Boolean) -> T?
     ): ExportRun<T> {
         val ticket = beginExport() ?: return ExportRun.Refused
+        return exportWith(ticket, snapshot, nowMillis, write)
+    }
+
+    /**
+     * As [export], for a [ticket] taken earlier with [beginExport] (the app takes it on the main thread at the tap,
+     * so Delete All is refused from that moment, before the background work starts). Always ends the ticket.
+     */
+    fun <T : ExportArtefact> exportWith(
+        ticket: ExportTicket, snapshot: List<EvidenceRecord>, nowMillis: Long,
+        write: (List<EvidenceRecord>, ExportFacts, () -> Boolean) -> T?
+    ): ExportRun<T> {
         try {
             val records = snapshot.toList()
             val facts = ExportFacts.of(records, nowMillis)
