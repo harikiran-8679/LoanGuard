@@ -1,5 +1,7 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -158,7 +160,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 EvidenceRepository.addThreat(context, MANUAL_SOURCE, message, System.currentTimeMillis())
             }
             if (result == AddResult.Saved) text = ""
-            saveMessage = saveResultText(result)
+            saveMessage = context.getString(Localized.saveResultRes(result))
         }
     }
 
@@ -171,7 +173,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
             val result = withContext(Dispatchers.IO) {
                 val old = damagedName?.let { EvidenceRepository.damagedRecords(context, it) }
                 if (damagedName == null) PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
-                else if (old == null) ExportResult.Failed("This damaged file cannot be read, so it cannot be exported.")
+                else if (old == null) ExportResult.Failed(context.getString(R.string.ev_damaged_unreadable))
                 else PdfExporter.export(context, old, EvidenceChain.verify(old))
             }
             exporting = false
@@ -184,7 +186,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             .setType("application/pdf")
                             .putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, "Share report"))
+                        context.startActivity(Intent.createChooser(send, context.getString(R.string.ev_share_report)))
                     }
                 }
             }
@@ -200,15 +202,15 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
 
         if (state.damaged.isNotEmpty()) {
             item {
-                Section("Damaged file kept") {
+                Section(stringResource(R.string.ev_damaged_title)) {
                     Text(
-                        "Your saved evidence could not be read. The damaged file was kept. New evidence is saved to a new record list.",
+                        stringResource(R.string.ev_damaged_body),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     for (name in state.damaged) {
                         Muted(name)
                         TextButton(onClick = { export(name) }, enabled = !exporting) {
-                            Text("Export its records, if readable")
+                            Text(stringResource(R.string.ev_damaged_export))
                         }
                     }
                 }
@@ -222,7 +224,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Require unlock")
+                    Text(stringResource(R.string.ev_require_unlock))
                     Switch(
                         checked = lock.requireUnlock,
                         onCheckedChange = { EvidenceLock.setRequireUnlock(context, it) }
@@ -235,49 +237,50 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
 
         if (dropped > 0) {
             item {
-                Section("Not saved") {
+                Section(stringResource(R.string.ev_not_saved_title)) {
                     Text(
-                        if (dropped == 1) "1 threatening message arrived while saving was not possible."
-                        else "$dropped threatening messages arrived while saving was not possible.",
+                        pluralStringResource(R.plurals.ev_not_saved_count, dropped, dropped),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    TextButton(onClick = { EvidenceRepository.clearDropped(context) }) { Text("Clear this count") }
+                    TextButton(onClick = { EvidenceRepository.clearDropped(context) }) { Text(stringResource(R.string.ev_clear_count)) }
                 }
             }
         }
 
         item {
-            Section("Automatic capture") {
-                Muted("Reads notifications on this phone only. Only threatening messages are saved. Nothing leaves the phone.")
+            Section(stringResource(R.string.ev_capture_title)) {
+                Muted(stringResource(R.string.ev_capture_body))
                 Text(
-                    when {
-                        !accessOn -> "Notification access is off"
-                        running && !watching -> "Capture is on, but no apps are chosen"
-                        running -> "Capture is running"
-                        else -> "Access is on but capture is not running"
-                    },
+                    stringResource(
+                        when {
+                            !accessOn -> R.string.ev_access_off
+                            running && !watching -> R.string.ev_no_apps
+                            running -> R.string.ev_running
+                            else -> R.string.ev_not_running
+                        }
+                    ),
                     fontWeight = FontWeight.SemiBold,
                     color = if (accessOn && !running) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurface
                 )
                 if (accessOn && !running) {
                     Button(onClick = { restartCaptureIfStopped(context) }, shape = RoundedCornerShape(14.dp)) {
-                        Text("Restart capture")
+                        Text(stringResource(R.string.ev_restart))
                     }
                 }
                 OutlinedButton(
                     onClick = {
                         settingsMessage = if (openFirstScreen(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) null
-                        else "Open the phone's Settings and search for notification access."
+                        else context.getString(R.string.ev_access_failed)
                     },
                     shape = RoundedCornerShape(14.dp)
-                ) { Text("Open notification access settings") }
-                Muted("On Android 13+, a sideloaded app needs: Settings > Apps > LoanGuard > top-right menu > Allow restricted settings.")
+                ) { Text(stringResource(R.string.ev_open_access)) }
+                Muted(stringResource(R.string.ev_restricted))
                 settingsMessage?.let { Muted(it) }
             }
         }
 
         item {
-            Section("Apps to watch") {
+            Section(stringResource(R.string.ev_watch_title)) {
                 AppsToWatch(shown) { watching = WatchedApps.get(context).watched.isNotEmpty() }
             }
         }
@@ -286,8 +289,8 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
         item { WhatToDoButton(onEvidence = {}) }
 
         item {
-            Section("Keep capture alive") {
-                Muted("Some phones stop apps in the background. In the phone's battery settings, allow LoanGuard to run in the background and to start automatically.")
+            Section(stringResource(R.string.ev_alive_title)) {
+                Muted(stringResource(R.string.ev_alive_body))
                 var batteryMessage by remember { mutableStateOf<String?>(null) }
                 OutlinedButton(
                     onClick = {
@@ -296,24 +299,24 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                         )
-                        batteryMessage = if (opened) null else "Open the phone's Settings and look for battery settings."
+                        batteryMessage = if (opened) null else context.getString(R.string.ev_battery_failed)
                     },
                     shape = RoundedCornerShape(14.dp)
-                ) { Text("Open battery settings") }
+                ) { Text(stringResource(R.string.ev_battery)) }
                 batteryMessage?.let { Muted(it) }
             }
         }
 
         item {
-            Section("Add manually") {
+            Section(stringResource(R.string.ev_manual_title)) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it; saveMessage = null },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
                     shape = RoundedCornerShape(16.dp),
-                    placeholder = { Text("Paste the message here") }
+                    placeholder = { Text(stringResource(R.string.ev_manual_placeholder)) }
                 )
-                if (text.length > EvidenceLog.MAX_TEXT) Muted("Only the first 2,000 characters will be saved.")
+                if (text.length > EvidenceLog.MAX_TEXT) Muted(stringResource(R.string.ev_manual_limit))
                 Button(
                     onClick = {
                         if (ThreatClassifier.classify(text, System.currentTimeMillis()).isThreat) save()
@@ -322,14 +325,16 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                     enabled = text.isNotBlank() && state.canAppend,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
-                ) { Text("Save as evidence", fontWeight = FontWeight.SemiBold) }
+                ) { Text(stringResource(R.string.ev_save), fontWeight = FontWeight.SemiBold) }
                 if (!state.canAppend) {
                     Muted(
-                        when (state.status) {
-                            RepoStatus.Unavailable -> "Saved evidence is temporarily unavailable. Try again."
-                            RepoStatus.Corrupted -> "New messages cannot be saved while the file is unreadable."
-                            else -> "New messages cannot be added to changed records."
-                        }
+                        stringResource(
+                            when (state.status) {
+                                RepoStatus.Unavailable -> R.string.ev_unavailable
+                                RepoStatus.Corrupted -> R.string.ev_cannot_save_unreadable
+                                else -> R.string.ev_cannot_save_changed
+                            }
+                        )
                     )
                 }
                 saveMessage?.let { Muted(it) }
@@ -343,17 +348,19 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                     enabled = state.records.isNotEmpty() && !exporting,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     shape = RoundedCornerShape(14.dp)
-                ) { Text(if (exporting) "Creating PDF..." else "Export PDF", fontWeight = FontWeight.SemiBold) }
+                ) {
+                    Text(stringResource(if (exporting) R.string.ev_creating_pdf else R.string.ev_export_pdf), fontWeight = FontWeight.SemiBold)
+                }
                 exportMessage?.let { Muted(it) }
                 TextButton(
                     onClick = { confirmDelete = true },
                     enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()
-                ) { Text("Delete all") }
+                ) { Text(stringResource(R.string.ev_delete_all)) }
             }
         }
 
         if (state.records.isEmpty() && state.status == RepoStatus.Empty) {
-            item { Muted("Nothing is saved yet. If a threatening message arrives, you can keep a record of it here.") }
+            item { Muted(stringResource(R.string.ev_empty)) }
         }
         items(state.records.asReversed(), key = { it.index }) { RecordCard(it, directory) }
     }
@@ -361,18 +368,16 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     if (confirmSave) {
         AlertDialog(
             onDismissRequest = { confirmSave = false },
-            text = { Text("This does not look like a threat. Save anyway?") },
-            confirmButton = { TextButton(onClick = { confirmSave = false; save() }) { Text("Save anyway") } },
-            dismissButton = { TextButton(onClick = { confirmSave = false }) { Text("Cancel") } }
+            text = { Text(stringResource(R.string.ev_confirm_save)) },
+            confirmButton = { TextButton(onClick = { confirmSave = false; save() }) { Text(stringResource(R.string.ev_save_anyway)) } },
+            dismissButton = { TextButton(onClick = { confirmSave = false }) { Text(stringResource(R.string.ev_cancel)) } }
         )
     }
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete all evidence?") },
-            text = {
-                Text("Every record saved in this app will be removed. This cannot be undone. PDF files you already exported are not deleted.")
-            },
+            title = { Text(stringResource(R.string.ev_delete_title)) },
+            text = { Text(stringResource(R.string.ev_delete_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -382,29 +387,29 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             PdfExporter.deleteCached(context)
                             EvidenceRepository.clearAll(context)
                         }
-                        exportMessage = if (cleared) null else "Could not delete the file. Try again."
+                        exportMessage = if (cleared) null else context.getString(R.string.ev_delete_failed)
                         if (cleared && state.damaged.isNotEmpty()) confirmDamaged = true
                     }
-                }) { Text("Delete all", color = riskFg(RiskLevel.HIGH)) }
+                }) { Text(stringResource(R.string.ev_delete_all), color = riskFg(RiskLevel.HIGH)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.ev_cancel)) } }
         )
     }
     if (confirmDamaged) {
         AlertDialog(
             onDismissRequest = { confirmDamaged = false },
-            title = { Text("Also delete damaged copies?") },
-            text = { Text("These files will be removed for good:\n" + state.damaged.joinToString("\n")) },
+            title = { Text(stringResource(R.string.ev_damaged_delete_title)) },
+            text = { Text(stringResource(R.string.ev_damaged_delete_body) + "\n" + state.damaged.joinToString("\n")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDamaged = false
                     scope.launch {
                         val done = withContext(Dispatchers.IO) { EvidenceRepository.deleteDamaged(context) }
-                        exportMessage = if (done) null else "Could not delete the file. Try again."
+                        exportMessage = if (done) null else context.getString(R.string.ev_delete_failed)
                     }
-                }) { Text("Delete copies", color = riskFg(RiskLevel.HIGH)) }
+                }) { Text(stringResource(R.string.ev_delete_copies), color = riskFg(RiskLevel.HIGH)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDamaged = false }) { Text("Keep them") } }
+            dismissButton = { TextButton(onClick = { confirmDamaged = false }) { Text(stringResource(R.string.ev_keep_them)) } }
         )
     }
 }
@@ -434,29 +439,31 @@ private fun IntegrityCard(state: RepoState, onRetry: () -> Unit) {
         unavailable -> RiskLevel.MEDIUM
         else -> RiskLevel.LOW
     }
-    val badge = when {
-        unavailable -> "Temporarily unavailable"
-        unreadable -> "File unreadable"
-        !state.chainIntact -> "Chain broken: records were changed"
-        else -> "Chain intact"
-    }
+    val badge = stringResource(
+        when {
+            unavailable -> R.string.ev_badge_unavailable
+            unreadable -> R.string.ev_badge_unreadable
+            !state.chainIntact -> R.string.ev_badge_broken
+            else -> R.string.ev_badge_intact
+        }
+    )
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(riskBg(level)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = riskFg(level))
         if (unavailable) {
-            Text("Saved evidence is temporarily unavailable. Try again.", style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onRetry) { Text("Try again") }
+            Text(stringResource(R.string.ev_unavailable), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.ev_try_again)) }
         } else if (unreadable) {
-            Text("The saved file could not be read. Checking again.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.ev_checking_again), style = MaterialTheme.typography.bodyMedium)
         } else {
             Text(
-                if (state.records.size == 1) "1 record" else "${state.records.size} records",
+                pluralStringResource(R.plurals.ev_record_count, state.records.size, state.records.size),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        Muted("Tamper-evident: each record is linked to the one before it, so later changes can be detected.")
+        Muted(stringResource(R.string.ev_tamper_evident))
     }
 }
 
@@ -479,22 +486,27 @@ private fun RecordCard(record: EvidenceRecord, directory: RbiDirectory?) {
         Muted(formatIst(record.timestampMillis))
         Text(
             when (record.source) {
-                MANUAL_SOURCE -> "Added by hand"
-                LINK_GUARD_SOURCE -> "Saved from Link Guard"
+                MANUAL_SOURCE -> stringResource(R.string.ev_added_by_hand)
+                LINK_GUARD_SOURCE -> stringResource(R.string.ev_saved_from_link_guard)
                 else -> record.source
             },
             fontWeight = FontWeight.SemiBold
         )
-        if (info.categories.isNotEmpty()) Muted(REANALYSED)
+        if (info.categories.isNotEmpty()) Muted(stringResource(R.string.ev_reanalysed))
+        val res = resources()
+        val tags = info.linkGuard?.let { lg ->
+            listOf(stringResource(R.string.ev_link_guard_level, stringResource(Localized.levelRes(lg.level)))) +
+                lg.findings.filter { it.points > 0 }.map { Localized.finding(res, it) }
+        } ?: info.threats.map { stringResource(Localized.categoryRes(it)) }
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            for (category in info.categories) {
+            for (category in tags) {
                 Chip(category, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (info.outsideHours) Chip("outside 8am-7pm", riskBg(RiskLevel.MEDIUM), riskFg(RiskLevel.MEDIUM))
+            if (info.outsideHours) Chip(stringResource(R.string.ev_outside_hours), riskBg(RiskLevel.MEDIUM), riskFg(RiskLevel.MEDIUM))
         }
         Text(
             record.text,
@@ -504,7 +516,7 @@ private fun RecordCard(record: EvidenceRecord, directory: RbiDirectory?) {
             onTextLayout = { if (!expanded) long = it.hasVisualOverflow }
         )
         if (long) {
-            TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Show less" else "Show more") }
+            TextButton(onClick = { expanded = !expanded }) { Text(stringResource(if (expanded) R.string.ev_show_less else R.string.ev_show_more)) }
         }
         WhatToDoButton(onEvidence = {})
     }

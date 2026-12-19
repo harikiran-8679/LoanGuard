@@ -48,7 +48,7 @@ object PdfExporter {
             if (Build.VERSION.SDK_INT >= 29) saveToDownloads(context, document, name)
             else saveForSharing(context, document, name)
         } catch (e: Exception) {
-            ExportResult.Failed("Could not create the PDF. Check free space and try again.")
+            ExportResult.Failed(context.getString(R.string.pdf_failed))
         } finally {
             document.close()
         }
@@ -93,7 +93,7 @@ object PdfExporter {
         // The system adds "(1)" and so on when the name is already taken.
         val savedName = resolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: name
-        return ExportResult.Done("Saved to Downloads/$savedName")
+        return ExportResult.Done(context.getString(R.string.pdf_saved, savedName))
     }
 
     private fun saveForSharing(context: Context, document: PdfDocument, name: String): ExportResult {
@@ -101,7 +101,7 @@ object PdfExporter {
         val file = File(folder, name)
         file.outputStream().use { document.writeTo(it) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        return ExportResult.Done("PDF ready. Choose where to save or send it.", uri)
+        return ExportResult.Done(context.getString(R.string.pdf_ready), uri)
     }
 
     /** Lays text out line by line and starts a new page when the current one is full. */

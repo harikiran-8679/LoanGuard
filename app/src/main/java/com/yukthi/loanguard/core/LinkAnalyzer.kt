@@ -218,16 +218,18 @@ object LinkAnalyzer {
             findings.add(Finding("DIRECTORY_NAME_MATCH", 0,
                 (if (severalLenders(same)) "Name matches several lenders: " else "Name matches: ") +
                     "\"$name\" appears in the bundled RBI directory ($who). A match does not mean it is safe. " +
-                    "Fake apps copy real names, so only trust it if the link goes to that lender's official page or store listing."))
+                    "Fake apps copy real names, so only trust it if the link goes to that lender's official page or store listing.",
+                listOf(name, if (severalLenders(same)) "SEVERAL" else "ONE", lenderList(same))))
         } else if (loanOffer) {
             if (known != null) {
                 findings.add(Finding("KNOWN_LENDER_NAMED", 0,
                     "Names $known. LoanGuard cannot verify who actually sent this message. " +
-                        "Contact the lender through its official app, website or branch."))
+                        "Contact the lender through its official app, website or branch.", listOf(known)))
             } else if (named != null) {
                 if (directory != null) {
                     findings.add(Finding("NAMED_APP_NOT_IN_DIRECTORY", 15,
-                        "The app \"$named\" is not in the bundled RBI directory snapshot. This is a signal, not proof."))
+                        "The app \"$named\" is not in the bundled RBI directory snapshot. This is a signal, not proof.",
+                        listOf(named)))
                 }
             } else if (!lenderNamed) {
                 findings.add(Finding("NO_LENDER_NAMED", 10,
@@ -266,17 +268,17 @@ object LinkAnalyzer {
         val out = ArrayList<Finding>()
         val host = hostOf(url)
         if (url.lowercase().startsWith("http://"))
-            out.add(Finding("PLAIN_HTTP", 10, "Link \"$host\" uses plain http, so the connection is not encrypted."))
+            out.add(Finding("PLAIN_HTTP", 10, "Link \"$host\" uses plain http, so the connection is not encrypted.", listOf(host)))
         if (isApk(url))
             out.add(Finding("APK_LINK", 40,
                 "Link downloads an APK file directly. Apps installed this way skip Play Store checks, and many illegal loan apps spread like this."))
         if (host in shorteners)
-            out.add(Finding("SHORT_LINK", 15, "Link uses a URL shortener ($host), which hides the real destination."))
+            out.add(Finding("SHORT_LINK", 15, "Link uses a URL shortener ($host), which hides the real destination.", listOf(host)))
         if (ipv4.matches(host))
-            out.add(Finding("IP_HOST", 25, "Link points to a raw IP address ($host) instead of a normal website name."))
+            out.add(Finding("IP_HOST", 25, "Link points to a raw IP address ($host) instead of a normal website name.", listOf(host)))
         val tld = host.substringAfterLast('.', "")
         if (tld in riskyTlds)
-            out.add(Finding("ODD_TLD", 10, "Link ends in .$tld, an ending often used by throwaway scam sites."))
+            out.add(Finding("ODD_TLD", 10, "Link ends in .$tld, an ending often used by throwaway scam sites.", listOf(tld)))
         return out
     }
 

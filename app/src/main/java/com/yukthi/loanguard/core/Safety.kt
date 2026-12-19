@@ -11,42 +11,47 @@ enum class Situation(val label: String) {
 
 enum class StepLink { NONE, APP_SETTINGS, EVIDENCE }
 
-data class SafetyStep(val text: String, val link: StepLink = StepLink.NONE)
+/** [id] names the step for translation; [text] is the English wording. */
+data class SafetyStep(val text: String, val link: StepLink = StepLink.NONE, val id: String = "")
 
 /** The only phone numbers and website this app may show as help. */
 val VERIFIED_CONTACTS = listOf("1930", "cybercrime.gov.in", "14416")
 
-private const val REPORT = "Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in."
-private const val OFFICER = "You can contact the lender's Grievance Redressal Officer."
-private const val BANK =
+private const val REPORT_TEXT = "Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in."
+private const val OFFICER_TEXT = "You can contact the lender's Grievance Redressal Officer."
+private const val BANK_TEXT =
     "Call your bank on the number printed on your card or on its official site, and ask it to block the card or transaction."
+
+private val REPORT = SafetyStep(REPORT_TEXT, id = "REPORT")
+private val OFFICER = SafetyStep(OFFICER_TEXT, id = "OFFICER")
+private val BANK = SafetyStep(BANK_TEXT, id = "BANK")
 
 fun safetySteps(situation: Situation): List<SafetyStep> = when (situation) {
     Situation.PAID_FEE -> listOf(
-        SafetyStep("Stop paying. Do not send more money, even if they say it will release the loan or return the fee."),
-        SafetyStep(BANK),
-        SafetyStep(REPORT)
+        SafetyStep("Stop paying. Do not send more money, even if they say it will release the loan or return the fee.", id = "STOP_PAYING"),
+        BANK,
+        REPORT
     )
     Situation.SHARED_SECRET -> listOf(
-        SafetyStep(BANK),
-        SafetyStep("Change your banking PIN and passwords using your bank's official app or site."),
-        SafetyStep(REPORT)
+        BANK,
+        SafetyStep("Change your banking PIN and passwords using your bank's official app or site.", id = "CHANGE_PIN"),
+        REPORT
     )
     Situation.INSTALLED_APP -> listOf(
-        SafetyStep("Do not install anything else they send."),
-        SafetyStep("Remove the app in your phone's Settings, under Apps.", StepLink.APP_SETTINGS),
-        SafetyStep(REPORT)
+        SafetyStep("Do not install anything else they send.", id = "NO_MORE_INSTALLS"),
+        SafetyStep("Remove the app in your phone's Settings, under Apps.", StepLink.APP_SETTINGS, id = "REMOVE_APP"),
+        REPORT
     )
     Situation.THREATENED -> listOf(
-        SafetyStep("Keep the messages. Save them as evidence and export a PDF.", StepLink.EVIDENCE),
-        SafetyStep(REPORT),
-        SafetyStep(OFFICER),
-        SafetyStep("If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7.")
+        SafetyStep("Keep the messages. Save them as evidence and export a PDF.", StepLink.EVIDENCE, id = "KEEP_MESSAGES"),
+        REPORT,
+        OFFICER,
+        SafetyStep("If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7.", id = "TELE_MANAS")
     )
     Situation.GAVE_PERMISSIONS -> listOf(
-        SafetyStep("In your phone's Settings, under Apps, remove the app's permissions or the app itself.", StepLink.APP_SETTINGS),
-        SafetyStep("Tell people close to you not to pay or reply if someone contacts them about you."),
-        SafetyStep(REPORT)
+        SafetyStep("In your phone's Settings, under Apps, remove the app's permissions or the app itself.", StepLink.APP_SETTINGS, id = "REMOVE_PERMISSIONS"),
+        SafetyStep("Tell people close to you not to pay or reply if someone contacts them about you.", id = "TELL_PEOPLE"),
+        REPORT
     )
 }
 

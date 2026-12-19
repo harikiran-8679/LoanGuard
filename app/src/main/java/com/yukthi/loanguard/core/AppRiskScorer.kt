@@ -32,7 +32,10 @@ data class AppReport(
     val loanLike: Boolean,
     val exposure: List<Exposure> = emptyList(),
     val identity: Identity? = null,
-    val identityNote: String? = null
+    val identityNote: String? = null,
+    /** Which wording [identityNote] uses, and its values ([who], [several], [unknown]), for translation. */
+    val identityNoteCode: String? = null,
+    val identityArgs: List<String> = emptyList()
 ) {
     val indicators: List<Finding> get() = result.findings.filter { it.code in AppRiskScorer.indicatorCodes }
 
@@ -110,7 +113,10 @@ object AppRiskScorer {
         if (app.isSystem) {
             if (!loanLike) return AppReport(app, RiskResult.from(emptyList()), false)
             val who = identify(app, directory, outsideStore = false)
-            return AppReport(app, RiskResult.from(emptyList()), true, exposure(app, scored = false), who.identity, who.note)
+            return AppReport(
+                app, RiskResult.from(emptyList()), true, exposure(app, scored = false), who.identity, who.note,
+                who.noteCode, who.args
+            )
         }
 
         val outsideStore = app.installer == null || app.installer !in trustedInstallers
@@ -128,7 +134,8 @@ object AppRiskScorer {
         if (outsideStore) {
             val src = app.installer ?: "an unknown source"
             findings.add(Finding("OUTSIDE_STORE", 20,
-                "Not installed from a trusted app store (installer: $src). Sideloaded apps skip store review."))
+                "Not installed from a trusted app store (installer: $src). Sideloaded apps skip store review.",
+                listOfNotNull(app.installer)))
         }
         if (loanLike) findings.add(Finding("LOAN_LIKE", 0, "The name suggests a lending or cash-advance app."))
         for (e in exposure.filter { it.points > 0 }) {
@@ -145,38 +152,54 @@ object AppRiskScorer {
         }
         val who = if (loanLike) identify(app, directory, outsideStore) else null
         who?.finding?.let { findings.add(it) }
-        return AppReport(app, RiskResult.from(findings), loanLike, exposure, who?.identity, who?.note)
+        return AppReport(
+            app, RiskResult.from(findings), loanLike, exposure, who?.identity, who?.note, who?.noteCode, who?.args.orEmpty()
+        )
     }
 
     /** What the directory says about a lending app: a line to show, and a finding when there is one to report. */
-    private class Lookup(val identity: Identity, val note: String, val finding: Finding?)
+    private class Lookup(
+        val identity: Identity, val note: String, val finding: Finding?, val noteCode: String,
+        val args: List<String> = emptyList()
+    )
 
     private fun identify(app: InstalledApp, directory: RbiDirectory?, outsideStore: Boolean): Lookup {
         if (directory == null) {
-            return Lookup(Identity.UNAVAILABLE, "The RBI directory could not be loaded, so this app was not looked up.", null)
+            return Lookup(
+                Identity.UNAVAILABLE, "The RBI directory could not be loaded, so this app was not looked up.", null,
+                "UNAVAILABLE"
+            )
         }
         val pkgMatch = directory.findByPackage(app.packageName)
         val found = if (pkgMatch.isNotEmpty()) pkgMatch else directory.find(app.label)
         val withPkg = found.filter { it.packageName.isNotEmpty() }
         val who = (if (severalLenders(found)) "lenders: " else "lender: ") + lenderList(found)
         val unknown = if (found.any { it.packageName.isEmpty() }) " The directory lists no package ID here: package unknown." else ""
-        fun match(kind: Identity, code: String, text: String) = Lookup(kind, text, Finding(code, 0, text))
+        // Values for translation: "SEVERAL"/"ONE", the lender list, and "UNKNOWN" when a package ID is missing.
+        val args = listOf(
+            if (severalLenders(found)) "SEVERAL" else "ONE", lenderList(found), if (unknown.isEmpty()) "" else "UNKNOWN"
+        )
+        fun match(kind: Identity, code: String, noteCode: String, text: String) =
+            Lookup(kind, text, Finding(code, 0, text, listOf(noteCode) + args), noteCode, args)
         return when {
-            pkgMatch.isNotEmpty() -> match(Identity.PACKAGE_MATCH, "IN_DIRECTORY",
+            pkgMatch.isNotEmpty() -> match(Identity.PACKAGE_MATCH, "IN_DIRECTORY", "PACKAGE_MATCH",
                 "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe.")
             found.isNotEmpty() && withPkg.size == found.size -> Lookup(
                 Identity.NAME_MATCH, "Name matches an entry ($who). The package ID does not match.",
                 Finding("NAME_COPY_DIFFERENT_PACKAGE", if (outsideStore) 35 else 15,
                     "Name matches ${found.first().appName} in the RBI directory, but the package ID differs ($who). " +
-                        "It may be an imitation."))
+                        "It may be an imitation.", listOf(found.first().appName) + args),
+                "NAME_DIFFERENT_PACKAGE", args)
             found.isEmpty() -> Lookup(
                 Identity.NOT_FOUND, "No entry with this package ID or name in the bundled RBI directory snapshot.",
                 Finding("NOT_IN_DIRECTORY", 25,
-                    "Not found in the bundled RBI directory snapshot. This is a signal, not proof."))
-            severalLenders(found) -> match(Identity.SEVERAL_LENDERS, "NAME_MATCH_SEVERAL_LENDERS",
+                    "Not found in the bundled RBI directory snapshot. This is a signal, not proof."),
+                "NOT_FOUND")
+            severalLenders(found) -> match(Identity.SEVERAL_LENDERS, "NAME_MATCH_SEVERAL_LENDERS", "SEVERAL_LENDERS",
                 "Name matches several lenders in the RBI directory snapshot ($who).$unknown " +
                     "A match does not mean the app is safe.")
             else -> match(if (withPkg.isEmpty()) Identity.PACKAGE_UNKNOWN else Identity.NAME_MATCH, "IN_DIRECTORY",
+                "NAME_DIFFERS_OR_UNKNOWN",
                 "Name matches the RBI directory snapshot, package differs or unknown ($who).$unknown " +
                     "A match does not mean the app is safe.")
         }

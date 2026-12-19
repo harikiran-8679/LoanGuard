@@ -1,5 +1,6 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
@@ -40,7 +41,7 @@ import com.yukthi.loanguard.core.safetySteps
 fun WhatToDoButton(onEvidence: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-        Text("What to do now")
+        Text(stringResource(R.string.wtd_button))
     }
     if (open) {
         Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -53,15 +54,15 @@ fun WhatToDoButton(onEvidence: () -> Unit) {
 private fun WhatToDo(onClose: () -> Unit, onEvidence: () -> Unit) {
     val context = LocalContext.current
     var selected by remember { mutableStateOf(emptySet<Situation>()) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            TextButton(onClick = onClose) { Text("Close") }
-            Text("What to do now", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text("Tick what happened. Nothing you tick is saved.", style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onClose) { Text(stringResource(R.string.wtd_close)) }
+            Text(stringResource(R.string.wtd_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.wtd_body), style = MaterialTheme.typography.bodyMedium)
             for (situation in Situation.entries) {
                 val on = situation in selected
                 fun toggle() {
@@ -69,27 +70,26 @@ private fun WhatToDo(onClose: () -> Unit, onEvidence: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = on, onCheckedChange = { toggle() })
-                    Text(situation.label)
+                    Text(stringResource(Localized.situationRes(situation)))
                 }
             }
             for (step in safetySteps(selected)) {
-                FindingRow(step.text, MaterialTheme.colorScheme.primary)
+                FindingRow(Localized.step(resources(), step), MaterialTheme.colorScheme.primary)
                 when (step.link) {
                     StepLink.APP_SETTINGS -> TextButton(onClick = {
-                        val opened = openFirstScreen(
+                        failed = !openFirstScreen(
                             context,
                             Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
                             Intent(Settings.ACTION_SETTINGS)
                         )
-                        message = if (opened) null else "Open the phone's Settings, then Apps."
-                    }) { Text("Open app settings") }
-                    StepLink.EVIDENCE -> TextButton(onClick = onEvidence) { Text("Go to Evidence") }
+                    }) { Text(stringResource(R.string.wtd_open_app_settings)) }
+                    StepLink.EVIDENCE -> TextButton(onClick = onEvidence) { Text(stringResource(R.string.wtd_go_evidence)) }
                     StepLink.NONE -> Unit
                 }
             }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (failed) Text(stringResource(R.string.wtd_app_settings_failed), style = MaterialTheme.typography.bodySmall)
             Text(
-                "Guidance, not legal advice. These steps can help; they cannot undo a payment.",
+                stringResource(R.string.wtd_footer),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
