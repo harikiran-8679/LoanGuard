@@ -214,14 +214,14 @@ start, then left alone.
 2. Check that LoanGuard's notification access is ON (Settings > Notifications > Device and app notifications, or
    open LoanGuard: Evidence shows whether capture is on).
 3. With the phone connected by USB for a moment, reset the counters, then unplug again:
-   `adb -s 10BEA82H400026B shell dumpsys batterystats --reset`
+   `adb -s <device-serial> shell dumpsys batterystats --reset`
    (This resets only Android's battery statistics, not any app data.)
 4. Leave the phone overnight (at least 6 hours) with Wi-Fi/data as you normally use them, screen off, no charging.
    Note any messages that arrived (count only).
 5. In the morning, before charging: note the time and the battery %. Connect USB and save the report on the computer:
-   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged com.yukthi.loanguard > battery-loanguard.txt`
+   `adb -s <device-serial> shell dumpsys batterystats --charged com.yukthi.loanguard > battery-loanguard.txt`
    and the summary for the whole phone:
-   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged | grep -E "Estimated power use|Computed drain|Capacity" > battery-summary.txt`
+   `adb -s <device-serial> shell dumpsys batterystats --charged | grep -E "Estimated power use|Computed drain|Capacity" > battery-summary.txt`
    (These files can contain app names but no message text. Keep them out of git.)
 6. Record in MEASUREMENTS.md: hours unplugged, battery % at start and end (whole phone), and the
    "Estimated power use (mAh)" line for LoanGuard's UID, if present. Write NOT MEASURED for anything not read.
@@ -257,15 +257,16 @@ delete your evidence). Check its SHA-256 against `builds/SHA256SUMS.txt` first.
 
 These steps only read battery statistics. They do not clear app data, uninstall anything or touch evidence.
 `batterystats --reset` resets the phone's battery statistics, not LoanGuard.
+`<device-serial>` is the phone's serial as shown by `adb devices`.
 
 1. Install the final release APK with `adb install -r` (keeps data). Open LoanGuard once.
 2. Make sure notification access is on for LoanGuard.
 3. Charge to 100%, then run:
-   `adb -s 10BEA82H400026B shell dumpsys batterystats --reset`
+   `adb -s <device-serial> shell dumpsys batterystats --reset`
 4. Unplug. Note the time and the battery %.
 5. Use the phone normally for 8 hours or more, screen mostly off. Note any messages received.
 6. Reconnect and run:
-   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged com.yukthi.loanguard > battery_day8.txt`
+   `adb -s <device-serial> shell dumpsys batterystats --charged com.yukthi.loanguard > battery_day8.txt`
 7. Write these into MEASUREMENTS.md:
    - the length in hours;
    - the battery % drop for the whole phone;
