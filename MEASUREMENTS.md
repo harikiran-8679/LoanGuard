@@ -121,3 +121,12 @@ second). No cap was added.
 Emulator dry run of `tools/measure.sh` (same emulator; NOT phone numbers; cold start includes a debug build on an
 emulator): cold start 6,005, 5,586, 6,362, 5,769, 7,054 ms (median 6,005); 1,000 LinkAnalyzer calls 15,522 ms;
 Device Scan 1,837 ms for 260 apps.
+
+## Telugu OCR experiment O1, branch `day7-telugu-ocr` only (not in the app), 19 Dec 2026
+
+Emulator Pixel 8, API 37. Team-written renders and degraded copies, not real-world accuracy. Full table in NOTES.md (O1).
+
+| Set | Setting | Clean same outcome | Risky flagged (clean / degraded) | Dangerous | Median ms per image | Release APK (bytes) |
+|---|---|---|---|---|---|---|
+| Tuning (72, used to choose) | fast tel+eng, PSM 3 | 9/12 | 5/8 / 25/40 | 18 | 174 | n/a |
+| Untuned (72, scored once) | fast tel+eng, PSM 3 | 11/12 | 3/4 / 15/20 | 6 | 60 | 39,509,130 (+16,328,254) |

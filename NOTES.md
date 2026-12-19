@@ -802,3 +802,60 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   (`builds/LoanGuard-stable-d7-release.apk`), release APK 23,180,876 bytes
   (`builds/LoanGuard-stable-d7-release-release.apk`), 163 JVM tests (161 run + 2 benchmark tests skipped unless
   `-Plg.bench=true`).
+
+## O1: Telugu OCR experiment (branch `day7-telugu-ocr`, mandatory attempt, NOT merged)
+- Branch made from `day7` after M1 and M2 (190e646 is its first commit). Ported only what the experiment needs:
+  Tesseract4Android 4.9.0 (JitPack, limited to its group) as an **androidTest** dependency, downloaded tessdata_fast
+  and tessdata_best `tel`/`eng` models (git-ignored, SHA-256 in `tools/ocr_samples/telugu/README.md`), the Day 6
+  Telugu samples, and a new experiment test `TeluguOcrExperimentTest` (emulator only; writes metrics, never OCR text).
+- Sets (all **team-written rendered samples, not real-world accuracy**):
+  - Tuning set: the 12 Day 6 renders + their 60 degraded copies (JPEG q40, 50% down/up, blur, 3 degree rotation,
+    WhatsApp-like) = 72 images. Used to choose model, preprocessing, PSM and routing.
+  - Untuned set: 12 NEW renders (`tools/ocr_samples/telugu_untuned/`, different wording, fonts Kohinoor
+    Light/Regular/Medium/Semibold/Bold, Telugu Sangam MN regular/bold, Telugu MN regular/bold, sizes 28 to 46,
+    light/dark/bubble backgrounds, 3 mixed Telugu+English, 8 labelled risky and 4 benign) + 60 degraded copies,
+    written, rendered and committed (190e646) BEFORE any experiment, scored once at the end.
+  - `tools/ocr_samples/telugu_real/` does not exist; no real user images were tested.
+- Metric as on Day 6: same Link Guard level AND same threat decision as the drawn text. "Risky still flagged" counts
+  samples whose drawn text is flagged by the current rules (MEDIUM/HIGH or a threat). "Dangerous" = such a sample whose
+  OCR text passes the M1 gate as GOOD and is not flagged. Telugu output went through the M1 gate (text only).
+- Tuning set, one change at a time (emulator Pixel 8, API 37; median read time per image):
+
+  | Run | Clean same outcome | All 72 same | Risky flagged, clean | Risky flagged, degraded | Dangerous | Median ms |
+  |---|---|---|---|---|---|---|
+  | fast tel, PSM 3 (Day 6 baseline) | 8/12 | 48/72 | 4/8 | 20/40 | 18 | 44 |
+  | fast tel+eng, PSM 3 | 9/12 | 54/72 | 5/8 | 25/40 | 18 | 174 |
+  | (a) best tel | 8/12 | 47/72 | 4/8 | 19/40 | 19 | 84 |
+  | (a) best tel+eng | 9/12 | 53/72 | 5/8 | 24/40 | 19 | 430 |
+  | (d) fast eng+tel | 9/12 | 54/72 | 5/8 | 25/40 | 18 | 165 |
+  | (b) gray / gray+inv / gray+stretch / gray+inv+otsu / gray+deskew / gray+denoise (each alone, fast tel+eng) | 9/12 | 54/72 | 5/8 | 25/40 | 18 | 144 to 224 |
+  | (b) 2x upscale | 9/12 | 53/72 | 5/8 | 24/40 | 19 | 335 |
+  | (b) gray+adaptive threshold | 9/12 | 50/72 | 5/8 | 21/40 | 21 | 197 |
+  | (c) PSM 4 / 6 / 11 | 9/12 each | 53 / 54 / 53 | 5/8 each | 24 / 25 / 24 | 19 / 18 / 19 | 144 / 184 / 175 |
+  | (e) line routing (Latin lines from ML Kit), tel / tel+eng | 8/12 / 9/12 | 48 / 54 | 4/8 / 5/8 | 20 / 25 | 18 / 18 | 166 / 209 |
+
+  Status/input-bar cropping was not tried: the renders have no bars. Nothing beat fast tel+eng with PSM 3 and no
+  preprocessing, so that simplest and smallest setting was chosen. On the failing clean samples the character error
+  rate was low (3.6% to 14.6%) but one wrong letter inside a Telugu keyword was enough to lose the signal.
+- Untuned set, scored once with the chosen setting:
+
+  | Set | Clean same outcome | All 72 same | Risky flagged, clean | Risky flagged, degraded | Dangerous | Median ms |
+  |---|---|---|---|---|---|---|
+  | Untuned (fast tel+eng, PSM 3) | 11/12 | 66/72 | 3/4 | 15/20 (75%) | 6 | 60 |
+
+  Only 4 of the 8 risky-labelled untuned messages are flagged by the current rules even as typed text (the GST/UPI
+  fee, the OTP + Aadhaar request, the legal-notice threat and the photo-morphing threat are not), so by label only 3/8
+  risky renders were flagged after OCR. This is a Telugu detection gap, recorded here and not changed (detection is
+  frozen; O3 would be the place).
+- Release APK with Tesseract + tessdata_fast tel+eng (ARM-only): 23,180,876 -> 39,509,130 bytes (+16,328,254).
+  Merged release manifest and the APK file: INTERNET 0, ACCESS_NETWORK_STATE 0.
+- Merge criteria on the untuned set: clean 11/12 (met); risky clean 7/8 or better (NOT met: 3/4, and 3/8 by label);
+  degraded risky 60% or better (met: 75%); zero dangerous (NOT met: 6); APK growth 20 MB or less (met: +16.3 MB);
+  manifests clean (met); median read time under 3 s on the emulator (met: 60 ms); vivo timing NOT RUN; licences added
+  to `THIRD_PARTY_NOTICES.md` on the branch. **Decision: not merged.** The "Telugu (not supported yet)" option and the
+  note "Telugu screenshots are not supported yet" stay. Telugu OCR is not claimed anywhere. Real-world accuracy is
+  unknown; these are team-made renders and their degraded copies, not real WhatsApp images.
+- Finding for any future merge: the M1 text gate rates Telugu-script output as GOOD because it cannot judge Telugu
+  words, so Tesseract output that dropped a keyword looked trustworthy (18 dangerous cases on the tuning set). Telugu
+  OCR output would need to be treated as DOUBTFUL by default.
+- Metric files (no OCR text): `docs/o1_results/`. NOT RUN: anything on the vivo; real Telugu screenshots.
