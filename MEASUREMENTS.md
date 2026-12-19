@@ -49,3 +49,13 @@ includes the test runner, which runs in the same process.
 | + OCR code, gate build on `day6-ocr` (1a9c9b9) | 57,316,335 |
 | stable-p2-ocr, the copy in `builds/` | 57,576,445 (differs from the gate build by 260,110 bytes; cause not investigated) |
 | + English/Hindi/Telugu UI, gate build on `day6` (8fe214d) | 57,518,443 |
+| + offline voice guidance, gate build on `day6` (19c4c2c) | 57,538,635 |
+
+## Offline voices found (19 Dec 2026)
+
+Which installed offline text-to-speech voice LoanGuard would use. Found by `VoiceAvailabilityTest`; nothing was spoken.
+
+| Device | Airplane mode | English | Hindi | Telugu |
+|---|---|---|---|---|
+| Emulator Pixel 8, API 37 | on | en-US-language | none installed | none installed |
+| vivo I2304, Android 16 | off (not switched) | en-IN-language | none installed | te-IN-language |

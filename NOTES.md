@@ -591,3 +591,36 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
     checks on the Protection Mode and OCR dialogs.
 - Tag `stable-p3-i18n` on `day6`. Debug APK 57,518,443 bytes, `builds/LoanGuard-stable-p3-i18n.apk`. 139 JVM tests,
   0 failed.
+
+## Phase 4: offline voice guidance (branch `day6-voice`, merged)
+- A Listen / Stop button reads fixed guidance aloud with the phone's own text-to-speech engine. It appears on a High
+  Link Guard result (level + High advice only) and in Protection Mode (intro and the fixed text of the 8 steps). It
+  never starts by itself. Message text, OCR text, evidence, reasons (they can quote a link or name) and the chosen
+  app's name are never passed to the engine. Nothing is logged by the app code.
+- Voice choice (`core/Voice.kt`, `VoiceChooser.choose`): only voices in the app language (en/eng, hi/hin, te/tel),
+  with `isNetworkConnectionRequired == false`, without the `networkTts` feature and without `notInstalled`. Indian
+  voices first, then quality, latency and name. The chosen voice is set with `setVoice`; `setLanguage` returning
+  missing data or not supported also means "no voice". There is no fallback to a network voice.
+- No voice: "An offline voice for this language is not installed." with a button that opens the phone's
+  text-to-speech settings (`com.android.settings.TTS_SETTINGS`, then Settings). No engine: a separate message.
+- Speech stops on Stop, when the card or dialog leaves the screen, when the app goes to the background (ON_STOP), and
+  when the language changes (the activity is recreated and the engine is shut down). Each Speak has a session number;
+  an utterance from an older session that starts late is stopped. Speak is refused unless the screen is resumed.
+- Checks:
+  - `VoiceChooserTest` (7 JVM tests): offline preferred over a better network voice, network-only rejected,
+    not-yet-downloaded rejected, empty list, language mismatch, Indian voice first, 2- and 3-letter codes.
+  - Gate on `day6` (19c4c2c): 146 tests, 0 failed; lint 0 errors, 25 warnings; merged manifests (app and demoloan,
+    debug and release): INTERNET 0, ACCESS_NETWORK_STATE 0, CAMERA 0, storage 0.
+  - Emulator (Pixel 8, API 37, **airplane mode on**): English offline voice `en-US-language` chosen; Hindi and Telugu:
+    no offline voice (message and settings button shown in Hindi; the button opened
+    `Settings$TextToSpeechSettingsActivity`). English Listen on a High result: a speech audio track started
+    (`dumpsys audio`, CONTENT_TYPE_SPEECH) and the button turned back to Listen when it ended. Speech stopped on Stop,
+    on a tab switch, on Home (also when Home was pressed right after Listen), on a language change and on closing
+    Protection Mode. I did not listen to the audio; "spoke" here means a speech audio track was playing.
+  - vivo I2304 (`VoiceAvailabilityTest`, instrumented, does not speak, airplane mode **off**): English
+    `en-IN-language` (offline), Telugu `te-IN-language` (offline), Hindi: no installed offline voice. The test package
+    was uninstalled afterwards; LoanGuard was updated with `install -r` (first install time unchanged) and its
+    notification listener is bound again.
+  - NOT RUN: speech on the vivo (heard or played) in any language; the airplane-mode voice check on the vivo (airplane
+    mode was not switched on the user's phone). Voice quality depends on the phone and its engine and was not judged.
+- Tag `stable-p4-voice` on `day6`. Debug APK 57,538,635 bytes, `builds/LoanGuard-stable-p4-voice.apk`. 146 JVM tests.
