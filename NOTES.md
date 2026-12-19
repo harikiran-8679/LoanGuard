@@ -1198,3 +1198,28 @@ another installer was "Be careful"; no `INSTALLER_UNKNOWN`/`INSTALLER_OTHER` fin
   255, scan 24; copied to `builds/detection-outputs-v3.txt` (git-ignored). The final gate diffs against it. The dump
   reads only the named development files; while writing it, a guard showed that a path whose name contains "holdout"
   exists under `app/src/test/resources`. It was not opened, listed or read; the dump skips any such path.
+
+## Phase D: readable results (branch day8-ui)
+- **D1 Link Guard:** four verdicts (High risk, Be careful, No obvious warning signs, Unable to assess), each with a shape
+  and a word (never colour alone; "No obvious warning signs" uses neutral grey, not green). One fixed sentence names at
+  most one reason category (`core/ResultSummary.kt`, display only, not part of the detection hash). "What to do now" is
+  the filled main button on High/Medium, Protection Mode one tap below, Listen kept for High. "Why this result?"
+  (closed by default, 48 dp, state announced) holds the advice, findings, "Technical score: N of 100. This is not a
+  probability.", the bar and the signals note. OCR rules unchanged; OCR_NOT_ENOUGH maps to "Unable to assess".
+- **D2 Device Scan:** "Apps that need attention: N", High first, compact rows (name, word plus shape, one-line reason,
+  Review app, Protection Mode on High), "Review permissions" apps grouped under a closed expander, per-app Details
+  (package, installer, signs with +points, access, directory). "About this scan" collapsed. No score in a row.
+- **D3:** not done beyond D1/D2 (Evidence cards unchanged; cut order item 2).
+- **D4:** type scale in `Type.kt` (verdict 30 sp, body 16-18 sp, buttons 18 sp, nothing under 14 sp,
+  `Day8ContrastTest.noTextStyleBelowTheMinimum`); the 9 sp tab autosize removed; tab labels wrap, rows use heightIn.
+- **D5:** `Day8ContrastTest` computes WCAG ratios from the theme: the light outline (98A2B3, 2.3-2.6:1) became 6E7787,
+  the dark outline (6B7686, 2.9:1 on the amber card) became 7D8898; every pair now meets 4.5:1 text / 3:1 marks.
+  Emulator screenshots (synthetic messages) at font scale 1.0/1.3/2.0 x en/hi/te for Link Guard empty, High (closed
+  and open), Medium, No obvious signs, Device Scan and Evidence: no clipping or overlap seen; tab labels wrap at 2.0.
+  Font scale reset to 1.0 afterwards. Device Scan rows checked with the synthetic DemoLoan (emulator only); one defect
+  found and fixed (install source said twice in Details). Accessibility tree: the verdict is one node
+  "High risk. Strong warning signs, mainly: ...". NOT RUN: Unable-to-assess, OCR preview/gate, Protection Mode and
+  language-selector screenshots at every scale; a spoken TalkBack pass; the expander state (uiautomator does not show
+  stateDescription; it is set in code).
+- **D6:** `Day8ResultTest`: verdict mapping, main reason, score text (no "%", "not a probability" in en/hi/te), no
+  safety promises in any string unless negated, typed "https://bit.ly/abc123" and "Pay Rs 500 fee" stay analysable.

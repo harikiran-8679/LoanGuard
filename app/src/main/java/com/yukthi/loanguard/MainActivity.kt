@@ -3,10 +3,7 @@ package com.yukthi.loanguard
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectable
 import android.content.Context
@@ -32,6 +29,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -89,6 +87,17 @@ import com.yukthi.loanguard.core.RiskResult
 import com.yukthi.loanguard.ui.theme.LoanGuardTheme
 import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
+import com.yukthi.loanguard.core.RbiDirectory
+import com.yukthi.loanguard.core.ResultSummary
+import com.yukthi.loanguard.core.Verdict
+import com.yukthi.loanguard.core.ReasonCategory
+import androidx.annotation.StringRes
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 
 class MainActivity : FragmentActivity() {
     override fun attachBaseContext(newBase: Context) {
@@ -330,10 +339,14 @@ fun Pill(text: String) {
 @Composable
 fun BottomTabs(selected: Int, onSelect: (Int) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TabPill(stringResource(R.string.tab_link_guard), selected == 0, { onSelect(0) }, Modifier.weight(1f))
-            TabPill(stringResource(R.string.tab_device_scan), selected == 1, { onSelect(1) }, Modifier.weight(1f))
-            TabPill(stringResource(R.string.tab_evidence), selected == 2, { onSelect(2) }, Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp).height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Equal cells of equal height, so a two-line label does not make its neighbours look misaligned.
+            TabPill(stringResource(R.string.tab_link_guard), selected == 0, { onSelect(0) }, Modifier.weight(1f).fillMaxHeight())
+            TabPill(stringResource(R.string.tab_device_scan), selected == 1, { onSelect(1) }, Modifier.weight(1f).fillMaxHeight())
+            TabPill(stringResource(R.string.tab_evidence), selected == 2, { onSelect(2) }, Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
@@ -343,17 +356,18 @@ fun TabPill(label: String, active: Boolean, onClick: () -> Unit, modifier: Modif
     val bg = if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val fg = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(bg)
-            .selectable(selected = active, role = Role.Tab, onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp),
+        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(14.dp)).background(bg)
+            .selectable(selected = active, role = Role.Tab, onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        // One line at any font size: the label shrinks a little instead of wrapping (font scale 2.0, hi and te).
-        val style = MaterialTheme.typography.bodyLarge
-        BasicText(
+        // Day 8: body size at every font scale. Long labels (Hindi, Telugu, 200%) wrap and the bar grows taller;
+        // the label never shrinks.
+        Text(
             label,
-            style = style.copy(color = fg, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
+            style = MaterialTheme.typography.bodyMedium,
+            color = fg,
+            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -420,17 +434,9 @@ fun LinkGuardScreen(
             Text(stringResource(R.string.lg_stale), style = MaterialTheme.typography.bodyMedium)
         } else if (r != null) {
             // Display only: an OCR-derived LOW or not-loan result never reads as calm. Scores are unchanged.
-            when (OcrResult.view(if (r.loanRelated) r.level else RiskLevel.LOW, checkedOcr)) {
-                ResultView.NORMAL -> if (r.loanRelated) ResultCard(r) else NotLoanCard()
-                ResultView.OCR_WITH_NOTE -> ResultCard(r, fromPicture = true)
-                ResultView.OCR_NO_SIGNS -> OcrNoticeCard(R.string.lg_ocr_no_signs_title, R.string.lg_ocr_no_signs_body)
-                ResultView.OCR_NOT_ENOUGH -> OcrNoticeCard(R.string.lg_ocr_not_enough_title, R.string.lg_ocr_not_enough_body)
-            }
-            if (r.level == RiskLevel.HIGH && checked != null) {
-                SaveAsEvidence(checked)
-                WhatToDoButton(onEvidence)
-                ProtectionModeButton(rbi.directory, onEvidence)
-            }
+            val resultView = OcrResult.view(if (r.loanRelated) r.level else RiskLevel.LOW, checkedOcr)
+            ResultCard(r, resultView, rbi.directory, onEvidence)
+            if (r.level == RiskLevel.HIGH && checked != null) SaveAsEvidence(checked)
         }
         ReadImageCard(onImage, retake)
         ProtectionCard(rbi.directory, onEvidence)
@@ -518,11 +524,35 @@ fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
                     message?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    // Day 8 D2: a summary first, then the apps that need attention, High risk first.
+                    val attention = reports.orEmpty().count { it.verdict == AppVerdict.HIGH || it.verdict == AppVerdict.CAREFUL }
+                    if (reports != null && attention > 0) {
+                        Text(
+                            stringResource(R.string.scan_attention, attention), style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                    }
                     DirectoryNote(rbi)
-                    ScanLimits()
+                    var about by rememberSaveable { mutableStateOf(false) }
+                    Expander(stringResource(R.string.scan_about), about) { about = !about }
+                    if (about) ScanLimits()
                 }
             }
-            items(reports.orEmpty()) { r -> AppCard(r, rbi, onEvidence) }
+            val all = reports.orEmpty()
+            val order = listOf(AppVerdict.HIGH, AppVerdict.CAREFUL, AppVerdict.LOW)
+            val main = all.filter { it.verdict != AppVerdict.REVIEW_PERMISSIONS }
+                .sortedWith(compareBy<AppReport> { order.indexOf(it.verdict) }.thenByDescending { it.result.score })
+            items(main) { r -> AppCard(r, rbi, onEvidence) }
+            val review = all.filter { it.verdict == AppVerdict.REVIEW_PERMISSIONS }
+            if (review.isNotEmpty()) {
+                item {
+                    var showReview by rememberSaveable { mutableStateOf(false) }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Expander(stringResource(R.string.scan_review_group, review.size), showReview) { showReview = !showReview }
+                        if (showReview) for (r in review) AppCard(r, rbi, onEvidence)
+                    }
+                }
+            }
         }
     }
 }
@@ -560,68 +590,132 @@ fun levelWord(level: RiskLevel): String = when (level) {
 }
 
 
+/**
+ * Day 8 D1: the result in seconds. Default view: the verdict (large, with a shape and a word, never colour alone), one
+ * fixed sentence, and for High risk and Be careful the main action. Everything technical is under "Why this result?".
+ * "No obvious warning signs" uses neutral colours, never the green of "safe".
+ */
 @Composable
-fun ResultCard(result: RiskResult, fromPicture: Boolean = false) {
-    val fg = riskFg(result.level)
-    var expanded by remember(result) { mutableStateOf(false) }
-    val shown = if (expanded) result.findings else result.findings.take(3)
+fun ResultCard(result: RiskResult, view: ResultView, directory: RbiDirectory?, onEvidence: () -> Unit) {
+    val verdict = ResultSummary.verdict(result, view)
+    val level = when (verdict) {
+        Verdict.HIGH_RISK -> RiskLevel.HIGH
+        Verdict.BE_CAREFUL -> RiskLevel.MEDIUM
+        else -> null
+    }
+    val fg = level?.let { riskFg(it) } ?: MaterialTheme.colorScheme.onSurface
+    val bg = level?.let { riskBg(it) } ?: MaterialTheme.colorScheme.surfaceVariant
+    val title = stringResource(verdictRes(verdict))
+    val reason = ResultSummary.mainReason(result, verdict)?.let { stringResource(reasonRes(it)) }
+    val explanation = when (verdict) {
+        Verdict.HIGH_RISK -> reason?.let { stringResource(R.string.explain_high, it) } ?: stringResource(R.string.explain_high_plain)
+        Verdict.BE_CAREFUL -> reason?.let { stringResource(R.string.explain_careful, it) } ?: stringResource(R.string.explain_careful_plain)
+        Verdict.UNABLE_TO_ASSESS -> stringResource(R.string.explain_unable)
+        Verdict.NO_OBVIOUS_SIGNS -> stringResource(
+            when {
+                view == ResultView.OCR_NO_SIGNS -> R.string.explain_no_signs_ocr
+                !result.loanRelated -> R.string.explain_no_signs_not_loan
+                else -> R.string.explain_no_signs
+            }
+        )
+    }
+    val fromPicture = view != ResultView.NORMAL
+    var open by remember(result) { mutableStateOf(ResultSummary.DETAILS_OPEN_BY_DEFAULT) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(riskBg(result.level)).padding(20.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Localized.levelRes(result.level)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = fg)
-            Text(stringResource(R.string.score_out_of, result.score), style = MaterialTheme.typography.titleMedium, color = fg)
+        // Announced as one phrase: "High risk. <explanation>".
+        Column(
+            Modifier.fillMaxWidth().clearAndSetSemantics { heading(); contentDescription = "$title. $explanation" },
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                VerdictMark(verdict, fg)
+                Text(title, style = MaterialTheme.typography.headlineLarge, color = fg, modifier = Modifier.weight(1f))
+            }
+            Text(explanation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         }
-        ScoreBar(result.score / 100f, fg)
         if (fromPicture) {
             Text(stringResource(R.string.lg_ocr_note), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
         }
-        Text(stringResource(Localized.adviceRes(result.level)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-        if (result.level == RiskLevel.HIGH) {
+        if (ResultSummary.hasMainAction(verdict)) {
+            WhatToDoButton(onEvidence, primary = true)
+            ProtectionModeButton(directory, onEvidence)
+        }
+        if (verdict == Verdict.HIGH_RISK) {
             // Fixed advice only. The message and its reasons (which can quote a link or a name) are never spoken.
             ListenButton(listOf(stringResource(R.string.level_high), stringResource(R.string.advice_high)))
         }
-        for (f in shown) {
-            FindingRow(Localized.finding(resources(), f), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
-        }
-        if (result.findings.size > 3) {
-            TextButton(onClick = { expanded = !expanded }) {
-                Text(
-                    if (expanded) stringResource(R.string.lg_show_fewer)
-                    else pluralStringResource(R.plurals.lg_show_all_reasons, result.findings.size, result.findings.size)
-                )
+        Expander(stringResource(R.string.why_title), open) { open = !open }
+        if (open) {
+            if (level != null || result.loanRelated) {
+                Text(stringResource(Localized.adviceRes(level ?: RiskLevel.LOW)), style = MaterialTheme.typography.bodyMedium)
             }
+            for (f in result.findings) {
+                FindingRow(Localized.finding(resources(), f), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
+            }
+            Text(stringResource(R.string.lg_technical_score, result.score), style = MaterialTheme.typography.bodyMedium)
+            ScoreBar(result.score / 100f, if (level != null) fg else MaterialTheme.colorScheme.outline)
+            Text(stringResource(R.string.lg_signals_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(R.string.lg_signals_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-/** For text read from a picture: neutral colours, no level word, never "safe". */
+@StringRes
+fun verdictRes(v: Verdict): Int = when (v) {
+    Verdict.HIGH_RISK -> R.string.level_high
+    Verdict.BE_CAREFUL -> R.string.level_medium
+    Verdict.NO_OBVIOUS_SIGNS -> R.string.verdict_no_signs
+    Verdict.UNABLE_TO_ASSESS -> R.string.verdict_unable
+}
+
+@StringRes
+fun reasonRes(c: ReasonCategory): Int = when (c) {
+    ReasonCategory.FEE_FIRST -> R.string.reason_fee_first
+    ReasonCategory.APP_FILE -> R.string.reason_app_file
+    ReasonCategory.CODE_OR_PIN -> R.string.reason_code_or_pin
+    ReasonCategory.REMOTE_CONTROL -> R.string.reason_remote_control
+    ReasonCategory.CONTACTS -> R.string.reason_contacts
+    ReasonCategory.RISKY_LINK -> R.string.reason_risky_link
+    ReasonCategory.FALSE_CLAIM -> R.string.reason_false_claim
+    ReasonCategory.LENDER_UNCLEAR -> R.string.reason_lender_unclear
+    ReasonCategory.PRESSURE -> R.string.reason_pressure
+}
+
+/** A shape and a symbol for each verdict, so the result never depends on colour alone. Decorative for TalkBack. */
 @Composable
-fun OcrNoticeCard(title: Int, body: Int) {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+fun VerdictMark(verdict: Verdict, color: Color) {
+    val (shape, symbol) = when (verdict) {
+        Verdict.HIGH_RISK -> GenericShape { size, _ ->
+            moveTo(size.width / 2f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()
+        } to "!"
+        Verdict.BE_CAREFUL -> CircleShape to "!"
+        Verdict.NO_OBVIOUS_SIGNS -> RoundedCornerShape(8.dp) to "i"
+        Verdict.UNABLE_TO_ASSESS -> RoundedCornerShape(8.dp) to "?"
+    }
+    Box(
+        Modifier.size(40.dp).clip(shape).background(color).clearAndSetSemantics {},
+        contentAlignment = if (verdict == Verdict.HIGH_RISK) Alignment.BottomCenter else Alignment.Center
     ) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text(stringResource(body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.lg_ocr_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(symbol, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.surface)
     }
 }
 
+/** A 48 dp row that opens and closes details; TalkBack hears its expanded or collapsed state. */
 @Composable
-fun NotLoanCard() {
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+fun Expander(label: String, open: Boolean, onToggle: () -> Unit) {
+    val state = stringResource(if (open) R.string.state_expanded else R.string.state_collapsed)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = state }
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(stringResource(R.string.lg_not_loan_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(
-            stringResource(R.string.lg_not_loan_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+        Text(if (open) "\u25B2" else "\u25BC", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -645,74 +739,116 @@ fun FindingRow(text: String, dot: Color, small: Boolean = false) {
     }
 }
 
+/**
+ * Day 8 D2: one compact row per app: name, verdict word with its shape, one-line reason, Review button. The package,
+ * installer, warning signs with their points, access and directory identity are under "Details". No score in the row.
+ */
 @Composable
 fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
     // "Review permissions" and a low result are information, so they carry no warning colour.
     val warning = r.verdict == AppVerdict.HIGH || r.verdict == AppVerdict.CAREFUL
     val accent = if (warning) riskFg(r.result.level) else MaterialTheme.colorScheme.outline
+    val word = stringResource(
+        when (r.verdict) {
+            AppVerdict.HIGH -> R.string.level_high
+            AppVerdict.CAREFUL -> R.string.level_medium
+            AppVerdict.REVIEW_PERMISSIONS -> R.string.scan_review_permissions
+            AppVerdict.LOW -> R.string.verdict_no_signs
+        }
+    )
+    val res = resources()
+    // The one-line reason: the sign with the most points, else the permission-mix note, else the first access line.
+    val top = r.result.findings.filter { it.points > 0 }.maxByOrNull { it.points }
+        ?: r.result.findings.firstOrNull { it.code == "PERMISSION_COMBO" }
+    val reason = top?.let { Localized.finding(res, it) } ?: r.exposure.firstOrNull()?.let { Localized.exposure(res, it) }
+    var details by remember(r.app.packageName) { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(r.app.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            val pill = when (r.verdict) {
-                AppVerdict.REVIEW_PERMISSIONS -> MaterialTheme.colorScheme.surfaceVariant
-                else -> riskBg(r.result.level)
-            }
-            Box(Modifier.clip(RoundedCornerShape(50)).background(pill).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                Text(
-                    if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) stringResource(R.string.scan_review_permissions)
-                    else stringResource(R.string.level_with_score, stringResource(Localized.levelRes(r.result.level)), r.result.score),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) MaterialTheme.colorScheme.onSurfaceVariant
-                    else riskFg(r.result.level)
-                )
+        Column(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(r.app.label, style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppVerdictMark(r.verdict, accent)
+                Text(word, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                    color = if (warning) riskFg(r.result.level) else MaterialTheme.colorScheme.onSurface)
             }
         }
-        Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            when (AppRiskScorer.installSource(r.app)) {
-                InstallSource.STORE -> stringResource(R.string.scan_source_store, r.app.installer.orEmpty())
-                InstallSource.OTHER_INSTALLER -> stringResource(R.string.scan_source_other, r.app.installer.orEmpty())
-                InstallSource.UNKNOWN -> stringResource(R.string.scan_source_unknown)
-                InstallSource.PREINSTALLED -> stringResource(R.string.scan_source_preinstalled)
-            },
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (r.indicators.isNotEmpty()) {
-            CardHeading(stringResource(R.string.scan_warning_signs))
-            for (f in r.indicators) {
-                val line = Localized.finding(resources(), f)
-                FindingRow(
-                    if (f.points > 0) stringResource(R.string.points_suffix, line, f.points) else line,
-                    if (f.points > 0) accent else MaterialTheme.colorScheme.outline, small = true
-                )
-            }
-        }
-        if (r.exposure.isNotEmpty()) {
-            CardHeading(stringResource(R.string.scan_what_access))
-            for (e in r.exposure) {
-                val line = Localized.exposure(resources(), e)
-                FindingRow(if (e.points > 0) stringResource(R.string.points_suffix, line, e.points) else line, if (e.points > 0) accent else MaterialTheme.colorScheme.outline, small = true)
-            }
-        }
-        Localized.identity(resources(), r)?.let {
-            CardHeading(stringResource(R.string.scan_rbi_directory))
-            FindingRow(it, MaterialTheme.colorScheme.outline, small = true)
+        reason?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (r.result.score > 0 || r.verdict == AppVerdict.REVIEW_PERMISSIONS) {
             val context = LocalContext.current
             var failed by remember { mutableStateOf(false) }
-            TextButton(onClick = {
-                failed = !openFirstScreen(
-                    context,
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", r.app.packageName, null))
-                )
-            }) { Text(stringResource(R.string.scan_review_app)) }
+            OutlinedButton(
+                onClick = {
+                    failed = !openFirstScreen(
+                        context,
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", r.app.packageName, null))
+                    )
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) { Text(stringResource(R.string.scan_review_app)) }
             if (failed) Text(stringResource(R.string.scan_review_failed), style = MaterialTheme.typography.bodySmall)
         }
         if (r.verdict == AppVerdict.HIGH) ProtectionModeButton(rbi.directory, onEvidence, r.app)
+        Expander(stringResource(R.string.scan_details), details) { details = !details }
+        if (details) {
+            Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The installer finding already says where an unknown or other-installer app came from; do not say it twice.
+            if (r.indicators.none { it.code.startsWith("INSTALLER_") }) Text(
+                when (AppRiskScorer.installSource(r.app)) {
+                    InstallSource.STORE -> stringResource(R.string.scan_source_store, r.app.installer.orEmpty())
+                    InstallSource.OTHER_INSTALLER -> stringResource(R.string.scan_source_other, r.app.installer.orEmpty())
+                    InstallSource.UNKNOWN -> stringResource(R.string.scan_source_unknown)
+                    InstallSource.PREINSTALLED -> stringResource(R.string.scan_source_preinstalled)
+                },
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (r.indicators.isNotEmpty()) {
+                CardHeading(stringResource(R.string.scan_warning_signs))
+                for (f in r.indicators) {
+                    val line = Localized.finding(res, f)
+                    FindingRow(
+                        if (f.points > 0) stringResource(R.string.points_suffix, line, f.points) else line,
+                        if (f.points > 0) accent else MaterialTheme.colorScheme.outline, small = true
+                    )
+                }
+            }
+            if (r.exposure.isNotEmpty()) {
+                CardHeading(stringResource(R.string.scan_what_access))
+                for (e in r.exposure) {
+                    val line = Localized.exposure(res, e)
+                    FindingRow(if (e.points > 0) stringResource(R.string.points_suffix, line, e.points) else line, if (e.points > 0) accent else MaterialTheme.colorScheme.outline, small = true)
+                }
+            }
+            Localized.identity(res, r)?.let {
+                CardHeading(stringResource(R.string.scan_rbi_directory))
+                FindingRow(it, MaterialTheme.colorScheme.outline, small = true)
+            }
+        }
+    }
+}
+
+/** The same shapes as the Link Guard verdicts, smaller. Decorative: the verdict word is next to it. */
+@Composable
+fun AppVerdictMark(verdict: AppVerdict, color: Color) {
+    val (shape, symbol) = when (verdict) {
+        AppVerdict.HIGH -> GenericShape { size, _ ->
+            moveTo(size.width / 2f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()
+        } to "!"
+        AppVerdict.CAREFUL -> CircleShape to "!"
+        AppVerdict.REVIEW_PERMISSIONS -> RoundedCornerShape(6.dp) to "i"
+        AppVerdict.LOW -> RoundedCornerShape(6.dp) to "i"
+    }
+    Box(
+        Modifier.size(28.dp).clip(shape).background(color).clearAndSetSemantics {},
+        contentAlignment = if (verdict == AppVerdict.HIGH) Alignment.BottomCenter else Alignment.Center
+    ) {
+        Text(symbol, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.surface)
     }
 }
 

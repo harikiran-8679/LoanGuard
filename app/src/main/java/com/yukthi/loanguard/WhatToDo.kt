@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,10 +41,17 @@ import com.yukthi.loanguard.core.safetySteps
 
 /** A button that opens the guidance. [onEvidence] takes the user to the Evidence tab. */
 @Composable
-fun WhatToDoButton(onEvidence: () -> Unit) {
+fun WhatToDoButton(onEvidence: () -> Unit, primary: Boolean = false) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-        Text(stringResource(R.string.wtd_button))
+    // Day 8: the main action on a High risk or Be careful result is a filled button.
+    if (primary) {
+        Button(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.wtd_button), fontWeight = FontWeight.SemiBold)
+        }
+    } else {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.wtd_button))
+        }
     }
     if (open) {
         Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {

@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import com.yukthi.loanguard.core.RiskLevel
 
 // One calm teal accent on a neutral canvas. Red / amber / green are reserved for risk only.
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = Color(0xFF0F766E),
     onPrimary = Color.White,
     primaryContainer = Color(0xFFD9F2EF),
@@ -20,11 +20,11 @@ private val LightColors = lightColorScheme(
     onSurface = Color(0xFF101828),
     surfaceVariant = Color(0xFFEEF1F5),
     onSurfaceVariant = Color(0xFF475467),
-    outline = Color(0xFF98A2B3),
+    outline = Color(0xFF6E7787), // Day 8: was 98A2B3 (2.3-2.6:1), now 3:1 or more on every background
     outlineVariant = Color(0xFFE4E7EC)
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = Color(0xFF2DD4BF),
     onPrimary = Color(0xFF042F2E),
     primaryContainer = Color(0xFF123A38),
@@ -35,7 +35,7 @@ private val DarkColors = darkColorScheme(
     onSurface = Color(0xFFE6EDF3),
     surfaceVariant = Color(0xFF1F2630),
     onSurfaceVariant = Color(0xFF9AA4B2),
-    outline = Color(0xFF6B7686),
+    outline = Color(0xFF7D8898), // Day 8: was 6B7686 (2.9:1 on the amber card)
     outlineVariant = Color(0xFF2A323D)
 )
 
@@ -45,21 +45,20 @@ fun LoanGuardTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composa
 }
 
 @Composable
-fun riskFg(level: RiskLevel): Color {
-    val dark = isSystemInDarkTheme()
-    return when (level) {
-        RiskLevel.HIGH -> if (dark) Color(0xFFFDA29B) else Color(0xFFB42318)
-        RiskLevel.MEDIUM -> if (dark) Color(0xFFFEC84B) else Color(0xFFB54708)
-        RiskLevel.LOW -> if (dark) Color(0xFF6CE9A6) else Color(0xFF067647)
-    }
-}
+fun riskFg(level: RiskLevel): Color = riskFgFor(level, isSystemInDarkTheme())
 
 @Composable
-fun riskBg(level: RiskLevel): Color {
-    val dark = isSystemInDarkTheme()
-    return when (level) {
-        RiskLevel.HIGH -> if (dark) Color(0xFF3A1B1B) else Color(0xFFFEF3F2)
-        RiskLevel.MEDIUM -> if (dark) Color(0xFF3A2C12) else Color(0xFFFFFAEB)
-        RiskLevel.LOW -> if (dark) Color(0xFF12301F) else Color(0xFFECFDF3)
-    }
+fun riskBg(level: RiskLevel): Color = riskBgFor(level, isSystemInDarkTheme())
+
+/** Risk colours without Compose state, so a JVM test can check their contrast. */
+fun riskFgFor(level: RiskLevel, dark: Boolean): Color = when (level) {
+    RiskLevel.HIGH -> if (dark) Color(0xFFFDA29B) else Color(0xFFB42318)
+    RiskLevel.MEDIUM -> if (dark) Color(0xFFFEC84B) else Color(0xFFB54708)
+    RiskLevel.LOW -> if (dark) Color(0xFF6CE9A6) else Color(0xFF067647)
+}
+
+fun riskBgFor(level: RiskLevel, dark: Boolean): Color = when (level) {
+    RiskLevel.HIGH -> if (dark) Color(0xFF3A1B1B) else Color(0xFFFEF3F2)
+    RiskLevel.MEDIUM -> if (dark) Color(0xFF3A2C12) else Color(0xFFFFFAEB)
+    RiskLevel.LOW -> if (dark) Color(0xFF12301F) else Color(0xFFECFDF3)
 }
