@@ -376,4 +376,13 @@
     <string name="scan_limit_rbi">RBI की सूची एक तारीख वाली प्रति है। उसमें होना किसी तरह की मंज़ूरी नहीं है।</string>
     <string name="scan_limit_identity">मिलता हुआ पैकेज ID और इंस्टॉल का स्रोत पहचान के संकेत हैं। ये साबित नहीं करते कि ऐप किसने बनाया या वह सुरक्षित है।</string>
     <string name="scan_limit_behaviour">स्कैन नेटवर्क ट्रैफ़िक या ऐप के काम को नहीं देख सकता।</string>
+    <string name="ev_export_json">जांच के लिए निर्यात करें (JSON)</string>
+    <string name="ev_json_title">JSON कॉपी निर्यात करें?</string>
+    <string name="ev_json_body">इस फ़ाइल में सभी सहेजे गए संदेश सादे टेक्स्ट में हैं। यह संवेदनशील है और एन्क्रिप्ट नहीं है। इसे निजी रखें और केवल भरोसेमंद लोगों, जैसे पुलिस या वकील, के साथ साझा करें। इससे कोई भी कंप्यूटर पर हैश चेन जांच सकता है। रिकॉर्ड छेड़छाड़ दिखाता है, पर छेड़छाड़ रोक नहीं सकता।</string>
+    <string name="ev_json_yes">JSON निर्यात करें</string>
+    <string name="ev_json_saved">Downloads/%1$s में सहेजा गया। यह फ़ाइल एन्क्रिप्ट नहीं है।</string>
+    <string name="ev_json_ready">JSON तैयार है। चुनें कि इसे कहां सहेजें या भेजें। यह फ़ाइल एन्क्रिप्ट नहीं है।</string>
+    <string name="ev_json_failed">JSON फ़ाइल नहीं बन सकी।</string>
+    <string name="ev_json_share">JSON साझा करें</string>
+    <string name="ev_head_hash">सबसे नए रिकॉर्ड का हैश (इसे लिख लें, ताकि बाद में जांच सकें कि सबसे नया रिकॉर्ड हटाया नहीं गया): %1$s</string>
 </resources>

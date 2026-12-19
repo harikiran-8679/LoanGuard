@@ -64,6 +64,11 @@ threats. Reachable from a High result and from Evidence. Nothing you tick is sav
 - **Encrypted storage:** AES-256-GCM with a key held in Android Keystore.
 - **Tamper-evident records:** each record is linked to the one before it by a hash, so later changes can be detected.
 - **PDF report:** records with time, source and categories, plus helplines and next steps.
+- **JSON copy for checking:** only after a tap and a warning that the file is sensitive and NOT encrypted. It holds
+  each record's hashed fields, `prevHash`, `hash` and the head hash, which the Evidence tab also shows. Check it on a
+  computer with `python3 tools/verify_evidence.py export.json --head <head hash you wrote down>` (Python standard
+  library only, no network, never prints message text). Tamper-evident, not tamper-proof: someone who rewrites the
+  whole file can recompute every hash, and removing the newest records is caught only with `--head`.
 - **Delete all**, with confirmation.
 - Screenshots of this screen are blocked (`Config.SECURE_SCREENS`).
 
@@ -165,6 +170,7 @@ app/src/main/java/com/yukthi/loanguard/
   SecureStorage                  Keystore encryption
   ThreatNotificationService      Notification capture
   PdfExporter                    PDF report
+  JsonExporter, core/EvidenceJson JSON copy for tools/verify_evidence.py
 app/src/main/assets/rbi_dla.csv  Directory snapshot (1,285 apps)
 demoloan/                        Demo fixture app, not part of LoanGuard
 tools/                           Demo script and measurement script

@@ -889,3 +889,28 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   Scan shows the limits and the install-source line.
 - NOT RUN: Device Scan of this build on the vivo; real Samsung/Xiaomi phones.
 - Tag `stable-d7-scan` on `day7` merge commit faf0350. Debug APK 57,598,779 bytes (`builds/LoanGuard-stable-d7-scan.apk`), 171 JVM tests.
+
+## O4: JSON evidence export and verifier (branch `day7-json`)
+- Evidence tab: "Export for checking (JSON)" only after a tap and a dialog (en/hi/te) saying the file is sensitive,
+  NOT encrypted and should be kept private. Saved to Downloads on API 29+, shared through the chooser below (same
+  route as the PDF; "Delete all" also removes the shared copy). The latest record hash is shown under the buttons.
+- Decision: the JSON export is also allowed when the chain does not verify (as the PDF is), because the point of the
+  file is to let someone else check it; the verifier then names the first failing record.
+- Format (`core/EvidenceJson.kt`, documented there): format, version 1, appVersion, exportedAt (UTC), genesis (64
+  zeros), a `hashing` description, records (index, timestampMillis, source, text, prevHash, hash) and headHash.
+  Hashing and stored records are unchanged. Text is written as stored; lone surrogates and control characters are
+  escaped so the file is always valid UTF-8.
+- `tools/verify_evidence.py`: Python 3 standard library only, no network. Recomputes every hash from the documented
+  format, checks indexes, links, genesis and headHash, supports `--head`. One-line results; exit 0 OK, 1 the chain
+  does not verify, 2 the file cannot be checked. Never prints record text or sources.
+- Tests (`EvidenceJsonTest`, 6, run the real script with python3; skipped, not passed, without python3): untouched
+  export OK with and without --head; edit text, edit time, edit source, delete a middle record, reorder, swap hashes
+  and duplicate a record all FAIL with exit 1 and one line; deleting the newest record passes without --head and fails
+  with it; a rebuilt chain passes without --head (stated limit); NFC and NFD text hash differently and swapping one
+  for the other fails (no normalisation); bad JSON, wrong format or version, wrong types, bad head hash, empty export
+  give one-line ERROR with exit 2; output never contains record text.
+- Emulator (Pixel 8, API 37, two synthetic records added by hand): dialog shown, file saved to Downloads, pulled,
+  verifier "OK: 2 records verified" and "Head hash matches" with the on-screen hash.
+- The dialog says "tamper-evident: it can show later changes, but it cannot stop them", because LocalizationTest
+  bans the word "tamper-proof" in all strings, even negated. Gate: 177 JVM tests, 0 failed (2 skipped benchmarks).
+- NOT RUN: export on the vivo; API 26-28 share route on a device; dialog clipping at large font (O5).
