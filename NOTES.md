@@ -991,3 +991,4 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   unchanged (`df2e2cbf...`).
 - NOT RUN: TalkBack spoken output (only the accessibility tree was checked); the Require unlock switch on screen (the
   emulator has no screen lock); 1.3 and 2.0 on the vivo; Device Scan result cards at 2.0.
+- Tag `stable-d7-ui` on `day7` merge commit c00ed6b. Debug APK 57628523 bytes (`builds/LoanGuard-stable-d7-ui.apk`), 182 JVM tests.
