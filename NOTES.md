@@ -859,3 +859,32 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   words, so Tesseract output that dropped a keyword looked trustworthy (18 dangerous cases on the tuning set). Telugu
   OCR output would need to be treated as DOUBTFUL by default.
 - Metric files (no OCR text): `docs/o1_results/`. NOT RUN: anything on the vivo; real Telugu screenshots.
+
+## O2: Device Scan (branch `day7-scan`, merged; changes `AppRiskScorer.kt`, so `detection-frozen-v2` applies)
+- Day 5 structure kept: access (exposure), warning signs (indicators) and directory identity stay separate.
+- Non-loan apps: a risky mix of access (contacts or SMS allowed, plus draw-over-apps, an accessibility service or
+  install-other-apps requested) now shows as "Review permissions" with the finding `PERMISSION_COMBO` (0 points), which
+  describes permissions only and never calls the app a loan app or a scam. From an unrecognised installer the existing
+  OUTSIDE_STORE (+20) makes it "Be careful". Apps without the mix are still not listed. Accessibility services are read
+  with `queryIntentServices` (empty set on any error) and shown as an access line with 0 points.
+- Installer source: shown on every app card as store / installed by another app / unknown / came with the phone
+  (`getInstallSourceInfo` on API 30+, `getInstallerPackageName` below, both inside try/catch, unchanged). Recognised
+  stores now only those found in documentation (sources in code comments): Google Play, Samsung Galaxy Store, Xiaomi
+  GetApps. Removed because no documentation confirmed them: com.vivo.appstore (documentation found names
+  com.bbk.appstore for vivo; not added either), com.heytap.market, com.amazon.venezia, com.huawei.appmarket. Apps
+  from these installers now count as "installed by another app" (+20 only where OUTSIDE_STORE already applies).
+- OUTSIDE_STORE wording: "Not installed from a store LoanGuard recognises (installer: ...). Apps from outside a store
+  may skip store review." (en/hi/te).
+- Honest limits on the Device Scan screen in all three languages: offline; permissions show what an app could do, not
+  what it does; the RBI list is a dated snapshot and not an endorsement; package ID and install source are identity
+  signals that do not prove who made an app or that it is safe; the scan cannot see network traffic or behaviour.
+- Audit: strings (en/hi/te), README, NOTES and THIRD_PARTY_NOTICES checked for categorical identity or safety claims;
+  none found. `ClaimsTest` fails on any of its banned phrases (checked with a probe line in README, then removed).
+- Tests: `Day5ScanTest` (10) unchanged and passing; `Day7ScanTest` (7): store flashlight with the mix -> Review
+  permissions, 0 points, not loan-like; store app without the mix not listed; sideloaded non-loan with the mix ->
+  Be careful, not High; PhonePe, Paytm, Google Pay, BHIM with listed package and Play -> Review permissions or Low;
+  sideloaded "Paytm" with another package -> High with NAME_COPY_DIFFERENT_PACKAGE; every install-source branch;
+  empty app data without a crash. Gate: 171 JVM tests, 0 failed (2 benchmark tests skipped); lint 0/25; check_strings
+  OK; manifests clean. Development set unchanged (Link Guard 15/15, 0/24; Threat Shield as before). Emulator: Device
+  Scan shows the limits and the install-source line.
+- NOT RUN: Device Scan of this build on the vivo; real Samsung/Xiaomi phones.

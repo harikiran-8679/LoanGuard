@@ -51,6 +51,7 @@ object Localized {
         "OUTSIDE_STORE" -> if (f.args.isEmpty()) R.string.finding_outside_store_unknown else R.string.finding_outside_store
         "LOAN_LIKE" -> R.string.finding_loan_like
         "COMBO_PATTERN" -> R.string.finding_combo_pattern
+        "PERMISSION_COMBO" -> R.string.finding_permission_combo
         "NOT_IN_DIRECTORY" -> R.string.finding_not_in_directory
         "IN_DIRECTORY" ->
             if (f.args.firstOrNull() == "PACKAGE_MATCH") R.string.finding_in_directory_package
@@ -151,6 +152,7 @@ object Localized {
             Access.SPECIAL -> when (name) {
                 "SYSTEM_ALERT_WINDOW" -> R.string.exposure_special_system_alert_window
                 "REQUEST_INSTALL_PACKAGES" -> R.string.exposure_special_request_install_packages
+                "AccessibilityService" -> R.string.exposure_special_accessibility
                 else -> null
             }
         }

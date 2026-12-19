@@ -200,8 +200,8 @@
     <string name="finding_odd_tld">Link ends in .%1$s, an ending often used by throwaway scam sites.</string>
 
     <!-- Device Scan findings (codes from core/AppRiskScorer) -->
-    <string name="finding_outside_store">Not installed from a trusted app store (installer: %1$s). Sideloaded apps skip store review.</string>
-    <string name="finding_outside_store_unknown">Not installed from a trusted app store (installer: an unknown source). Sideloaded apps skip store review.</string>
+    <string name="finding_outside_store">Not installed from a store LoanGuard recognises (installer: %1$s). Apps from outside a store may skip store review.</string>
+    <string name="finding_outside_store_unknown">Not installed from a store LoanGuard recognises (installer: an unknown source). Apps from outside a store may skip store review.</string>
     <string name="finding_loan_like">The name suggests a lending or cash-advance app.</string>
     <string name="finding_combo_pattern">A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases.</string>
     <string name="finding_not_in_directory">Not found in the bundled RBI directory snapshot. This is a signal, not proof.</string>
@@ -418,4 +418,16 @@
     <string name="lg_ocr_not_enough_title">Not enough readable text to judge</string>
     <string name="lg_ocr_not_enough_body">The text read from the picture is not clear enough. Check the original message yourself, or type it in and check again.</string>
     <string name="ocr_clear_text">Clear the text</string>
+    <string name="finding_permission_combo">Can read contacts or SMS and can also draw over other apps, use an accessibility service or install apps. This mix of access can be misused. Check that you need this app.</string>
+    <string name="exposure_special_accessibility">Has an accessibility service, which can read and use the screen if switched on. Check in Settings if it is on.</string>
+    <string name="scan_source_store">Installed from a store the phone reports: %1$s. This is an identity signal, not proof that the app is safe.</string>
+    <string name="scan_source_other">Installed by another app: %1$s. This is not a store LoanGuard recognises.</string>
+    <string name="scan_source_unknown">The phone does not say where this app came from.</string>
+    <string name="scan_source_preinstalled">Came with the phone.</string>
+    <string name="scan_limits_title">What this scan can and cannot tell you</string>
+    <string name="scan_limit_offline">The scan runs offline on this phone. Nothing is sent anywhere.</string>
+    <string name="scan_limit_permissions">Permissions show what an app could do, not what it does.</string>
+    <string name="scan_limit_rbi">The RBI list is a dated snapshot. Being on it is not an endorsement.</string>
+    <string name="scan_limit_identity">A matching package ID and the install source are identity signals. They do not prove who made an app or that it is safe.</string>
+    <string name="scan_limit_behaviour">The scan cannot see network traffic or what an app does.</string>
 </resources>
