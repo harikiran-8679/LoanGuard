@@ -1145,3 +1145,33 @@ committed first (cec8489).
 - Known limit: when the activity is recreated during an export below Android 10, the finished file is kept in the
   app cache without a share sheet, and the screen says to export again; the copy is removed at the next start-up
   or Delete All.
+
+## Phase C: Device Scan semantics (branch `day8-scan`; changes `AppRiskScorer.kt`)
+
+Reproduced first (8b88320, `Day8ScanTest`, 4 of 6 failing before the fix): a bank app ("City Bank Mobile") from another
+installer was "Be careful" only because of the installer (`OUTSIDE_STORE` +20); a flashlight with the risky mix from
+another installer was "Be careful"; no `INSTALLER_UNKNOWN`/`INSTALLER_OTHER` finding existed; `COMBO_PATTERN` said
+"sideloaded" for an installer the phone did not report.
+
+- `OUTSIDE_STORE` is gone. STORE and PREINSTALLED give no installer finding. UNKNOWN gives `INSTALLER_UNKNOWN` ("The
+  phone did not report where this app came from", 0 points); OTHER_INSTALLER gives `INSTALLER_OTHER` ("Installed by
+  another app or store LoanGuard does not recognise (name)", 0 points). A phone maker's own store lands in
+  OTHER_INSTALLER. No installer, store or brand was added to `trustedInstallers`.
+- Non-loan apps: only the risky permission mix is reported ("Review permissions", 0 points), whatever the installer.
+- Loan apps: the installer counts only inside `COMBO_PATTERN` (+20, weight unchanged) together with contacts or SMS
+  access, with neutral wording ("A loan-type app not installed from a store LoanGuard recognises ..."). The word
+  "sideloaded" is not used for any source, because no installer is documented here as a file manager, browser or
+  package installer (decision: safest option).
+- Identity: "verified" (no access points) needs a package match AND a recognised store. A package match from another
+  or an unreported installer is shown (PACKAGE_MATCH) and gets no discount.
+- Permission wording: granted "Allowed: ...", requested only "Asked for, not allowed now: ...", special access "Asks
+  for the ability to ... LoanGuard cannot tell if this is switched on: check in Settings." (accessibility no longer
+  "Has an accessibility service"). en/hi/te updated, NOT native-reviewed. The scan-limits text already says package ID
+  and install source are identity signals, not proof; unchanged.
+- Old tests updated where the old scoring was the bug (each marked "Day 8 (explicit update)"): `Day5ScanTest` (3),
+  `Day7ScanTest` (1), `RobustnessTest` (1), `LocalizationTest` (code list).
+- DemoLoan Instant Cash (installed with adb, no installer reported; `docs/day8_demoloan_before.txt` and `_after.txt`):
+  with contacts and SMS allowed: before HIGH 100, after HIGH 100 (NOT_IN_DIRECTORY 25, contacts 20, SMS 20,
+  COMBO_PATTERN 20, draw-over 10, install-apps 10, INSTALLER_UNKNOWN 0). With nothing allowed: before HIGH 65, after
+  **CAREFUL ("Be careful") 45** (the 20 points for the installer alone are gone). The demo script expects HIGH: it
+  stays HIGH only after contacts and SMS are allowed in DemoLoan. No weight was changed to keep it HIGH.
