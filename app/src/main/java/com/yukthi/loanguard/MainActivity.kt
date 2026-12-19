@@ -108,6 +108,8 @@ class MainActivity : FragmentActivity() {
             shared = sharedText(intent)
             sharedImage = sharedImage(intent)
             OcrEngine.clearLeftovers(this)
+            // Day 8: share copies of evidence exports left by an earlier run.
+            EvidenceExports.cleanStartup(this)
         }
         setContent {
             LoanGuardTheme {

@@ -1098,3 +1098,50 @@ A3: `OcrPreview.qualityRulesApply` is true only for OCR-derived text. Typed text
 Telugu choice) gets `ANALYSE` whenever it is not blank, no reasons and no banners; the Link Guard box then truncates
 at 20,000 characters and says so, as before. OCR text keeps every rule (the user-device Telugu fixture stays
 non-GOOD; a short OCR read is still gated).
+
+## Phase B: Evidence Vault integrity and privacy (branch `day8-evidence`; no detection change)
+
+Reproduction (before any change, code check at 1148afd, documented manual check): `EvidenceScreen` enabled Delete All
+with `records.isNotEmpty() || ...` only, not `exporting`; `export()` and `exportJson()` ran in the screen's coroutine
+scope from a snapshot, and Delete All (`PdfExporter.deleteCached` + `clearAll`) could run while they were writing, after
+which the export still saved its file and could open the share sheet (rows 4a). The head-hash line came from the live
+`state.records.lastOrNull()` (4b). No clipboard code existed (4c). The verifier used `json.loads` without
+`object_pairs_hook` (4d) and printed plain OK for a chain with an unpaired surrogate (4e). Failing verifier tests were
+committed first (cec8489).
+
+- B1 `core/VaultCoordinator.kt` (pure Kotlin): single flight IDLE / EXPORTING / DELETING, an epoch that every delete
+  increments, `exportWith` that discards the file when the epoch changed, `mayShare` (only the screen that started the
+  export, only while resumed, only in the same epoch). `EvidenceExports` (process-level object) owns the one
+  coordinator and runs exports in its own scope, so screen recreation does not lose them; the export ticket is taken
+  on the main thread at the tap, so Delete All is refused from that moment (button disabled AND refused in code).
+  Exporters check `stillWanted` before making the file visible (`IS_PENDING` 0, or the share copy) and remove it
+  otherwise. Each export works on its own immutable snapshot; capture (`EvidenceLog.add`) is never blocked.
+  Share copies left by an earlier run are removed at start-up and by Delete All.
+- Tests: `Day8VaultTest` (9, JVM, latches and a background appender thread, no sleeps): (a) delete refused while
+  exporting; (b) epoch change during export abandons and removes the file, writer checks before publishing; (c) export
+  refused while deleting; (d) 40 captures during an export: export = exactly the 5-record snapshot, vault 45 records,
+  45 distinct hashes, chain intact, reload OK; (e) stale completion, recreated screen, stopped screen never share;
+  ticket at the tap; failed writer leaves IDLE. Simulated conditions: (b) and (e) use `vaultCleared()` / a delete after
+  the export finished, because the real Delete All is refused during an export.
+- Emulator (synthetic data only; Pixel 8 API 37): `Day8ExportEmulatorTest` 3 tests OK (skips itself on any real phone:
+  it clears the vault): delete refused, second export refused and a capture saved during a 1,500-record PDF export;
+  export facts = 1,500 records and the snapshot head hash; one new Downloads file; simulated epoch change leaves no new
+  Downloads file and no share URI; the PDF text still has 1930, cybercrime.gov.in, Tele-MANAS 14416 and the snapshot
+  facts. Manual on the emulator: saved a synthetic record, exported JSON (facts line "This export ... records 1, head
+  hash c9765f91..."), Copy this export's hash showed "Hash copied", the pulled JSON verified with
+  `tools/verify_evidence.py --head` (exit 0), Delete All dialog shows the new wording, delete cleared the export facts.
+  The share sheet path exists only below Android 10: on the emulator (API 37) files go to Downloads, so the share
+  rules are covered by the JVM tests only (NOT RUN on a device below API 29). Clipboard content itself was not read
+  back (only the confirmation was seen).
+- B2: the PDF says "This export: N records (a snapshot taken when the export started)" and "This export's head hash";
+  its "Generated" time is the export time shown on screen. The JSON already carries `exportedAt` and `headHash`; no
+  stored record or hash changed.
+- B4 Delete All wording (en/hi/te, NOT native-reviewed): exports already in Downloads or shared are NOT removed.
+- B5 verifier: duplicate keys at any level, NaN/Infinity, a byte-order mark, trailing data and deep nesting are one-line
+  errors (exit 2) that never echo values or unknown key names; an unpaired surrogate gives "CHAIN CONSISTENT, BUT NOT
+  FULLY VERIFIED: N record(s) ..." with record numbers only, exit 3. Hashing unchanged. `Day8VerifierTest` 5 tests;
+  `EvidenceJsonTest`: the lone-surrogate record moved out of the shared sample (its plain OK was the bug).
+- B6: `EvidenceCodec`, `SecureStorage`, the lock and stored hashes unchanged; `EvidenceLogTest` unchanged and green.
+- Known limit: when the activity is recreated during an export below Android 10, the finished file is kept in the
+  app cache without a share sheet, and the screen says to export again; the copy is removed at the next start-up
+  or Delete All.

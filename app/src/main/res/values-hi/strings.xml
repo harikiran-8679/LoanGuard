@@ -289,7 +289,7 @@
     <string name="ev_save_anyway">फिर भी सेव करें</string>
     <string name="ev_cancel">रद्द करें</string>
     <string name="ev_delete_title">सारा सबूत मिटाएं?</string>
-    <string name="ev_delete_body">इस ऐप में सेव हर रिकॉर्ड हट जाएगा। यह वापस नहीं हो सकता। पहले से एक्सपोर्ट की गई PDF फ़ाइलें नहीं मिटेंगी।</string>
+    <string name="ev_delete_body">इस ऐप में सेव हर रिकॉर्ड और LoanGuard की बनाई अस्थायी फ़ाइलें हट जाएंगी। यह वापस नहीं हो सकता। Downloads में पहले से सेव या दूसरे ऐप से साझा की गई PDF या JSON फ़ाइलें नहीं हटेंगी और उनमें सबूत रह सकता है: उन्हें खुद मिटाएं, या उस ऐप या व्यक्ति से कहें।</string>
     <string name="ev_delete_failed">फ़ाइल नहीं मिटाई जा सकी। फिर से कोशिश करें।</string>
     <string name="ev_damaged_delete_title">खराब कॉपियां भी मिटाएं?</string>
     <string name="ev_damaged_delete_body">ये फ़ाइलें हमेशा के लिए हट जाएंगी:</string>
@@ -384,10 +384,17 @@
     <string name="ev_json_ready">JSON तैयार है। चुनें कि इसे कहां सहेजें या भेजें। यह फ़ाइल एन्क्रिप्ट नहीं है।</string>
     <string name="ev_json_failed">JSON फ़ाइल नहीं बन सकी।</string>
     <string name="ev_json_share">JSON साझा करें</string>
-    <string name="ev_head_hash">सबसे नए रिकॉर्ड का हैश (इसे लिख लें, ताकि बाद में जांच सकें कि सबसे नया रिकॉर्ड हटाया नहीं गया): %1$s</string>
+    <string name="ev_head_hash">मौजूदा वॉल्ट, सबसे नए रिकॉर्ड का हैश (इसे लिख लें, ताकि बाद में जांच सकें कि सबसे नया रिकॉर्ड हटाया नहीं गया): %1$s</string>
     <string name="finding_remote_access">स्क्रीन शेयर करने वाला ऐप इंस्टॉल करने या खोलने को कहता है। जो आपकी स्क्रीन देख सकता है, वह आपके OTP और PIN भी देख सकता है।</string>
     <string name="finding_pin_request">आपका UPI PIN, कार्ड PIN या CVV मांगता है। पैसे पाने के लिए PIN बताने की कभी ज़रूरत नहीं होती।</string>
     <string name="finding_punycode_host">लिंक का नाम \"%1$s\" एक खास कोडिंग में लिखा है, जिससे नकली साइट असली जैसी दिख सकती है।</string>
     <string name="finding_userinfo_link">लिंक में साइट के नाम से पहले @ का निशान है, यह किसी दूसरी साइट जैसा दिखाने की चाल है। असली साइट \"%1$s\" है।</string>
     <string name="finding_lookalike_host">लिंक का नाम \"%1$s\" किसी बैंक, पेमेंट या सरकारी नाम को verify या KYC जैसे शब्दों के साथ मिलाता है। नकली साइटें ऐसा करती हैं; आधिकारिक साइटें कम ही ऐसा करती हैं।</string>
+    <string name="ev_export_facts">यह एक्सपोर्ट (%2$s को बना): रिकॉर्ड %1$d, हेड हैश %3$s</string>
+    <string name="ev_copy_vault_hash">मौजूदा वॉल्ट का हैश कॉपी करें</string>
+    <string name="ev_copy_export_hash">इस एक्सपोर्ट का हैश कॉपी करें</string>
+    <string name="ev_hash_copied">हैश कॉपी हो गया। केवल हैश कॉपी हुआ, कोई संदेश नहीं।</string>
+    <string name="ev_export_stopped">सबूत मिटा दिया गया, इसलिए एक्सपोर्ट रोका गया। कोई फ़ाइल नहीं रखी गई।</string>
+    <string name="ev_export_busy">कृपया रुकें: एक्सपोर्ट या मिटाना अभी चल रहा है।</string>
+    <string name="ev_export_reopen">स्क्रीन बदलने के बाद एक्सपोर्ट पूरा हुआ, इसलिए साझा नहीं किया गया। साझा करने के लिए फिर से एक्सपोर्ट करें।</string>
 </resources>

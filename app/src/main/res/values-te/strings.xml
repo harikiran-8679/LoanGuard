@@ -289,7 +289,7 @@
     <string name="ev_save_anyway">అయినా సేవ్ చేయండి</string>
     <string name="ev_cancel">రద్దు చేయండి</string>
     <string name="ev_delete_title">మొత్తం సాక్ష్యం తొలగించాలా?</string>
-    <string name="ev_delete_body">ఈ యాప్‌లో సేవ్ చేసిన ప్రతి రికార్డు తొలగిపోతుంది. దీన్ని తిరిగి పొందలేము. ఇప్పటికే ఎగుమతి చేసిన PDF ఫైళ్లు తొలగించబడవు.</string>
+    <string name="ev_delete_body">ఈ యాప్‌లో సేవ్ చేసిన ప్రతి రికార్డు, LoanGuard చేసిన తాత్కాలిక ఫైళ్లు తొలగిపోతాయి. దీన్ని తిరిగి పొందలేము. Downloadsలో ఇప్పటికే సేవ్ చేసిన లేదా ఇతర యాప్‌లతో పంచుకున్న PDF లేదా JSON ఫైళ్లు తొలగించబడవు, వాటిలో సాక్ష్యం ఉండవచ్చు: వాటిని మీరే తొలగించండి, లేదా ఆ యాప్‌ని లేదా వ్యక్తిని అడగండి.</string>
     <string name="ev_delete_failed">ఫైల్ తొలగించలేకపోయాం. మళ్లీ ప్రయత్నించండి.</string>
     <string name="ev_damaged_delete_title">పాడైన కాపీలు కూడా తొలగించాలా?</string>
     <string name="ev_damaged_delete_body">ఈ ఫైళ్లు శాశ్వతంగా తొలగిపోతాయి:</string>
@@ -384,10 +384,17 @@
     <string name="ev_json_ready">JSON సిద్ధంగా ఉంది. ఎక్కడ సేవ్ చేయాలో లేదా పంపాలో ఎంచుకోండి. ఈ ఫైల్ ఎన్‌క్రిప్ట్ చేయబడలేదు.</string>
     <string name="ev_json_failed">JSON ఫైల్‌ను తయారు చేయలేకపోయింది.</string>
     <string name="ev_json_share">JSON పంచుకోండి</string>
-    <string name="ev_head_hash">తాజా రికార్డ్ హాష్ (తాజా రికార్డ్ తీసివేయబడలేదని తర్వాత తనిఖీ చేయడానికి దీన్ని రాసుకోండి): %1$s</string>
+    <string name="ev_head_hash">ప్రస్తుత వాల్ట్, తాజా రికార్డ్ హాష్ (తాజా రికార్డ్ తీసివేయబడలేదని తర్వాత తనిఖీ చేయడానికి దీన్ని రాసుకోండి): %1$s</string>
     <string name="finding_remote_access">స్క్రీన్ షేర్ చేసే యాప్‌ను ఇన్‌స్టాల్ చేయమని లేదా తెరవమని అడుగుతోంది. మీ స్క్రీన్ చూడగలిగే వారు మీ OTP, PIN కూడా చూడగలరు.</string>
     <string name="finding_pin_request">మీ UPI PIN, కార్డ్ PIN లేదా CVV అడుగుతోంది. డబ్బు పొందడానికి PIN చెప్పాల్సిన అవసరం ఎప్పుడూ ఉండదు.</string>
     <string name="finding_punycode_host">లింక్ పేరు \"%1$s\" ఒక ప్రత్యేక కోడింగ్‌లో రాసి ఉంది, దీనితో నకిలీ సైట్ అసలైనదానిలా కనిపించవచ్చు.</string>
     <string name="finding_userinfo_link">లింక్‌లో సైట్ పేరుకు ముందు @ గుర్తు ఉంది, ఇది వేరే సైట్‌లా చూపించే మోసం. అసలు సైట్ \"%1$s\".</string>
     <string name="finding_lookalike_host">లింక్ పేరు \"%1$s\" ఒక బ్యాంక్, పేమెంట్ లేదా ప్రభుత్వ పేరును verify లేదా KYC వంటి పదాలతో కలుపుతోంది. నకిలీ సైట్‌లు ఇలా చేస్తాయి; అధికారిక సైట్‌లు అరుదుగా చేస్తాయి.</string>
+    <string name="ev_export_facts">ఈ ఎగుమతి (%2$s న చేసినది): రికార్డులు %1$d, హెడ్ హాష్ %3$s</string>
+    <string name="ev_copy_vault_hash">ప్రస్తుత వాల్ట్ హాష్ కాపీ చేయండి</string>
+    <string name="ev_copy_export_hash">ఈ ఎగుమతి హాష్ కాపీ చేయండి</string>
+    <string name="ev_hash_copied">హాష్ కాపీ అయింది. హాష్ మాత్రమే కాపీ అయింది, సందేశం కాదు.</string>
+    <string name="ev_export_stopped">సాక్ష్యం తొలగించబడినందున ఎగుమతి ఆపబడింది. ఏ ఫైల్ ఉంచబడలేదు.</string>
+    <string name="ev_export_busy">దయచేసి ఆగండి: ఎగుమతి లేదా తొలగింపు ఇంకా జరుగుతోంది.</string>
+    <string name="ev_export_reopen">స్క్రీన్ మారిన తర్వాత ఎగుమతి పూర్తయింది, కాబట్టి పంచుకోలేదు. పంచుకోవడానికి మళ్లీ ఎగుమతి చేయండి.</string>
 </resources>

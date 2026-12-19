@@ -4,6 +4,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -61,6 +63,7 @@ import com.yukthi.loanguard.core.RbiDirectory
 import com.yukthi.loanguard.core.LockState
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.ThreatClassifier
+import com.yukthi.loanguard.core.VaultOp
 import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 import kotlinx.coroutines.Dispatchers
@@ -125,7 +128,12 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     var text by remember { mutableStateOf("") }
     var saveMessage by remember { mutableStateOf<String?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
-    var exporting by remember { mutableStateOf(false) }
+    // Day 8: export and delete state lives in EvidenceExports (process level), not in this screen.
+    val op by EvidenceExports.op.collectAsState()
+    val exporting = op != VaultOp.IDLE
+    val outcome by EvidenceExports.last.collectAsState()
+    val screenId = remember { EvidenceExports.newScreenId() }
+    var copied by remember { mutableStateOf<String?>(null) }
     var confirmSave by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmDamaged by remember { mutableStateOf(false) }
@@ -169,57 +177,62 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
         }
     }
 
-    /** Exports the current records, or those of a set-aside file named [damagedName]. */
+    /** Exports a snapshot of the current records, or those of a set-aside file named [damagedName]. */
     fun export(damagedName: String? = null) {
-        exporting = true
         exportMessage = null
+        copied = null
         val snapshot = state
+        if (damagedName == null) {
+            if (!EvidenceExports.start(context, screenId, EvidenceExports.Kind.PDF, snapshot.records, snapshot.chainIntact))
+                exportMessage = res.getString(R.string.ev_export_busy)
+            return
+        }
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                val old = damagedName?.let { EvidenceRepository.damagedRecords(context, it) }
-                if (damagedName == null) PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
-                else if (old == null) ExportResult.Failed(res.getString(R.string.ev_damaged_unreadable))
-                else PdfExporter.export(context, old, EvidenceChain.verify(old))
-            }
-            exporting = false
-            when (result) {
-                is ExportResult.Failed -> exportMessage = result.message
-                is ExportResult.Done -> {
-                    exportMessage = result.message
-                    result.shareUri?.let { uri ->
-                        val send = Intent(Intent.ACTION_SEND)
-                            .setType("application/pdf")
-                            .putExtra(Intent.EXTRA_STREAM, uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, res.getString(R.string.ev_share_report)))
-                    }
-                }
-            }
+            val old = withContext(Dispatchers.IO) { EvidenceRepository.damagedRecords(context, damagedName) }
+            if (old == null) exportMessage = res.getString(R.string.ev_damaged_unreadable)
+            else if (!EvidenceExports.start(context, screenId, EvidenceExports.Kind.DAMAGED_PDF, old, EvidenceChain.verify(old)))
+                exportMessage = res.getString(R.string.ev_export_busy)
         }
     }
 
     /** JSON copy of the current records, only after the confirmation dialog. */
     fun exportJson() {
-        exporting = true
         exportMessage = null
-        val records = state.records
-        scope.launch {
-            val result = withContext(Dispatchers.IO) { JsonExporter.export(context, records) }
-            exporting = false
-            when (result) {
-                is ExportResult.Failed -> exportMessage = result.message
-                is ExportResult.Done -> {
-                    exportMessage = result.message
-                    result.shareUri?.let { uri ->
-                        val send = Intent(Intent.ACTION_SEND)
-                            .setType("application/json")
-                            .putExtra(Intent.EXTRA_STREAM, uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, res.getString(R.string.ev_json_share)))
-                    }
-                }
-            }
+        copied = null
+        if (!EvidenceExports.start(context, screenId, EvidenceExports.Kind.JSON, state.records, state.chainIntact))
+            exportMessage = res.getString(R.string.ev_export_busy)
+    }
+
+    // A finished export opens the share sheet (below Android 10 only) from the screen that started it, while that
+    // screen is resumed and nothing was deleted meanwhile; never from a recreated screen.
+    val lifecycleOwner = activity
+    LaunchedEffect(outcome?.id) {
+        val o = outcome ?: return@LaunchedEffect
+        if (o.shareHandled) return@LaunchedEffect
+        val uri = o.shareUri
+        if (uri == null) {
+            EvidenceExports.shareHandled(o.id)
+            return@LaunchedEffect
         }
+        val resumed = lifecycleOwner?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true
+        if (EvidenceExports.coordinator.mayShare(o.epoch, o.owner == screenId, resumed)) {
+            val send = Intent(Intent.ACTION_SEND)
+                .setType(if (o.kind == EvidenceExports.Kind.JSON) "application/json" else "application/pdf")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val title = res.getString(if (o.kind == EvidenceExports.Kind.JSON) R.string.ev_json_share else R.string.ev_share_report)
+            context.startActivity(Intent.createChooser(send, title))
+        } else {
+            exportMessage = res.getString(R.string.ev_export_reopen)
+        }
+        EvidenceExports.shareHandled(o.id)
+    }
+
+    fun copyHash(hash: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        // Only the hash, never record text.
+        clipboard?.setPrimaryClip(ClipData.newPlainText("LoanGuard hash", hash))
+        copied = hash
     }
 
     LazyColumn(
@@ -387,11 +400,36 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(stringResource(R.string.ev_export_json)) }
                 exportMessage?.let { Muted(it) }
-                state.records.lastOrNull()?.let { Muted(stringResource(R.string.ev_head_hash, it.hash)) }
+                // "This export": facts of the snapshot that was exported, not of the live vault.
+                val mine = outcome?.takeIf { it.owner == screenId || it.facts != null }
+                mine?.let { o ->
+                    if (o.owner == screenId) Muted(o.message)
+                    o.facts?.let { f ->
+                        Muted(stringResource(R.string.ev_export_facts, f.recordCount, formatIst(f.exportedAtMillis), f.headHash))
+                        OutlinedButton(
+                            onClick = { copyHash(f.headHash) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) { Text(stringResource(R.string.ev_copy_export_hash)) }
+                    }
+                }
+                state.records.lastOrNull()?.let { last ->
+                    Muted(stringResource(R.string.ev_head_hash, last.hash))
+                    OutlinedButton(
+                        onClick = { copyHash(last.hash) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text(stringResource(R.string.ev_copy_vault_hash)) }
+                }
+                copied?.let { Text(stringResource(R.string.ev_hash_copied), fontWeight = FontWeight.SemiBold) }
+                // Day 8: Delete All is disabled while an export or delete runs (and EvidenceExports refuses it too).
                 TextButton(
                     onClick = { confirmDelete = true },
-                    enabled = state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()
+                    enabled = !exporting &&
+                        (state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()),
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.ev_delete_all)) }
+                if (exporting) Muted(stringResource(R.string.ev_export_busy))
             }
         }
 
@@ -429,13 +467,15 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 TextButton(onClick = {
                     confirmDelete = false
                     saveMessage = null
+                    copied = null
                     scope.launch {
-                        val cleared = withContext(Dispatchers.IO) {
-                            PdfExporter.deleteCached(context)
-                            EvidenceRepository.clearAll(context)
+                        val cleared = withContext(Dispatchers.IO) { EvidenceExports.deleteAll(context) }
+                        exportMessage = when (cleared) {
+                            null -> res.getString(R.string.ev_export_busy)
+                            true -> null
+                            false -> res.getString(R.string.ev_delete_failed)
                         }
-                        exportMessage = if (cleared) null else res.getString(R.string.ev_delete_failed)
-                        if (cleared && state.damaged.isNotEmpty()) confirmDamaged = true
+                        if (cleared == true && state.damaged.isNotEmpty()) confirmDamaged = true
                     }
                 }) { Text(stringResource(R.string.ev_delete_all), color = riskFg(RiskLevel.HIGH)) }
             },
