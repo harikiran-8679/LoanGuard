@@ -1603,6 +1603,20 @@ RE-RUN (see above). Holdout_40 was not opened, listed, searched or scored.
 - The emulator's image share from `adb shell am start ... EXTRA_STREAM content://media/...` reported "could not be
   read" (the shell's URI grant does not reach the app); the photo picker path worked. Not a Day 9 change.
 
+**Fix found by the release smoke test (commit 5c0d0fd).** The first release build (`019a2758...3739`, from 7b6727e,
+never installed on a phone) failed the grant path: after "Open notification settings", granting access and pressing Back
+at once, step 2 stayed on "Notification access: off" (with the restricted hint) for at least 5 s, while
+`settings get secure enabled_notification_listeners` listed LoanGuard and the listener was bound. Reopening the app
+later showed the right state. Cause: `hasNotificationAccess` (the enabled-listener list through
+`NotificationManagerCompat`) read stale in this process right after resume, and the listener had connected while
+Settings was in front, so no later change triggered a re-read. Fix in `Onboarding.kt` only: the guide and chip ask
+`NotificationManager.isNotificationListenerAccessGranted` (API 27+; API 26 keeps `hasNotificationAccess`), and re-read
+access when the listener connects or disconnects. Before the fix, every complete run of this sequence failed (3 of 3,
+plus one run whose dump was empty); after it, 4 of 4 showed "on and connected"; revoke and re-grant still flip the chip
+(2 of 2). The superseded APK file was replaced. All gates were re-run after the fix with the same results as above.
+**Not changed, recorded only:** `CaptureStatus.hasNotificationAccess` and the Evidence section's capture line still
+use the old check, so in that same moment the Evidence section may also say access is off until the next resume.
+
 **Known limits and not verified**
 - The restricted-settings case (greyed-out switch for an APK installed from a file manager or browser) cannot be
   reproduced with `adb install`. Only the wiring was checked: hint and "Open app info" appear only when access is
