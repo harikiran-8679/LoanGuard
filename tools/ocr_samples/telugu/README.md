@@ -14,3 +14,14 @@ Models (not committed; put them in `app/src/main/assets/tessdata/` before runnin
 Run (emulator or a secondary device):
 `adb shell am instrument -w -e langs tel+eng -e class com.yukthi.loanguard.TeluguOcrEvalTest com.yukthi.loanguard.test/androidx.test.runner.AndroidJUnitRunner`
 then `adb logcat -d -s LG_TEOCR`. Only metrics are logged, never text.
+
+Day 7 (O1) also used tessdata_best (put them in `app/src/androidTest/assets/tessdata_best/`; fast ones in
+`app/src/androidTest/assets/tessdata_fast/`; all git-ignored):
+
+| File | Source | SHA-256 |
+|---|---|---|
+| tel.traineddata (9,098,795 bytes) | https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/tel.traineddata | 81b0a1cfaf8bbf0f87da72b8c348264c6f24130766f5c4ade733fc20c05aaccc |
+| eng.traineddata (15,400,601 bytes) | https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/main/eng.traineddata | 8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba |
+
+Experiment test: `TeluguOcrExperimentTest` (emulator only, `-e o1 true`, see its header for arguments). Results (metrics
+only, no OCR text) in `docs/o1_results/`.

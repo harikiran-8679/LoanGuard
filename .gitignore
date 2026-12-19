@@ -33,3 +33,6 @@ builds/
 .env
 exports/
 tools/ocr_samples/telugu_real/
+
+# O1 experiment: Tesseract models are downloaded, never committed (see tools/ocr_samples/telugu/README.md)
+**/tessdata*/*.traineddata

@@ -82,6 +82,8 @@ dependencies {
     // Offline OCR with models bundled in the APK (not the play-services variants, which download models).
     implementation(libs.mlkit.text.latin)
     implementation(libs.mlkit.text.devanagari)
+    // O1 experiment (branch day7-telugu-ocr only): Tesseract, used by the instrumented experiment test only.
+    androidTestImplementation(libs.tesseract4android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

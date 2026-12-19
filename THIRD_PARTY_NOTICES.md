@@ -28,3 +28,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Tesseract4Android and tessdata (branch `day7-telugu-ocr` only, O1 experiment, not in the submission build)
+
+- Tesseract4Android 4.9.0 (`cz.adaptech.tesseract4android:tesseract4android`, from JitPack), Apache License 2.0.
+  https://github.com/adaptech-cz/Tesseract4Android. It bundles Tesseract, Leptonica, libjpeg and libpng.
+- tessdata_fast and tessdata_best `tel.traineddata` and `eng.traineddata`, Apache License 2.0.
+  https://github.com/tesseract-ocr/tessdata_fast, https://github.com/tesseract-ocr/tessdata_best
