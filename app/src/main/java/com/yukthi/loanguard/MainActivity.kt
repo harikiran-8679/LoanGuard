@@ -511,6 +511,10 @@ fun ResultCard(result: RiskResult) {
         }
         ScoreBar(result.score / 100f, fg)
         Text(stringResource(Localized.adviceRes(result.level)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        if (result.level == RiskLevel.HIGH) {
+            // Fixed advice only. The message and its reasons (which can quote a link or a name) are never spoken.
+            ListenButton(listOf(stringResource(R.string.level_high), stringResource(R.string.advice_high)))
+        }
         for (f in shown) {
             FindingRow(Localized.finding(resources(), f), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
         }

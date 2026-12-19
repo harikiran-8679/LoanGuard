@@ -330,6 +330,12 @@
         <item quantity="other">అన్ని %d యాప్‌లు చూపండి</item>
     </plurals>
     <string name="watch_note">ఒక యాప్ నోటిఫికేషన్ పంపిన తర్వాతే ఇక్కడ కనిపిస్తుంది.</string>
+    <string name="voice_listen">వినండి</string>
+    <string name="voice_stop">ఆపండి</string>
+    <string name="voice_missing">ఈ భాషకు ఆఫ్‌లైన్ వాయిస్ ఇన్‌స్టాల్ కాలేదు.</string>
+    <string name="voice_no_engine">ఈ ఫోన్‌లో టెక్స్ట్-టు-స్పీచ్ అందుబాటులో లేదు.</string>
+    <string name="voice_settings">టెక్స్ట్-టు-స్పీచ్ సెట్టింగ్‌లు తెరవండి</string>
+    <string name="voice_settings_failed">ఫోన్ సెట్టింగ్‌లు తెరిచి టెక్స్ట్-టు-స్పీచ్ కోసం వెతకండి.</string>
     <string name="lock_title">మీ సాక్ష్యం లాక్ అయింది</string>
     <string name="lock_body">లాక్‌లో ఉన్నా బెదిరింపులు సేవ్ అవుతూనే ఉంటాయి.</string>
     <string name="lock_prompt_title">మీ సాక్ష్యాన్ని అన్‌లాక్ చేయండి</string>

@@ -219,6 +219,7 @@ private fun ProtectionMode(directory: RbiDirectory?, initial: InstalledApp?, onC
             TextButton(onClick = onClose) { Text(stringResource(R.string.protect_close)) }
             Text(stringResource(R.string.protect_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.protect_intro), style = MaterialTheme.typography.bodyMedium)
+            ListenButton(protectionLines())
             Text(
                 pluralStringResource(R.plurals.protect_progress, progress.total, progress.done, progress.total),
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold
@@ -310,9 +311,26 @@ private fun ProtectionMode(directory: RbiDirectory?, initial: InstalledApp?, onC
     }
 }
 
+/** The fixed text of every step, for Listen. The chosen app's name is not included. */
 @Composable
-private fun StepCard(step: ProtectStep, done: Boolean, onTick: () -> Unit, actions: @Composable () -> Unit) {
-    val (title, why) = when (step) {
+private fun protectionLines(): List<String> {
+    val lines = mutableListOf(stringResource(R.string.protect_intro))
+    for (step in ProtectStep.entries) {
+        val (title, why) = stepText(step)
+        lines += stringResource(R.string.protect_step_number, step.ordinal + 1) + ". " + stringResource(title) + "."
+        lines += stringResource(why)
+        if (step == ProtectStep.ACCOUNTS) {
+            lines += stringResource(R.string.protect_step_accounts_bank)
+            lines += stringResource(R.string.protect_step_accounts_pin)
+            lines += stringResource(R.string.protect_step_accounts_forward)
+            lines += stringResource(R.string.protect_step_accounts_helpline)
+        }
+        if (step == ProtectStep.REPORT) lines += stringResource(R.string.protect_step_report_care)
+    }
+    return lines
+}
+
+private fun stepText(step: ProtectStep): Pair<Int, Int> = when (step) {
         ProtectStep.EVIDENCE -> R.string.protect_step_evidence_title to R.string.protect_step_evidence_why
         ProtectStep.APP_INFO -> R.string.protect_step_app_title to R.string.protect_step_app_why
         ProtectStep.PERMISSIONS -> R.string.protect_step_permissions_title to R.string.protect_step_permissions_why
@@ -322,6 +340,10 @@ private fun StepCard(step: ProtectStep, done: Boolean, onTick: () -> Unit, actio
         ProtectStep.ACCOUNTS -> R.string.protect_step_accounts_title to R.string.protect_step_accounts_why
         ProtectStep.REPORT -> R.string.protect_step_report_title to R.string.protect_step_report_why
     }
+
+@Composable
+private fun StepCard(step: ProtectStep, done: Boolean, onTick: () -> Unit, actions: @Composable () -> Unit) {
+    val (title, why) = stepText(step)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
