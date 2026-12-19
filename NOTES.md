@@ -1364,3 +1364,50 @@ These are synthetic, team-written messages, tuned on; not an accuracy figure.
   lines (identical) plus 14 raw OCR fee fixtures, 26 day8_fee cases and 269 ocrpath lines.
 - `detection-frozen-v3` and `builds/LoanGuard-day8-release.apk` are kept unchanged. Holdout_40 was not opened,
   searched or scored. It must be scored against the tag that is submitted, once.
+
+### Fee fix: build and checks (19 Dec 2026, 21:20-21:32 IST)
+- **Merge:** `day8-fee` merged into `day8` at fdd63cd, tagged `stable-d8-fee`.
+- **Gate:** 227 tests (0 failed, 2 skipped); lint 0 errors / 25 warnings; check_strings OK; all four merged
+  manifests have no INTERNET or network-state permission.
+- **Freeze:** detection hash `7c703c1a...` (v4). The dump is identical to `builds/detection-outputs-v4.txt`.
+- **Development sets (tuned on), all unchanged:**
+  - real_dev60: Link Guard 15/15 caught, 0/24 false alarms; Threat Shield 15/15, 0/45;
+  - Day 3: 60/60 and 0/60; threat classifier 30/30 and 0/30;
+  - Day 7 new: 18/18 and 18/18, 0/32 and 0/32;
+  - Day 8 pairs: 40/40, 0/40.
+
+  Measured on a synthetic test set written by the team, not on real messages.
+- **Release APK** `builds/LoanGuard-day8-fee-release.apk`:
+  - built from a clean tree at fdd63cd with `./gradlew clean :app:assembleRelease`;
+  - 30,065,967 bytes, SHA-256 f9304cda8fcc585efe1fe759bab8d43ec4518879764d3d9528f5c9bbe71fbc59;
+  - debug keystore v2, same certificate as before (720340a7...); signing NOT CONFIRMED for submission;
+  - ABIs arm64-v8a and armeabi-v7a;
+  - permissions: QUERY_ALL_PACKAGES, USE_BIOMETRIC, USE_FINGERPRINT and the app-private receiver permission;
+    allowBackup false.
+
+  The earlier `builds/LoanGuard-day8-release.apk` (f89ba681...) is kept.
+- **Emulator smoke test of that APK** (synthetic data only):
+
+  | Check | Result |
+  |---|---|
+  | Launch | OK |
+  | Link Guard High risk | OK |
+  | "Why this result?" (100 of 100, not a probability) | OK |
+  | No obvious warning signs | OK |
+  | Hindi fee picture | Be careful, OK |
+  | English fee picture | Be careful, OK |
+  | Deducted-fee picture | No obvious warning signs, OK |
+  | English demo screenshot | High risk, OK |
+  | Unreadable picture gate | OK |
+  | Typed URL in the picture box | analysed, OK |
+  | Device Scan ("Apps that need attention: 1") | OK |
+  | Protection Mode | OK |
+  | Hindi switch | OK |
+  | Save as evidence | OK |
+  | PDF export | OK |
+  | JSON export (`verify_evidence.py --head`) | exit 0, OK |
+  | Copy hash | OK |
+  | Delete all after export (vault empty, facts gone) | OK |
+
+  NOT RUN: "Unable to assess" in the UI (unit tests only); typed Hindi in the app UI (adb cannot type it; JVM test
+  r03 covers the analysis); anything on the vivo.
