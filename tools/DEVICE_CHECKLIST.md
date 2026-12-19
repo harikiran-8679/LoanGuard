@@ -175,3 +175,33 @@ uses to decide what to store (JVM result on Day 6: none stored, at 14:00 and at 
 12. Nuvvu phone lift cheyakapothe amma ki call chestha.
 
 Expected: no automatic harassment-evidence record for any of them.
+
+## Day 6 user checks (vivo I2304, phone unlocked, done by the team lead)
+
+Mark each line PASS or FAIL with the date. Do not mark a line the team lead did not run.
+
+What the assistant already ran on 19 Dec 2026 (for reference, not a substitute):
+- vivo: Protection Mode buttons opened the matching Settings screens (Phase 1). OcrSamplesTest 8/8 and OCR timing
+  (Phase 2). Offline voices found: English en-IN-language, Telugu te-IN-language, Hindi none (Phase 4). Device Scan on
+  the freeze build: DemoLoan High 100; PhonePe, Paytm, Google Pay, BHIM: "Review permissions", not High.
+- Emulator only: fresh install in airplane mode, language switch and persistence, font scale 1.0/1.3/2.0, voice
+  Listen/Stop, evidence save and PDF with synthetic data.
+
+1. Protection Mode: open every step (App info, permissions, accessibility, overlay, unknown apps). Nothing crashes.
+   Tick two steps, close the app fully, reopen: the ticks are still there.
+2. OCR, English and Hindi: pick a gallery screenshot, take a camera photo, and share an image from the gallery to
+   LoanGuard. Edit the text in the preview, then Analyse. A blank image and a corrupt file show a friendly error.
+   Afterwards no new image is in the gallery or Downloads, and none is in the app's storage.
+3. Airplane mode with the app already installed (never uninstall on the vivo): run OCR on an English and a Hindi
+   screenshot. It works with no network.
+4. Languages: switch English, Hindi, Telugu from the header. Close and reopen: the choice stays. Devanagari and Telugu
+   show without boxes. Set the phone's font size to large: the main screens (Link Guard result, Device Scan, Evidence,
+   Protection Mode, OCR preview) do not clip.
+5. Voice, in airplane mode: Listen and Stop on a High result and in Protection Mode in English, Hindi and Telugu.
+   Expected on this phone: English and Telugu speak; Hindi shows "An offline voice for this language is not
+   installed" with a settings button. Note which voices are installed.
+6. Regression: WhatsApp capture of a real threat notification; the 12 benign notifications above; Device Scan
+   (DemoLoan High; PhonePe and Paytm not High); evidence save; PDF export and its "What to do next" page; biometric
+   lock.
+7. Performance: `tools/measure.sh`, then the overnight battery test with the phone unplugged and one controlled idle
+   period. Note the Android version, build number, and the battery percentage at the start and at the end.

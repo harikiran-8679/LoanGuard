@@ -650,3 +650,37 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   text instead." stays. Telugu OCR is not claimed anywhere.
 - NOT RUN: the evaluation on the vivo (it would have meant installing an unmerged build on the user's phone);
   camera photos of Telugu text.
+
+## Freeze checks (run 11:35 to 11:45 IST, early, because Phases 1 to 5 were finished)
+- Merged into `day6`: Phase 1 (Protection Mode), Phase 2 (OCR), Phase 3 (languages), Phase 4 (voice). Left out:
+  Phase 5 (Telugu OCR, on `day6-telugu-ocr`). No ML work.
+- Gate on `day6` (bedefd6): 146 JVM tests, 0 failed, 0 skipped; lint 0 errors, 25 warnings; merged manifests of both
+  modules, debug and release: INTERNET 0, ACCESS_NETWORK_STATE 0, CAMERA 0, storage/media 0, QUERY_ALL_PACKAGES 1
+  (app), `allowBackup="false"`. `tools/check_strings.sh`: OK. Debug APK 57,538,635 bytes.
+- Development set, **development set, tuned on, not independent accuracy** (`real_dev60.json`): Link Guard caught
+  15/15, 0/24 false alarms; Threat Shield 15/15, 0/45. Day-3 dev set: Link Guard 60/60, 0/60; threat classifier
+  30/30, 0/30. Measured on a synthetic test set written by the team, not on real messages. Holdout not opened.
+- Confirmed by tests: WhatsApp capture (`ChatCaptureTest`, 12), the 12 benign notifications (`BenignNotifications12Test`:
+  none stored at 14:00 or 22:00; #8 hits LEGAL_INTIMIDATION below the threshold), Device Scan (`Day5ScanTest`, 10,
+  including DemoLoan High and payment apps not High on access alone), evidence save (`EvidenceLogTest`, 8),
+  complaint text (1930, cybercrime.gov.in, Tele-MANAS 14416 in all three languages, `LocalizationTest`).
+- Emulator (synthetic data): a hand-added threat was saved ("Saved.", Threat to contact people); Export PDF saved
+  `Downloads/LoanGuard-evidence-2026-12-19.pdf` (47,872 bytes) with the record, "Chain check: verified", the What to
+  do next page (1930, cybercrime.gov.in, Tele-MANAS 14416) and "Tamper-evident (hash chain), not tamper-proof".
+- vivo, read-only: Device Scan on the freeze build: DemoLoan Instant Cash High 100; PhonePe, Paytm, Google Pay and
+  BHIM shown as "Review permissions", not High. No evidence was added or changed on the vivo.
+- NOT RUN on the vivo: WhatsApp capture, the 12 benign notifications, evidence save, PDF export, biometric lock (these
+  need the team lead; see `tools/DEVICE_CHECKLIST.md`, Day 6 user checks).
+
+## detection-frozen
+- Tag `detection-frozen` on commit bedefd6. No detection file may change after this tag.
+- SHA-256 of the concatenation, in this order, of `app/src/main/java/com/yukthi/loanguard/core/`
+  AdvanceFee.kt, AppRiskScorer.kt, ChatCapture.kt, IndicSignals.kt, KnownLenders.kt, LinkAnalyzer.kt, Models.kt,
+  RbiDirectory.kt, ThreatClassifier.kt, Warnings.kt (72,346 bytes):
+  `2e3a60b034f01ae5eaadc83837e630279be9c3eb65e73749dda8aae0ca8f3ffd`
+- Per file: AdvanceFee fba94e4a..., AppRiskScorer 9ab29518..., ChatCapture e29942d2..., IndicSignals 534e3650...,
+  KnownLenders 735af54c..., LinkAnalyzer 55bc46f3..., Models 587e2d90..., RbiDirectory caf8de1a..., ThreatClassifier
+  638884ab..., Warnings 48611dbc... Directory data `app/src/main/assets/rbi_dla.csv`:
+  `219bc09c7f678b66abfeddc7e825eaf43c89b50f63a9f3758960765b771addbf`.
+- To check: `cd app/src/main/java/com/yukthi/loanguard/core && cat AdvanceFee.kt AppRiskScorer.kt ChatCapture.kt
+  IndicSignals.kt KnownLenders.kt LinkAnalyzer.kt Models.kt RbiDirectory.kt ThreatClassifier.kt Warnings.kt | shasum -a 256`
