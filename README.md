@@ -16,6 +16,7 @@ Paste a message, or share it to LoanGuard from another app. It is read as text. 
 - Looks for signs such as advance fees, OTP requests, APK downloads, shortened or raw IP links,
   "no documents" offers and pressure wording.
 - Skips demand wording inside warnings such as "never share your OTP".
+- Reports "RBI regulated" or "RBI registered" claims as information. Such a claim never lowers a score.
 - Says when a well-known bank or NBFC is named, without vouching for who sent the message.
 - On a High result, **Save as evidence** stores the message.
 - Includes starter wording for English, Hindi, Telugu and romanised Hindi/Telugu.
@@ -53,7 +54,8 @@ threats. Reachable from a High result and from Evidence. Nothing you tick is sav
 
 ### Evidence
 - **Automatic capture:** with notification access on, threatening messages are saved, including single messages
-  inside a chat notification. Everything else is dropped and never stored or logged.
+  inside a chat notification. Everything else is dropped and never stored or logged. A threat quoted in a warning
+  or a news item ("apps say they will...", with advice not to pay) is not treated as a threat.
 - **Capture health:** shows whether capture is running, with a restart button and battery-setting help.
   Threats that arrive while saving is impossible are counted, without their content.
 - **Unlock:** the tab opens with a fingerprint, face or screen lock. **The unlock protects the screen. Stored data
@@ -175,6 +177,8 @@ demo app. On a Pixel 8 emulator (API 37), with the earlier build: capture, the s
 
 Not yet verified on the phone: Apps to watch, capture from the simulator, the Evidence screen, PDF export, unlock,
 "What to do now", and whether battery management stops capture. Android 8 to 12 are untested.
+The newest Device Scan screen was looked at on the emulator only, with the demo app. The full list of checks is in
+[tools/DEVICE_CHECKLIST.md](tools/DEVICE_CHECKLIST.md).
 
 ## Roadmap (not built)
 
@@ -190,6 +194,7 @@ A fuller evidence schema, signed export, rollback checkpoints, OCR for screensho
   new threats are counted but not saved.
 - Repeated identical lines in one inbox-style notification, or around a restart, can be saved once instead of twice.
 - A directory match says nothing about safety, and the snapshot gets old.
+- A real threat worded as a report of someone else's threat, together with safety advice, can be missed.
 - The hash chain does not detect removal of the newest records.
 - Times come from the phone's clock.
 - Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched.

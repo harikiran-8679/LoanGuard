@@ -411,3 +411,44 @@ by provenance:
   So the commit is not tagged `submission-candidate`.
 - Seen on that scan: PhonePe shows "Be careful 55" because it matches the directory and holds contacts and SMS access.
   This scoring was not changed today.
+
+---
+
+# Day 5
+
+Work is on branch `day5`; tag `before-day5`. Stabilisation only.
+
+## Decisions
+- **Repeats:** two times are compared by the distance between them, in either order (`withinWindow` in core).
+  A record dated far in the future no longer suppresses later messages. Inbox lines keep the 24-hour window in both
+  directions. Stored records and hashes are not touched.
+- **Device Scan:** "verified" means package ID match plus a trusted installer. Permission points count only for a
+  loan-type app that is not verified. Draw-over and install-apps are shown as "asks to", because whether the switch is
+  on is not checked.
+- **Behaviour change from that rule:** a sideloaded app whose name does not suggest lending, with contacts and SMS,
+  was High (60) and is now "Be careful" (20). A loan app that hides behind an ordinary name is rated lower than before.
+- **Preinstalled lending apps** are not scored, and now show their access and directory line.
+- **Quoted threats:** a sentence that attributes a threat to apps, agents, fraudsters or "they" is ignored only when
+  the same message also gives safety advice or reports police action. A sender could copy that shape to avoid capture.
+- **"Viral ho gaye"** (something already went viral) is no longer read as a threat.
+- **RBI regulated / registered claims** are a finding with 0 points, so a genuine NBFC message is not pushed up.
+  Such a claim also counts as lending context, so "pay Rs 500 registration first" is found without the word "loan".
+- Added the spelling "cheyakapothe" to the Telugu payment conditions.
+
+## Release gate (run on the final code)
+- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :demoloan:assembleDebug`: 110 tests,
+  0 failed, 0 skipped, 0 lint errors, 25 lint warnings (`:app` only; lint was not run for `:demoloan`).
+- Merged manifests of both modules: no android.permission.INTERNET.
+- Development-60: **Development set, tuned on. Not independent accuracy.** Link Guard 15/15, 0/24 false alarms.
+  Threat Shield 15/15, 0/45 false alarms. Unchanged from Day 4.
+- Day-3 dev set, also tuned on: Link Guard 60/60, 0/60. Threat classifier 30/30, 0/30.
+- The holdout was not scored. `EvalTest` still reads `holdout.tsv` to count its rows on every run.
+- Emulator (Pixel 8): DemoLoan showed High 100 with the three sections.
+
+## Not verified
+- Every step of `tools/DEVICE_CHECKLIST.md`. Nothing was installed or run on the vivo phone on Day 5.
+- The "Review permissions" card on screen (unit tests only).
+- The Hindi and Telugu wording, by a native speaker.
+- The damage-confirmation timer also compares two clock times. A clock moved backwards could delay setting a damaged
+  file aside. Seen while reading the code, not changed.
+
