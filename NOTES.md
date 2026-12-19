@@ -1411,3 +1411,49 @@ These are synthetic, team-written messages, tuned on; not an accuracy figure.
 
   NOT RUN: "Unable to assess" in the UI (unit tests only); typed Hindi in the app UI (adb cannot type it; JVM test
   r03 covers the analysis); anything on the vivo.
+
+## Day 8 vivo report: Telugu WhatsApp threat not saved (branch day8-telugu-threat, 19 Dec 2026)
+Reported: on the Day 8 release on the vivo, an English and a Hindi test threat sent through WhatsApp were saved. The
+Telugu one was not: "ఈరోజు అప్పు తీర్చకపోతే నీ వ్యక్తిగత ఫోటోలను మీ బంధువులకు పంపిస్తాం." ("If you don't repay
+the debt today, we'll send your personal photos to your relatives.") The harmless messages were correctly not saved.
+
+**Root cause: classification.** Notification extraction and saving were not the cause.
+- `ThreatClassifier.classify` on the exact sentence gave isThreat=false, score 0, no hits.
+- The photo and relatives threat groups need a payment condition in the same sentence. The Telugu condition list
+  had కట్టకపోతే / చెల్లించకపోతే / ఇవ్వకపోతే, but not తీర్చకపోతే ("if you don't repay"), and no Romanised "teerchaka-".
+- The direct-threat group, which needs no condition, matches Telugu "your photos" only when the two words are
+  adjacent ("నీ వ్యక్తిగత ఫోటోలను" has an adjective in between). This group was left as it is on purpose:
+  widening it would also flag "we'll send your wedding photos to your relatives".
+- **Emulator reproduction** (synthetic `cmd notification post` from the watched Shell app, LoanGuard v4 fee APK): the
+  notification text arrived unchanged, but only the English threat was saved (1 record).
+
+**Fix:** `localCoercion` now counts తీర్చకపోతే / తీర్చకుంటే, Romanised teerchaka- / tirchaka- / theerchaka-, and any
+Telugu "-కపోతే" only after a debt word (అప్పు, బాకీ, డబ్బు, లోన్, రుణం, ఈఎంఐ, వాయిదా, loan, emi) in the same
+clause. "వర్షం రాకపోతే" ("if it doesn't rain") stays harmless. No weight, group or other language changed.
+
+**Results.** 16 team-written cases (`eval/day8_telugu_threat_cases.tsv`) in te, te-Latn, mixed, en and hi:
+
+| | Threats caught | Harmless flagged |
+|---|---|---|
+| Before | 5 of 8 (missed t01, the reported message; t05 Romanised; t06 mixed) | 0 of 7 |
+| After | 8 of 8 | 0 of 7 |
+
+- The capture path (`ChatCapture.threats`) gives the same results.
+- **Emulator, fixed debug build:** the Telugu threat was saved. The two harmless Telugu notifications (wedding photos;
+  "if it doesn't rain") were not. The JSON export holds exactly the English and Telugu threats and verifies OK
+  (2 records).
+- **Known gap, not fixed here (b08, `known-fp`):** Hindi "आज समय नहीं मिला तो शादी की फोटो रिश्तेदारों को कल भेज देंगे"
+  (harmless) is flagged. An older rule counts "नहीं ... तो" as a payment condition even with no money word.
+- **Unchanged:** all 988 v4 dump lines are identical, and so are the dev sets.
+
+## detection-frozen-v5 (19 Dec 2026)
+- Detection hash, the same 10 files: `39e634479fb54a1a78146e0c2a8e26e9c40f9132fee5f9f9cf872b284f209161`
+  (92,891 bytes).
+- Only `ThreatClassifier` changed since v4 (prefix f71fdbba). Ten files + OcrText:
+  `359ce4425bc05e62459e017eccef1e787786b3fca6f3d8886b554da42e5ceb98`.
+- Dump: `builds/detection-outputs-v5.txt` (git-ignored), 1,004 lines, SHA-256 c00c494f...238d. These are the 988 v4
+  lines (identical) plus 16 day8_te_threat lines.
+- v3, v4 and `builds/LoanGuard-day8-fee-release.apk` are kept unchanged. Holdout_40 was not opened, searched or
+  scored.
+- The phone serial in DEVICE_CHECKLIST is now `<device-serial>`. Git history was not rewritten, so earlier commits
+  still contain it.
