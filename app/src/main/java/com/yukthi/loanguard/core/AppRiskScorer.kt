@@ -106,7 +106,12 @@ object AppRiskScorer {
         val pkgMatch = directory?.findByPackage(app.packageName).orEmpty()
         val loanLike = isLoanLike(app.label, app.packageName) || pkgMatch.isNotEmpty() ||
             (directory != null && directory.find(app.label).isNotEmpty())
-        if (app.isSystem) return AppReport(app, RiskResult.from(emptyList()), loanLike)
+        // Preinstalled apps are not scored, but a lending one still shows its access and directory line.
+        if (app.isSystem) {
+            if (!loanLike) return AppReport(app, RiskResult.from(emptyList()), false)
+            val who = identify(app, directory, outsideStore = false)
+            return AppReport(app, RiskResult.from(emptyList()), true, exposure(app, scored = false), who.identity, who.note)
+        }
 
         val outsideStore = app.installer == null || app.installer !in trustedInstallers
         val readsPeople = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted ||
@@ -119,9 +124,6 @@ object AppRiskScorer {
         val verified = pkgMatch.isNotEmpty() && !outsideStore
         // Access alone counts only against a lending app whose identity is not verified.
         val exposure = exposure(app, scored = loanLike && !verified)
-        var identity: Identity? = null
-        var identityNote: String? = null
-
         val findings = ArrayList<Finding>()
         if (outsideStore) {
             val src = app.installer ?: "an unknown source"
@@ -141,44 +143,43 @@ object AppRiskScorer {
             findings.add(Finding("COMBO_PATTERN", 20,
                 "A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases."))
         }
-        if (loanLike && directory == null) {
-            identity = Identity.UNAVAILABLE
-            identityNote = "The RBI directory could not be loaded, so this app was not looked up."
-        } else if (loanLike && directory != null) {
-            val found = if (pkgMatch.isNotEmpty()) pkgMatch else directory.find(app.label)
-            val withPkg = found.filter { it.packageName.isNotEmpty() }
-            val who = (if (severalLenders(found)) "lenders: " else "lender: ") + lenderList(found)
-            val unknown = if (found.any { it.packageName.isEmpty() }) " The directory lists no package ID here: package unknown." else ""
-            fun note(kind: Identity, code: String, text: String) {
-                identity = kind
-                identityNote = text
-                findings.add(Finding(code, 0, text))
-            }
-            if (pkgMatch.isNotEmpty()) {
-                note(Identity.PACKAGE_MATCH, "IN_DIRECTORY",
-                    "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe.")
-            } else if (found.isNotEmpty() && withPkg.size == found.size) {
-                identity = Identity.NAME_MATCH
-                identityNote = "Name matches an entry ($who). The package ID does not match."
-                findings.add(Finding("NAME_COPY_DIFFERENT_PACKAGE", if (outsideStore) 35 else 15,
+        val who = if (loanLike) identify(app, directory, outsideStore) else null
+        who?.finding?.let { findings.add(it) }
+        return AppReport(app, RiskResult.from(findings), loanLike, exposure, who?.identity, who?.note)
+    }
+
+    /** What the directory says about a lending app: a line to show, and a finding when there is one to report. */
+    private class Lookup(val identity: Identity, val note: String, val finding: Finding?)
+
+    private fun identify(app: InstalledApp, directory: RbiDirectory?, outsideStore: Boolean): Lookup {
+        if (directory == null) {
+            return Lookup(Identity.UNAVAILABLE, "The RBI directory could not be loaded, so this app was not looked up.", null)
+        }
+        val pkgMatch = directory.findByPackage(app.packageName)
+        val found = if (pkgMatch.isNotEmpty()) pkgMatch else directory.find(app.label)
+        val withPkg = found.filter { it.packageName.isNotEmpty() }
+        val who = (if (severalLenders(found)) "lenders: " else "lender: ") + lenderList(found)
+        val unknown = if (found.any { it.packageName.isEmpty() }) " The directory lists no package ID here: package unknown." else ""
+        fun match(kind: Identity, code: String, text: String) = Lookup(kind, text, Finding(code, 0, text))
+        return when {
+            pkgMatch.isNotEmpty() -> match(Identity.PACKAGE_MATCH, "IN_DIRECTORY",
+                "Package ID matches an app in the RBI directory snapshot ($who). A match does not mean the app is safe.")
+            found.isNotEmpty() && withPkg.size == found.size -> Lookup(
+                Identity.NAME_MATCH, "Name matches an entry ($who). The package ID does not match.",
+                Finding("NAME_COPY_DIFFERENT_PACKAGE", if (outsideStore) 35 else 15,
                     "Name matches ${found.first().appName} in the RBI directory, but the package ID differs ($who). " +
                         "It may be an imitation."))
-            } else if (found.isEmpty()) {
-                identity = Identity.NOT_FOUND
-                identityNote = "No entry with this package ID or name in the bundled RBI directory snapshot."
-                findings.add(Finding("NOT_IN_DIRECTORY", 25,
+            found.isEmpty() -> Lookup(
+                Identity.NOT_FOUND, "No entry with this package ID or name in the bundled RBI directory snapshot.",
+                Finding("NOT_IN_DIRECTORY", 25,
                     "Not found in the bundled RBI directory snapshot. This is a signal, not proof."))
-            } else if (severalLenders(found)) {
-                note(Identity.SEVERAL_LENDERS, "NAME_MATCH_SEVERAL_LENDERS",
-                    "Name matches several lenders in the RBI directory snapshot ($who).$unknown " +
-                        "A match does not mean the app is safe.")
-            } else {
-                note(if (withPkg.isEmpty()) Identity.PACKAGE_UNKNOWN else Identity.NAME_MATCH, "IN_DIRECTORY",
-                    "Name matches the RBI directory snapshot, package differs or unknown ($who).$unknown " +
-                        "A match does not mean the app is safe.")
-            }
+            severalLenders(found) -> match(Identity.SEVERAL_LENDERS, "NAME_MATCH_SEVERAL_LENDERS",
+                "Name matches several lenders in the RBI directory snapshot ($who).$unknown " +
+                    "A match does not mean the app is safe.")
+            else -> match(if (withPkg.isEmpty()) Identity.PACKAGE_UNKNOWN else Identity.NAME_MATCH, "IN_DIRECTORY",
+                "Name matches the RBI directory snapshot, package differs or unknown ($who).$unknown " +
+                    "A match does not mean the app is safe.")
         }
-        return AppReport(app, RiskResult.from(findings), loanLike, exposure, identity, identityNote)
     }
 
     fun scan(apps: List<InstalledApp>, directory: RbiDirectory?): List<AppReport> =

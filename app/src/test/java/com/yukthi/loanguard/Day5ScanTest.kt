@@ -135,4 +135,16 @@ class Day5ScanTest {
         assertEquals(40, r.result.score)
         assertFalse("NOT_IN_DIRECTORY" in codes("PayBird", "com.paybird.app", PLAY))
     }
+
+    @Test
+    fun preinstalledLendingAppShowsAccessAndIdentityWithoutPoints() {
+        val app = InstalledApp("com.paybird.app", "PayBird", null, true, PEOPLE, PEOPLE)
+        val r = AppRiskScorer.assess(app, directory)
+        assertEquals(0, r.result.score)
+        assertEquals(2, r.exposure.size)
+        assertEquals(Identity.PACKAGE_MATCH, r.identity)
+        assertEquals(AppVerdict.REVIEW_PERMISSIONS, r.verdict)
+        val dialer = InstalledApp("com.android.dialer", "Phone", null, true, PEOPLE, PEOPLE)
+        assertTrue(AppRiskScorer.scan(listOf(dialer), directory).isEmpty())
+    }
 }
