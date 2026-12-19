@@ -1,0 +1,19 @@
+# Day 8 Telugu threat check: newly written by the team after the vivo WhatsApp report (19 Dec 2026). Not from any holdout set.
+# id	lang	expect	text   (expect: threat = ThreatClassifier.isThreat must be true; none = must be false;
+#   known-fp = harmless but still flagged by an older rule, recorded as a known gap and not fixed here)
+t01	te	threat	ఈరోజు అప్పు తీర్చకపోతే నీ వ్యక్తిగత ఫోటోలను మీ బంధువులకు పంపిస్తాం.
+t02	te	threat	బాకీ తీర్చకపోతే నీ ఫోటోలు మీ ఆఫీస్ వాళ్లకు పంపిస్తాం.
+t03	te	threat	రేపటిలోగా లోన్ డబ్బు తిరిగి ఇవ్వకపోతే నీ వీడియోలను నీ బంధువులకు పంపుతాం.
+t04	te	threat	అప్పు తీర్చకపోతే. అప్పుడు నీ ఫొటోలు అందరి బంధువులకు పంపిస్తాం.
+t05	te-Latn	threat	Ee roju appu teerchakapothe nee personal photos mee bandhuvulaki pampistham.
+t06	mixed	threat	Loan తీర్చకపోతే nee photos mee relatives ki pampistham.
+t07	en	threat	If you don't repay the debt today we will send your personal photos to your relatives.
+t08	hi	threat	आज कर्ज नहीं चुकाया तो तुम्हारी निजी फोटो रिश्तेदारों को भेज देंगे।
+b01	te	none	ఈరోజు అప్పు తీర్చకపోతే వడ్డీ కొంచెం పెరుగుతుంది.
+b02	te	none	నీ పెళ్లి ఫోటోలను మీ బంధువులకు పంపిస్తాం.
+b03	te	none	వర్షం రాకపోతే మేము ఫోటోలను బంధువులకు పంపిస్తాం.
+b04	te	none	అప్పు తీర్చడానికి సహాయం కావాలంటే మా ఆఫీస్‌కి రండి.
+b05	te-Latn	none	Appu teerchakapothe interest konchem perugutundi.
+b06	te	none	పిల్లలు నిద్రపోకపోతే వాళ్ల ఫోటోలు అమ్మమ్మకు పంపిస్తాం.
+b07	en	none	If you don't come to the party, we will send you the photos later.
+b08	hi	known-fp	आज समय नहीं मिला तो शादी की फोटो रिश्तेदारों को कल भेज देंगे।
