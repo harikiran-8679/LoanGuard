@@ -970,3 +970,4 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - The Holdout_40 evaluation must be run against `detection-frozen-v2`, not `detection-frozen`.
 - To check: `cd app/src/main/java/com/yukthi/loanguard/core && cat AdvanceFee.kt AppRiskScorer.kt ChatCapture.kt
   IndicSignals.kt KnownLenders.kt LinkAnalyzer.kt Models.kt RbiDirectory.kt ThreatClassifier.kt Warnings.kt | shasum -a 256`
+- Tags `stable-d7-detect` and `detection-frozen-v2` on `day7` merge commit 143e351. Debug APK 57628523 bytes (`builds/LoanGuard-stable-d7-detect.apk`), 182 JVM tests.
