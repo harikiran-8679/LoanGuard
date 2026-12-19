@@ -684,3 +684,18 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   `219bc09c7f678b66abfeddc7e825eaf43c89b50f63a9f3758960765b771addbf`.
 - To check: `cd app/src/main/java/com/yukthi/loanguard/core && cat AdvanceFee.kt AppRiskScorer.kt ChatCapture.kt
   IndicSignals.kt KnownLenders.kt LinkAnalyzer.kt Models.kt RbiDirectory.kt ThreatClassifier.kt Warnings.kt | shasum -a 256`
+
+# Day 7 (Sat 19 Dec 2026)
+
+## P0: baseline
+- `day7` created from `day6` at afd94dc (`day6-freeze-candidate`); tag `before-day7` on the same commit.
+- Baseline (Day 6 freeze gate): 146 JVM tests, 0 failed; lint 0 errors, 25 warnings; debug APK 57,538,635 bytes;
+  DemoLoan 1,578,896 bytes; merged manifests clean.
+- Uncommitted at start: only `app/src/test/resources/ocr/user_device_telugu_ocr_output.txt` (58 bytes, UTF-8), the
+  user's own redacted OCR text from the vivo. Scanned before use: 0 phone-number-like, 0 account-number-like and
+  0 e-mail-like strings. It is committed with M1 as the user-device regression fixture.
+- `.gitignore` now also covers `*holdout*`, `*.jks`, `*.keystore`, `.env`, `exports/`, `tools/ocr_samples/telugu_real/`
+  (`local.properties` and `builds/` were already there).
+- Already tracked and matching `*holdout*`: `app/src/test/resources/eval/holdout.tsv`, the older team-written set named
+  in DAY6_PROMPT. It is not the sealed Holdout_40, so it was left as is (not opened, not used for tuning).
+- `origin/day6` exists at afd94dc, but `origin/main` (1d6ff47) does NOT contain day6. The user merges main.

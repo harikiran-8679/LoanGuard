@@ -25,3 +25,11 @@ claude-code/
 
 # Local APK copies of tagged builds
 builds/
+
+# Day 7: never commit holdout data, keys, secrets, evidence exports or private screenshots
+*holdout*
+*.jks
+*.keystore
+.env
+exports/
+tools/ocr_samples/telugu_real/
