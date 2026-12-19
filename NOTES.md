@@ -888,3 +888,4 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   OK; manifests clean. Development set unchanged (Link Guard 15/15, 0/24; Threat Shield as before). Emulator: Device
   Scan shows the limits and the install-source line.
 - NOT RUN: Device Scan of this build on the vivo; real Samsung/Xiaomi phones.
+- Tag `stable-d7-scan` on `day7` merge commit faf0350. Debug APK 57,598,779 bytes (`builds/LoanGuard-stable-d7-scan.apk`), 171 JVM tests.
