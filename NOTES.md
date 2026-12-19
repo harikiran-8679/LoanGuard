@@ -756,3 +756,45 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   real WhatsApp screenshots; camera photos through the gate.
 - Tag `stable-d7-ocr-gate` on `day7` merge commit 4814953. Debug APK 57,587,391 bytes
   (`builds/LoanGuard-stable-d7-ocr-gate.apk`), 161 JVM tests.
+
+## M2: release APK, size, measurements, scalability (branch `day7-release`)
+- Release build: `abiFilters` arm64-v8a + armeabi-v7a in the release build type only (debug keeps all four ABIs for
+  emulators); signed with the local Android debug keystore (`signingConfigs.debug`), stated as a hackathon choice; no
+  keystore was created or committed. Release APK 23,181,069 bytes versus debug 57,587,391; the ABI filter alone saves
+  23,215,088 bytes (46,396,157 unsigned all-ABI release). Lint `ChromeOsAbiSupport` is disabled with a comment
+  because ARM-only is intended.
+- Whole-app minify + resource shrinking (`isMinifyEnabled`, `isShrinkResources`, no package scope) was tried:
+  22,517,203 bytes (saves 663,866). Not kept: the instrumented tests run against the debug build and cannot run
+  against an obfuscated build without a release test build type and extra keep rules, so the required check (gate +
+  instrumented tests + emulator run on the minified build) could not be met in the time box, and the gain is small.
+  The template's R8 setting (optimize only androidx/kotlin/kotlinx) stays.
+- Dependencies (direct): Compose BOM (activity-compose, material3, ui, ui-graphics), biometric, core-ktx,
+  lifecycle-runtime-ktx, ML Kit text-recognition 16.0.1 and text-recognition-devanagari 16.0.1. Removed: the unused
+  `compose-ui-tooling-preview` implementation dependency (no `@Preview` in the code): release 23,181,069 ->
+  23,180,876. ML Kit is about 19.8 MB of the release APK (native library for two ABIs plus models); the Devanagari
+  model stays.
+- Release APK file itself (`aapt dump permissions`): QUERY_ALL_PACKAGES, USE_BIOMETRIC, USE_FINGERPRINT and the
+  app's own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION; no INTERNET, ACCESS_NETWORK_STATE, CAMERA or storage/media.
+  `native-code: 'arm64-v8a' 'armeabi-v7a'`. `apksigner`: v2 scheme only, certificate `C=US, O=Android, CN=Android
+  Debug`, SHA-256 720340a7...30cc4c (the debug keystore).
+- `tools/measure.sh` reviewed line by line before any phone run. It ran `logcat -c` (clears the whole phone log
+  buffer); now it reads only log lines written after a time stamp instead. Added: a read-only check that the
+  notification listener is bound again after the force-stops (prints only the component name). It never runs
+  `pm clear`, never uninstalls LoanGuard, never touches the app's data folder or evidence. Every command it runs on
+  the phone: `getprop` (model, Android version, API); `install -r` of the debug APK (data kept); `install -r -t` of
+  the test APK; 5 x (`am force-stop com.yukthi.loanguard`, `am start -W -n .../.MainActivity`); `date`; `am instrument
+  -w -e class com.yukthi.loanguard.TimingTest` (made-up records in memory, a temporary PDF in the app cache that is
+  deleted; reads the installed-app list for Device Scan); `logcat -d -T <time> -s LG_TIMING:I`; `uninstall
+  com.yukthi.loanguard.test` (the test package only); `am start` LoanGuard; `dumpsys notification` (filtered to the
+  listener component). On the computer it runs `./gradlew -q assembleDebug assembleDebugAndroidTest`. It prints the
+  battery-test steps but does not run them. Dry run on the emulator only: worked.
+- Phone measurements: NOT MEASURED. The user asked to see the script's commands and give a go-ahead before it runs
+  on the vivo; that go-ahead was not given while M2 ran.
+- Synthetic scalability (JVM, Apple M4, in-memory store) and PDF export up to 2,000 records (emulator): see
+  MEASUREMENTS.md. Linear growth per add (whole-chain re-encode), quadratic to fill from empty; 10,000 records
+  still about 5 ms per add on the JVM. The 2,000-record PDF took 4.9 s, 334 pages, peak PSS about 125 MB; no cap
+  added. Bounds used: 512 MB unit-test heap (now for all JVM tests), 120 s JUnit timeout per benchmark test and per
+  instrumented 2,000-record test, stepwise sizes with a 60 s stop rule. Nothing was stored on any phone.
+- Overnight battery steps written into `tools/DEVICE_CHECKLIST.md`. No battery result is claimed.
+- NOT RUN: `tools/measure.sh` on the vivo; the release APK on any device (that is part of the final checks);
+  battery test.

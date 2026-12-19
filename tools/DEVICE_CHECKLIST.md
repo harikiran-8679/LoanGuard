@@ -205,3 +205,23 @@ What the assistant already ran on 19 Dec 2026 (for reference, not a substitute):
    lock.
 7. Performance: `tools/measure.sh`, then the overnight battery test with the phone unplugged and one controlled idle
    period. Note the Android version, build number, and the battery percentage at the start and at the end.
+
+## Overnight battery test (Day 7, M2; the team lead runs it, nothing is claimed until then)
+
+Use the build that is already installed (update it only with `adb install -r`, never uninstall). Phone unlocked to
+start, then left alone.
+1. In the evening, charge the phone to at least 80% and unplug it. Note the time and the battery % (Settings > Battery).
+2. Check that LoanGuard's notification access is ON (Settings > Notifications > Device and app notifications, or
+   open LoanGuard: Evidence shows whether capture is on).
+3. With the phone connected by USB for a moment, reset the counters, then unplug again:
+   `adb -s 10BEA82H400026B shell dumpsys batterystats --reset`
+   (This resets only Android's battery statistics, not any app data.)
+4. Leave the phone overnight (at least 6 hours) with Wi-Fi/data as you normally use them, screen off, no charging.
+   Note any messages that arrived (count only).
+5. In the morning, before charging: note the time and the battery %. Connect USB and save the report on the computer:
+   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged com.yukthi.loanguard > battery-loanguard.txt`
+   and the summary for the whole phone:
+   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged | grep -E "Estimated power use|Computed drain|Capacity" > battery-summary.txt`
+   (These files can contain app names but no message text. Keep them out of git.)
+6. Record in MEASUREMENTS.md: hours unplugged, battery % at start and end (whole phone), and the
+   "Estimated power use (mAh)" line for LoanGuard's UID, if present. Write NOT MEASURED for anything not read.

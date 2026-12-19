@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Measures LoanGuard on one connected phone. Run from the project root:  tools/measure.sh [serial]
 # It prints values; paste them into MEASUREMENTS.md yourself.
+# Safety (reviewed Day 7): it never runs pm clear, never uninstalls LoanGuard, never deletes app data and never opens
+# the evidence store. It updates LoanGuard with "install -r" (data kept), installs and afterwards removes only the
+# test package com.yukthi.loanguard.test, and does not clear the phone's log buffer. TimingTest uses made-up records
+# in memory and a temporary PDF in the app's cache that it deletes.
 set -euo pipefail
 
 ADB="${ADB:-$(command -v adb || echo "$HOME/Library/Android/sdk/platform-tools/adb")}"
@@ -37,10 +41,18 @@ for _ in 1 2 3 4 5; do
 done
 
 echo "Timings:"
-adb_ logcat -c
+# Read only the log lines written after this point (the phone's log buffer is not cleared).
+SINCE=$(adb_ shell "date '+%m-%d %H:%M:%S.000'" | tr -d '\r')
 adb_ shell am instrument -w -e class "$PKG.TimingTest" "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tr -d '\r' | tail -5
-adb_ logcat -d -s LG_TIMING:I | tr -d '\r' | sed -n 's/.*: LG_TIMING /  /p'
+adb_ logcat -d -T "$SINCE" -s LG_TIMING:I | tr -d '\r' | sed -n 's/.*: LG_TIMING /  /p'
+# Removes the test package only (not LoanGuard, not its data).
 adb_ uninstall "$PKG.test" >/dev/null
+
+# The notification listener after the force-stops above: prints only the component name lines.
+adb_ shell am start -n "$PKG/.MainActivity" >/dev/null
+sleep 3
+echo "Notification listener lines for LoanGuard (should list ThreatNotificationService):"
+adb_ shell dumpsys notification | tr -d '\r' | grep -o "com.yukthi.loanguard/[A-Za-z.]*ThreatNotificationService" | sort | uniq -c || echo "  not found: open LoanGuard and check notification access"
 
 cat <<EOT
 

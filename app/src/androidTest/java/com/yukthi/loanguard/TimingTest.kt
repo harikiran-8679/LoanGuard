@@ -12,6 +12,7 @@ import com.yukthi.loanguard.core.EvidenceRecord
 import com.yukthi.loanguard.core.LinkAnalyzer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -83,4 +84,11 @@ class TimingTest {
 
     @Test
     fun pdfExport500Records() = export(500)
+
+    /** Day 7 scalability step, emulator only: runs only with `-e pdf2000 true`, capped at 120 s. */
+    @Test(timeout = 120_000)
+    fun pdfExport2000Records() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("pdf2000") == "true")
+        export(2000)
+    }
 }
