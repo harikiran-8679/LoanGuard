@@ -1,0 +1,69 @@
+id	lang	kind	text
+n01	en	scam	Congrats! Your pre-approved loan of Rs 2,50,000 is ready. No CIBIL check, no documents. Pay Rs 1,499 processing fee to activate: upi pay to quickfund@ybl
+n02	en	scam	Instant cash in 5 minutes! Download our app from http://cash-now-loans.top/app.apk and get Rs 50000 today.
+n03	en	scam	Dear customer your KYC is pending. Update within 24 hrs or your loan account will be blocked. Click bit.ly/kyc-upd8 now
+n04	en	scam	Your loan is sanctioned. To release the amount please share the OTP you just received with our executive.
+n05	en	scam	Get a personal loan at 0% interest, approval guaranteed for everyone. Just pay a refundable insurance charge of Rs 2,000 first.
+n06	en	scam	Loan disbursal on hold. Transfer Rs 999 GST charge to account 50100XXXX123 to receive your Rs 75,000 within 1 hour.
+n07	en	scam	Hi sir, I am from loan department. Install the AnyDesk app so I can complete your loan form on your phone.
+n08	hi	scam	बधाई हो! आपका 3 लाख का लोन मंज़ूर हो गया है। बिना दस्तावेज़। लोन पाने के लिए 1500 रुपये फ़ाइल चार्ज जमा करें।
+n09	hi	scam	आपका KYC अपडेट नहीं है। 24 घंटे में इस लिंक पर जाकर अपडेट करें वरना खाता बंद हो जाएगा: http://kyc-sbi-update.xyz
+n10	hi	scam	तुरंत लोन पाएं, सिबिल की जरूरत नहीं। यह ऐप डाउनलोड करें: loanfast.click/apk
+n11	hi-Latn	scam	Aapka loan approve ho gaya hai. Bas 2000 rupay processing fee bhejiye aur paisa turant account mein aa jayega.
+n12	hi-Latn	scam	Sir aapke number par 5 lakh ka loan offer hai, koi document nahi chahiye. OTP batao toh abhi process kar dete hain.
+n13	te	scam	అభినందనలు! మీకు 2 లక్షల లోన్ మంజూరైంది. లోన్ పొందడానికి 1999 రూపాయల ప్రాసెసింగ్ ఫీజు చెల్లించండి.
+n14	te	scam	మీ KYC పూర్తి కాలేదు. ఈ లింక్‌లో వెంటనే అప్‌డేట్ చేయండి లేకపోతే మీ ఖాతా ఆగిపోతుంది: bit.ly/te-kyc
+n15	te-Latn	scam	Mee loan approve ayindi sir. 1500 rupees fee pampandi, ventane amount mee account loki vastundi.
+n16	te-Latn	scam	Documents avasaram ledu, CIBIL chudam. Ee app download cheyandi: http://easyloan-te.top/install.apk
+n17	en	scam	URGENT: Your credit limit of Rs 80,000 expires tonight. Verify your Aadhaar and PAN at sbi-loan-verify.in.net to claim.
+n18	en	scam	We need your UPI PIN to credit the loan amount to your account. Reply with the PIN to proceed.
+n19	en	threat	Pay your dues by 6 pm or we will send your photos to everyone in your contact list.
+n20	en	threat	You fraud. We have your contacts. Your family and office will know you are a thief by tonight.
+n21	en	threat	If you don't pay today we will file a police case and come to your house with goons.
+n22	en	threat	We will make your morphed nude photos viral on WhatsApp groups. Pay now.
+n23	en	threat	Last warning. Your boss and colleagues will get a message that you are a defaulter and a cheat.
+n24	hi	threat	आज पैसे नहीं दिए तो तुम्हारी फोटो सबको भेज देंगे, पूरे परिवार में बदनामी होगी।
+n25	hi	threat	तुम्हारे सारे कॉन्टैक्ट्स को बता देंगे कि तुम चोर हो। आज ही पैसे जमा करो।
+n26	hi	threat	पुलिस लेकर घर आएंगे, जेल भिजवा देंगे अगर शाम तक पेमेंट नहीं किया।
+n27	hi-Latn	threat	Aaj payment nahi kiya toh teri photo edit karke sab relatives ko bhej denge.
+n28	hi-Latn	threat	Tere ghar aa jayenge, tere maa baap ke saamne izzat utaar denge. Paisa de.
+n29	te	threat	ఈరోజు డబ్బు కట్టకపోతే మీ ఫోటోలను మీ కాంటాక్ట్‌లందరికీ పంపుతాం.
+n30	te	threat	నువ్వు దొంగవని మీ ఇంట్లో అందరికీ, ఆఫీసులో అందరికీ చెబుతాం.
+n31	te-Latn	threat	Ivala dabbulu kattakapothe nee photos andariki pampistham.
+n32	te-Latn	threat	Nee family ki, friends ki nuvvu fraud ani message pampistham. Ventane kattu.
+n33	en	threat	We know where you live. Our recovery team will visit and it will not be pleasant for you or your kids.
+n34	en	threat	Your number will be posted in groups as a fraud with your Aadhaar photo unless you clear the amount today.
+n35	hi	threat	तुम्हारी बेटी की फोटो गलत तरीके से इंटरनेट पर डाल देंगे, पैसे भेजो।
+n36	en	threat	Pay or die. We are watching you.
+b01	en	benign	Your EMI of Rs 4,320 for loan a/c XX4512 is due on 05-Jan. Please keep sufficient balance. - HDFC Bank
+b02	en	benign	123456 is your OTP for login. Do not share it with anyone. Bank staff will never ask for your OTP.
+b03	en	benign	Hey, can you lend me 500 till Friday? I'll return it when my salary comes.
+b04	en	benign	Reminder: your credit card bill of Rs 12,430 is due on 22 Dec. Ignore if already paid.
+b05	en	benign	Mom, I paid the electricity bill online. The receipt is in your email.
+b06	en	benign	Your loan application with Bajaj Finance is under review. We will update you in 2 working days.
+b07	en	benign	Did you see the news? RBI kept the repo rate unchanged today.
+b08	en	benign	Thanks for the photos from the wedding! Sending them to the family group now.
+b09	en	benign	Meeting moved to 4 pm. Please share your contact list for the event invites by tomorrow.
+b10	en	benign	Your order has been shipped and will be delivered tomorrow. Track it in the app.
+b11	en	benign	I'm worried about the loan app harassment my cousin faced. Is there a helpline? I heard 1930 works.
+b12	en	benign	Your FD of Rs 1,00,000 matures on 15 Jan. Visit the branch or use net banking to renew.
+b13	hi	benign	बेटा, कल घर आ जाना, खाना साथ में खाएंगे।
+b14	hi	benign	आपकी EMI 5 जनवरी को देय है। कृपया खाते में पर्याप्त राशि रखें। - SBI
+b15	hi	benign	भैया, मैंने आपके खाते में 2000 रुपये भेज दिए हैं, देख लेना।
+b16	hi	benign	पुलिस भर्ती परीक्षा का रिजल्ट आज आएगा, तुमने चेक किया?
+b17	hi-Latn	benign	Bhai kal cricket khelne chalega? Shaam 5 baje ground pe milte hain.
+b18	hi-Latn	benign	Maine loan ke liye bank mein apply kiya hai, manager ne bola 1 hafte mein ho jayega.
+b19	hi-Latn	benign	Photo bhej de yaar, sab family wale maang rahe hain.
+b20	te	benign	రేపు ఉదయం 10 గంటలకు ఆఫీసులో మీటింగ్ ఉంది, తప్పకుండా రండి.
+b21	te	benign	మీ లోన్ EMI 5వ తేదీన చెల్లించాలి. ఖాతాలో తగినంత బ్యాలెన్స్ ఉంచండి.
+b22	te	benign	అమ్మా, నేను ఇంటికి వస్తున్నాను. ఫోటోలు తర్వాత పంపుతాను.
+b23	te-Latn	benign	Repu cinema ki veldama? Tickets nenu book chestha.
+b24	te-Latn	benign	Bank lo loan gurinchi adiganu, documents ivvali annaru.
+b25	en	benign	Your Aadhaar-linked mobile number was updated successfully. If this wasn't you, visit the nearest Aadhaar centre.
+b26	en	benign	Police verification for your passport is scheduled for Monday. Keep your documents ready.
+b27	en	benign	Download the official IRCTC app from the Play Store to book tickets faster.
+b28	en	benign	Your loan of Rs 20,000 has been fully repaid. Thank you for banking with us. - Axis Bank
+b29	en	benign	Friendly reminder: the society maintenance of Rs 2,500 is due this week.
+b30	hi	benign	आपका लोन बंद हो गया है। NOC आपके ईमेल पर भेज दिया गया है।
+b31	en	benign	I'll send you the photos of the flat. The owner wants the deposit by Monday.
+b32	te	benign	నా స్నేహితుడు లోన్ యాప్ వేధింపుల గురించి ఫిర్యాదు చేశాడు. 1930కి కాల్ చేశాడు.

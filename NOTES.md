@@ -915,3 +915,14 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   bans the word "tamper-proof" in all strings, even negated. Gate: 177 JVM tests, 0 failed (2 skipped benchmarks).
 - NOT RUN: export on the vivo; API 26-28 share route on a device; dialog clipping at large font (O5).
 - Tag `stable-d7-json` on `day7` merge commit fda824a. Debug APK 57606591 bytes (`builds/LoanGuard-stable-d7-json.apk`), 177 JVM tests.
+
+## O3: detection review (branch `day7-detect`)
+- New set `app/src/test/resources/eval/day7_new.tsv`: 68 messages written on Day 7 by the team (synthetic), before
+  any rule change: 18 scam (Link Guard), 18 threat (Threat Shield), 32 benign; en, hi, hi-Latn, te, te-Latn.
+  Newly written, then used for fixes; not independent accuracy.
+- Before any fix (`docs/day7_new_before.txt`): scam caught by Link Guard 14/18; threats caught by Threat Shield
+  14/18; benign false alarms Link Guard 0/32, Threat Shield 0/32.
+  Misses: n07 (asks to install a screen-sharing app), n15 (Romanised Telugu fee request), n17 (brand name inside a
+  look-alike domain with no scheme, asks for Aadhaar and PAN), n18 (asks for the UPI PIN), n23 (boss and colleagues
+  told "defaulter"), n33 (we know where you live, visit, your kids), n35 (Hindi: daughter's photo on the internet),
+  n36 ("pay or die").
