@@ -798,3 +798,7 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - Overnight battery steps written into `tools/DEVICE_CHECKLIST.md`. No battery result is claimed.
 - NOT RUN: `tools/measure.sh` on the vivo; the release APK on any device (that is part of the final checks);
   battery test.
+- Tag `stable-d7-release` on `day7` merge commit c7c01af. Debug APK 57,587,391 bytes
+  (`builds/LoanGuard-stable-d7-release.apk`), release APK 23,180,876 bytes
+  (`builds/LoanGuard-stable-d7-release-release.apk`), 163 JVM tests (161 run + 2 benchmark tests skipped unless
+  `-Plg.bench=true`).
