@@ -452,3 +452,24 @@ Work is on branch `day5`; tag `before-day5`. Stabilisation only.
 - The damage-confirmation timer also compares two clock times. A clock moved backwards could delay setting a damaged
   file aside. Seen while reading the code, not changed.
 
+
+---
+
+# Day 6
+
+Work is on branch `day6`, created from `main` after `day5` was merged. Prompt files are not committed.
+
+## Phase 0: baseline
+- No uncommitted or unmerged fixes from the physical-device testing were found (working tree clean on `day5`).
+- The 12 benign WhatsApp notifications are recorded as a **user-reported physical-device result** (not independently
+  reproduced) in `tools/DEVICE_CHECKLIST.md` and `app/src/test/resources/regression/benign_notifications_12.tsv`.
+  `BenignNotifications12Test` runs them through `ChatCapture.threats` (the function the notification service uses),
+  shaped as WhatsApp chat messages, at 14:00 and 22:00: none stored. Only #8 had a hit ("police complaint",
+  legal), below the threat threshold. No detection rule was changed.
+- Gate on `day5` (4b8ccac): 112 tests, 0 failed, 0 skipped; lint 0 errors, 25 warnings (`:app`). Merged manifests
+  of both modules, debug and release: INTERNET 0, ACCESS_NETWORK_STATE 0, CAMERA 0, storage/media 0;
+  `QUERY_ALL_PACKAGES` and `allowBackup="false"` present in the app.
+
+| Tag | Commit | Debug APK (bytes) | Tests |
+|---|---|---|---|
+| stable-day5 | 2b48a46 | 13,096,354 | 112 |
