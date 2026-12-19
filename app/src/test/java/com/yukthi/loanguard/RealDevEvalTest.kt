@@ -9,7 +9,7 @@ import org.junit.Test
 import java.io.File
 
 /** Just enough JSON for the data file, so no library is needed. */
-private class Json(private val s: String) {
+internal class DevJson(private val s: String) {
     private var i = 0
 
     fun value(): Any? {
@@ -101,7 +101,7 @@ class RealDevEvalTest {
 
     private fun cases(): List<Case> {
         val text = javaClass.getResource("/eval/real_dev60.json")!!.readText(Charsets.UTF_8)
-        val root = Json(text).value() as Map<*, *>
+        val root = DevJson(text).value() as Map<*, *>
         return (root["cases"] as List<*>).map {
             val c = it as Map<*, *>
             fun f(name: String) = c[name] as String

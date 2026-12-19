@@ -1175,3 +1175,26 @@ another installer was "Be careful"; no `INSTALLER_UNKNOWN`/`INSTALLER_OTHER` fin
   COMBO_PATTERN 20, draw-over 10, install-apps 10, INSTALLER_UNKNOWN 0). With nothing allowed: before HIGH 65, after
   **CAREFUL ("Be careful") 45** (the 20 points for the installer alone are gone). The demo script expects HIGH: it
   stays HIGH only after contacts and SMS are allowed in DemoLoan. No weight was changed to keep it HIGH.
+
+## detection-frozen-v3 (A4, after Phases A and C)
+
+- Tag `detection-frozen-v3` on `day8` (the commit that adds this section). `detection-frozen` and `detection-frozen-v2`
+  stay as history. Detection files changed since v2: ThreatClassifier.kt (A1), LinkAnalyzer.kt (A2),
+  AppRiskScorer.kt (C). No new core detection file (the URL parser `UrlParts` is inside LinkAnalyzer.kt).
+- SHA-256 of the concatenation, in this order, of `app/src/main/java/com/yukthi/loanguard/core/` AdvanceFee.kt,
+  AppRiskScorer.kt, ChatCapture.kt, IndicSignals.kt, KnownLenders.kt, LinkAnalyzer.kt, Models.kt, RbiDirectory.kt,
+  ThreatClassifier.kt, Warnings.kt (90,777 bytes):
+  `a0a79b7c0da2887926add83ea5442125f4e9d5d44155997b527a5b15a8fa6297`
+- Per file: AdvanceFee 8dd67a07..., AppRiskScorer 94ae7675..., ChatCapture e29942d2..., IndicSignals 534e3650...,
+  KnownLenders 735af54c..., LinkAnalyzer c65dd858..., Models 587e2d90..., RbiDirectory caf8de1a..., ThreatClassifier
+  846314d7..., Warnings 48611dbc... Directory data `rbi_dla.csv` `219bc09c...` (unchanged).
+- Not part of the detection hash, recorded for reference (they decide what may be analysed, not the result):
+  OcrQuality.kt `53a949e7...`, OcrPreview.kt `f1a83b04...` (A3 changed OcrPreview).
+- **The Holdout_40 evaluation must be scored against `detection-frozen-v3`.** Nobody opened, searched or scored the
+  holdout. All development-set numbers are on sets the rules were tuned on.
+- Output dump: `DetectionDumpTest` writes `app/build/detection-outputs.txt` (outputs only, no message text: set, id,
+  Link Guard level, score and finding codes, threat decision, score and categories; plus 24 made-up Device Scan apps).
+  At v3 it has 679 lines: real_dev60 60, Day-3 dev 180, Day 7 new 68, Day 8 pairs 80, benign12 12, OCR fixture texts
+  255, scan 24; copied to `builds/detection-outputs-v3.txt` (git-ignored). The final gate diffs against it. The dump
+  reads only the named development files; while writing it, a guard showed that a path whose name contains "holdout"
+  exists under `app/src/test/resources`. It was not opened, listed or read; the dump skips any such path.
