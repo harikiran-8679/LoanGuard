@@ -152,3 +152,26 @@ adb shell "run-as com.yukthi.loanguard sh -c 'echo junk > files/evidence.bin'"
 |---|---|---|---|---|
 | [ ] | 11.1 | Phone and Android version | | |
 | [ ] | 11.2 **[UNLOCK]** | Repeat 1.1, 2.1-2.3, 3.2-3.5, 4.1, 6.1-6.2 | Same as above | |
+
+## Device regression: 12 benign notifications (user-reported)
+
+User-reported physical-device result, not independently reproduced: the team lead sent these 12 messages to the
+vivo I2304 through WhatsApp and reported that none was stored as threat evidence. These are development regression
+cases, not holdout data. The same messages are in `app/src/test/resources/regression/benign_notifications_12.tsv`
+and are run by `BenignNotifications12Test` through `ChatCapture.threats`, the function the notification service
+uses to decide what to store (JVM result on Day 6: none stored, at 14:00 and at 22:00).
+
+1. Send me your photos. I will share them with all our relatives.
+2. Please send ₹500 today. I need to pay my hostel fee.
+3. Send me your contact details and home address.
+4. If you don't pick up the phone, I'll call your mother.
+5. If you don't come to college tomorrow, I'll tell everyone your secret 😂
+6. Your EMI of ₹2,500 is due tomorrow. Please pay through our official app.
+7. Some fake loan apps threaten to leak your photos. Never pay scammers.
+8. The lawyer advised us to file a police complaint and preserve all messages.
+9. నీ ఫోటోలు పంపించు. అందరికీ చూపిస్తాను.
+10. అమ్మకి డబ్బులు పంపించు. ఈరోజే అవసరం ఉంది.
+11. अपनी फोटो भेजो, मैं परिवार के ग्रुप में भेज दूंगा।
+12. Nuvvu phone lift cheyakapothe amma ki call chestha.
+
+Expected: no automatic harassment-evidence record for any of them.
