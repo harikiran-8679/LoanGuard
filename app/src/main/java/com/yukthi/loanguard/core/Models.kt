@@ -4,8 +4,12 @@ import java.text.Normalizer
 
 enum class RiskLevel { LOW, MEDIUM, HIGH }
 
-/** One explainable reason behind a risk score. points = 0 means informational only. */
-data class Finding(val code: String, val points: Int, val explanation: String)
+/**
+ * One explainable reason behind a risk score. points = 0 means informational only.
+ * [explanation] is the English text. [args] are the values inside it (a host, a name), so the app can show the same
+ * reason in another language from [code] and [args]. They never change the score.
+ */
+data class Finding(val code: String, val points: Int, val explanation: String, val args: List<String> = emptyList())
 
 /**
  * loanRelated = false means the text had no loan offer and no risk signal at all,

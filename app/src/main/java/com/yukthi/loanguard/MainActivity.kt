@@ -1,5 +1,6 @@
 package com.yukthi.loanguard
 
+import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -36,6 +37,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -55,13 +58,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.AppRiskScorer
-import com.yukthi.loanguard.core.Access
 import com.yukthi.loanguard.core.AppVerdict
-import com.yukthi.loanguard.core.Exposure
 import com.yukthi.loanguard.core.LinkAnalyzer
 import com.yukthi.loanguard.core.CheckView
 import com.yukthi.loanguard.core.DIRECTORY_SNAPSHOT_DATE
@@ -74,6 +78,10 @@ import com.yukthi.loanguard.ui.theme.riskBg
 import com.yukthi.loanguard.ui.theme.riskFg
 
 class MainActivity : FragmentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
     // Text shared from WhatsApp, SMS or a browser, waiting to be put into Link Guard.
     private var shared by mutableStateOf<String?>(null)
     // An image shared from the gallery or a chat app, waiting to be read. Only its address is held.
@@ -223,14 +231,54 @@ fun Header() {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            "LoanGuard",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Pill("Works offline  \u00B7  nothing leaves this phone")
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f)
+            )
+            LanguageButton()
+        }
+        Pill(stringResource(R.string.header_offline))
     }
+}
+
+/** Each language is always shown in its own script. */
+@Composable
+fun LanguageButton() {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    val names = mapOf(
+        "en" to stringResource(R.string.language_english),
+        "hi" to stringResource(R.string.language_hindi),
+        "te" to stringResource(R.string.language_telugu)
+    )
+    val current = remember { AppLanguage.current(context) }
+    Box {
+        TextButton(onClick = { open = true }) { Text(names[current] ?: names.getValue("en")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for ((tag, name) in names) {
+                DropdownMenuItem(
+                    text = { Text(name, fontWeight = if (tag == current) FontWeight.SemiBold else FontWeight.Normal) },
+                    onClick = {
+                        open = false
+                        if (tag != current) {
+                            AppLanguage.set(context, tag)
+                            context.findActivityOrNull()?.recreate()
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivityOrNull(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivityOrNull()
+    else -> null
 }
 
 @Composable
@@ -248,9 +296,9 @@ fun Pill(text: String) {
 fun BottomTabs(selected: Int, onSelect: (Int) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TabPill("Link Guard", selected == 0, { onSelect(0) }, Modifier.weight(1f))
-            TabPill("Device Scan", selected == 1, { onSelect(1) }, Modifier.weight(1f))
-            TabPill("Evidence", selected == 2, { onSelect(2) }, Modifier.weight(1f))
+            TabPill(stringResource(R.string.tab_link_guard), selected == 0, { onSelect(0) }, Modifier.weight(1f))
+            TabPill(stringResource(R.string.tab_device_scan), selected == 1, { onSelect(1) }, Modifier.weight(1f))
+            TabPill(stringResource(R.string.tab_evidence), selected == 2, { onSelect(2) }, Modifier.weight(1f))
         }
     }
 }
@@ -289,12 +337,12 @@ fun LinkGuardScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            "Got a loan offer? Check it first.",
+            stringResource(R.string.lg_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold
         )
         Text(
-            "Paste or share the message. It is read as text on this phone. Nothing is opened or sent.",
+            stringResource(R.string.lg_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -303,20 +351,20 @@ fun LinkGuardScreen(
             onValueChange = onText,
             modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp, max = 280.dp),
             shape = RoundedCornerShape(16.dp),
-            placeholder = { Text("Paste message or link here") }
+            placeholder = { Text(stringResource(R.string.lg_placeholder)) }
         )
         Button(
             onClick = onCheck,
             enabled = text.isNotBlank(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(14.dp)
-        ) { Text("Check", fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.lg_check), fontWeight = FontWeight.SemiBold) }
         if (text.isNotBlank() || result != null) {
-            TextButton(onClick = onClear) { Text("Clear") }
+            TextButton(onClick = onClear) { Text(stringResource(R.string.lg_clear)) }
         }
         if (truncated) {
             Text(
-                "Only the first 20,000 characters were checked.",
+                stringResource(R.string.lg_truncated),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -324,7 +372,7 @@ fun LinkGuardScreen(
         // A verdict is shown only for the exact text it was made from.
         val r = result
         if (view == CheckView.STALE) {
-            Text("Press Check to update", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.lg_stale), style = MaterialTheme.typography.bodyMedium)
         } else if (r != null) {
             if (r.loanRelated) ResultCard(r) else NotLoanCard()
             if (r.level == RiskLevel.HIGH && checked != null) {
@@ -343,6 +391,7 @@ fun LinkGuardScreen(
 @Composable
 fun SaveAsEvidence(message: String) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var status by remember(message) { mutableStateOf<String?>(null) }
     OutlinedButton(
@@ -351,12 +400,12 @@ fun SaveAsEvidence(message: String) {
                 val result = withContext(Dispatchers.IO) {
                     EvidenceRepository.addThreat(context, LINK_GUARD_SOURCE, message, System.currentTimeMillis())
                 }
-                status = saveResultText(result)
+                status = res.getString(Localized.saveResultRes(result))
             }
         },
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         shape = RoundedCornerShape(14.dp)
-    ) { Text("Save as evidence") }
+    ) { Text(stringResource(R.string.lg_save_evidence)) }
     status?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -380,9 +429,9 @@ fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("Scan this phone", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.scan_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "Looks only at the app list, where each app came from, and its permissions. Never app contents.",
+                        stringResource(R.string.scan_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -408,11 +457,11 @@ fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
                                 scanning = false
                             }
                         }
-                    ) { Text(if (scanning) "Scanning..." else "Scan", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(stringResource(if (scanning) R.string.scan_scanning else R.string.scan_button), fontWeight = FontWeight.SemiBold) }
                     if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth())
                     val message = when {
-                        failed -> "Could not scan this phone. Try again."
-                        reports?.none { it.result.score > 0 } == true -> "No risky loan apps found. This is not a guarantee."
+                        failed -> stringResource(R.string.scan_failed)
+                        reports?.none { it.result.score > 0 } == true -> stringResource(R.string.scan_none)
                         else -> null
                     }
                     message?.let {
@@ -432,24 +481,20 @@ fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
 fun DirectoryNote(rbi: DirectoryLoad) {
     val count = rbi.directory?.entries?.size
     Text(
-        if (count == null) "RBI directory could not be loaded"
-        else "RBI directory snapshot: $count apps (downloaded $DIRECTORY_SNAPSHOT_DATE)",
+        if (count == null) stringResource(R.string.directory_failed)
+        else pluralStringResource(R.plurals.directory_snapshot, count, count, DIRECTORY_SNAPSHOT_DATE),
         style = MaterialTheme.typography.bodySmall,
         color = if (count == null) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
 
+/** English level words, kept for the PDF, which stays in English. */
 fun levelWord(level: RiskLevel): String = when (level) {
     RiskLevel.HIGH -> "High risk"
     RiskLevel.MEDIUM -> "Be careful"
     RiskLevel.LOW -> "Low risk"
 }
 
-fun levelAdvice(level: RiskLevel): String = when (level) {
-    RiskLevel.HIGH -> "Do not pay any fee, install the app, or share an OTP or your contacts."
-    RiskLevel.MEDIUM -> "Be careful. Confirm the lender in RBI's directory before you go further."
-    RiskLevel.LOW -> "No strong red flags, but this is not a guarantee. Confirm the lender in RBI's directory before sharing documents."
-}
 
 @Composable
 fun ResultCard(result: RiskResult) {
@@ -461,20 +506,23 @@ fun ResultCard(result: RiskResult) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(levelWord(result.level), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = fg)
-            Text("${result.score} / 100", style = MaterialTheme.typography.titleMedium, color = fg)
+            Text(stringResource(Localized.levelRes(result.level)), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = fg)
+            Text(stringResource(R.string.score_out_of, result.score), style = MaterialTheme.typography.titleMedium, color = fg)
         }
         ScoreBar(result.score / 100f, fg)
-        Text(levelAdvice(result.level), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(Localized.adviceRes(result.level)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         for (f in shown) {
-            FindingRow(f.explanation, if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
+            FindingRow(Localized.finding(resources(), f), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
         }
         if (result.findings.size > 3) {
             TextButton(onClick = { expanded = !expanded }) {
-                Text(if (expanded) "Show fewer" else "Show all ${result.findings.size} reasons")
+                Text(
+                    if (expanded) stringResource(R.string.lg_show_fewer)
+                    else pluralStringResource(R.plurals.lg_show_all_reasons, result.findings.size, result.findings.size)
+                )
             }
         }
-        Text("Signals, not a verdict.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.lg_signals_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -484,9 +532,9 @@ fun NotLoanCard() {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Not a loan message", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.lg_not_loan_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "No loan offer or financial risk signals were found in this message.",
+            stringResource(R.string.lg_not_loan_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -529,8 +577,8 @@ fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
             }
             Box(Modifier.clip(RoundedCornerShape(50)).background(pill).padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text(
-                    if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) "Review permissions"
-                    else "${levelWord(r.result.level)} \u00B7 ${r.result.score}",
+                    if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) stringResource(R.string.scan_review_permissions)
+                    else stringResource(R.string.level_with_score, stringResource(Localized.levelRes(r.result.level)), r.result.score),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) MaterialTheme.colorScheme.onSurfaceVariant
                     else riskFg(r.result.level)
@@ -539,35 +587,36 @@ fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
         }
         Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (r.indicators.isNotEmpty()) {
-            CardHeading("Warning signs")
+            CardHeading(stringResource(R.string.scan_warning_signs))
             for (f in r.indicators) {
+                val line = Localized.finding(resources(), f)
                 FindingRow(
-                    if (f.points > 0) "${f.explanation} (+${f.points})" else f.explanation,
+                    if (f.points > 0) stringResource(R.string.points_suffix, line, f.points) else line,
                     if (f.points > 0) accent else MaterialTheme.colorScheme.outline, small = true
                 )
             }
         }
         if (r.exposure.isNotEmpty()) {
-            CardHeading("What it can access")
+            CardHeading(stringResource(R.string.scan_what_access))
             for (e in r.exposure) {
-                FindingRow(exposureLine(e), if (e.points > 0) accent else MaterialTheme.colorScheme.outline, small = true)
+                val line = Localized.exposure(resources(), e)
+                FindingRow(if (e.points > 0) stringResource(R.string.points_suffix, line, e.points) else line, if (e.points > 0) accent else MaterialTheme.colorScheme.outline, small = true)
             }
         }
-        r.identityNote?.let {
-            CardHeading("RBI directory")
+        Localized.identity(resources(), r)?.let {
+            CardHeading(stringResource(R.string.scan_rbi_directory))
             FindingRow(it, MaterialTheme.colorScheme.outline, small = true)
         }
         if (r.result.score > 0 || r.verdict == AppVerdict.REVIEW_PERMISSIONS) {
             val context = LocalContext.current
-            var message by remember { mutableStateOf<String?>(null) }
+            var failed by remember { mutableStateOf(false) }
             TextButton(onClick = {
-                val opened = openFirstScreen(
+                failed = !openFirstScreen(
                     context,
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", r.app.packageName, null))
                 )
-                message = if (opened) null else "Open the phone's Settings, then Apps, to review it."
-            }) { Text("Review app") }
-            message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }) { Text(stringResource(R.string.scan_review_app)) }
+            if (failed) Text(stringResource(R.string.scan_review_failed), style = MaterialTheme.typography.bodySmall)
         }
         if (r.verdict == AppVerdict.HIGH) ProtectionModeButton(rbi.directory, onEvidence, r.app)
     }
@@ -581,13 +630,4 @@ private fun CardHeading(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 4.dp)
     )
-}
-
-private fun exposureLine(e: Exposure): String {
-    val line = when (e.access) {
-        Access.ALLOWED -> "Allowed: ${e.what}."
-        Access.ASKED_ONLY -> "Asked for, not allowed now: ${e.what}."
-        Access.SPECIAL -> "Asks to ${e.what}. Check in Settings if it is on."
-    }
-    return if (e.points > 0) "$line (+${e.points})" else line
 }

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LoanGuard</string>
+    <string name="app_name" translatable="false">LoanGuard</string>
 
     <!-- Protection Mode: entry points -->
     <string name="protect_card_title">Installed a suspicious loan app?</string>
@@ -130,4 +130,264 @@
     <string name="ocr_error_too_large">This image is too large to read on this phone. Crop it or try a smaller screenshot.</string>
     <string name="ocr_error_timeout">Reading took too long and was stopped. Try again, or crop the image.</string>
     <string name="ocr_error_engine">The text could not be read. Try again.</string>
+    <!-- Shell -->
+    <string name="header_offline">Works offline  ·  nothing leaves this phone</string>
+    <string name="tab_link_guard">Link Guard</string>
+    <string name="tab_device_scan">Device Scan</string>
+    <string name="tab_evidence">Evidence</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_hindi" translatable="false">हिन्दी</string>
+    <string name="language_telugu" translatable="false">తెలుగు</string>
+    <string name="points_suffix" translatable="false">%1$s (+%2$d)</string>
+    <string name="score_out_of" translatable="false">%1$d / 100</string>
+    <string name="level_with_score" translatable="false">%1$s · %2$d</string>
+
+    <!-- Link Guard -->
+    <string name="lg_title">Got a loan offer? Check it first.</string>
+    <string name="lg_body">Paste or share the message. It is read as text on this phone. Nothing is opened or sent.</string>
+    <string name="lg_placeholder">Paste message or link here</string>
+    <string name="lg_check">Check</string>
+    <string name="lg_clear">Clear</string>
+    <string name="lg_truncated">Only the first 20,000 characters were checked.</string>
+    <string name="lg_stale">Press Check to update</string>
+    <string name="lg_save_evidence">Save as evidence</string>
+    <string name="lg_not_loan_title">Not a loan message</string>
+    <string name="lg_not_loan_body">No loan offer or financial risk signals were found in this message.</string>
+    <string name="lg_show_fewer">Show fewer</string>
+    <plurals name="lg_show_all_reasons">
+        <item quantity="one">Show %d reason</item>
+        <item quantity="other">Show all %d reasons</item>
+    </plurals>
+    <string name="lg_signals_note">Signals, not a verdict.</string>
+    <string name="directory_failed">RBI directory could not be loaded</string>
+    <plurals name="directory_snapshot">
+        <item quantity="one">RBI directory snapshot: %1$d app (downloaded %2$s)</item>
+        <item quantity="other">RBI directory snapshot: %1$d apps (downloaded %2$s)</item>
+    </plurals>
+
+    <!-- Risk levels -->
+    <string name="level_high">High risk</string>
+    <string name="level_medium">Be careful</string>
+    <string name="level_low">Low risk</string>
+    <string name="advice_high">Do not pay any fee, install the app, or share an OTP or your contacts.</string>
+    <string name="advice_medium">Be careful. Confirm the lender in RBI\'s directory before you go further.</string>
+    <string name="advice_low">No strong red flags, but this is not a guarantee. Confirm the lender in RBI\'s directory before sharing documents.</string>
+
+    <!-- Link Guard findings (codes from core/LinkAnalyzer) -->
+    <string name="finding_advance_fee">Asks for a fee or payment before the loan is paid out. This is the most common loan scam pattern.</string>
+    <string name="finding_otp_request">Asks you to share an OTP. A genuine lender never needs your OTP in a message.</string>
+    <string name="finding_rbi_approved_claim">Claims an app is \"RBI approved\". RBI does not approve or certify apps, so this claim is a red flag. Check the lender in RBI\'s public directory instead.</string>
+    <string name="finding_rbi_regulated_claim">Says it is RBI regulated or registered. Anyone can write that. Look up the lender in RBI\'s public directory.</string>
+    <string name="finding_contact_access">Talks about getting access to your contacts or gallery. Legitimate lenders do not need them.</string>
+    <string name="finding_no_docs">Promises a loan with no documents or credit check, a common hook for predatory apps.</string>
+    <string name="finding_instant_hook">Uses instant-cash wording typical of predatory loan ads.</string>
+    <string name="finding_kyc_phish">Mentions KYC update or expiry, a common phishing hook.</string>
+    <string name="finding_urgency">Creates artificial urgency to rush your decision.</string>
+    <string name="finding_apk_file_mention">The message tells you to download or install an APK file. Genuine lenders use the Play Store or their official site, not APK files sent in messages.</string>
+    <string name="finding_combo_fee_apk">Asking for money AND pushing an APK install in the same message is a strong scam signature.</string>
+    <string name="finding_combo_fee_link">Asking for money AND sending a link that hides where it goes is a strong scam signature.</string>
+    <string name="finding_directory_name_match">Name matches: \"%1$s\" appears in the bundled RBI directory (%2$s). A match does not mean it is safe. Fake apps copy real names, so only trust it if the link goes to that lender\'s official page or store listing.</string>
+    <string name="finding_directory_name_match_several">Name matches several lenders: \"%1$s\" appears in the bundled RBI directory (%2$s). A match does not mean it is safe. Fake apps copy real names, so only trust it if the link goes to that lender\'s official page or store listing.</string>
+    <string name="finding_known_lender_named">Names %1$s. LoanGuard cannot verify who actually sent this message. Contact the lender through its official app, website or branch.</string>
+    <string name="finding_named_app_not_in_directory">The app \"%1$s\" is not in the bundled RBI directory snapshot. This is a signal, not proof.</string>
+    <string name="finding_no_lender_named">Offers a loan but names no bank, NBFC or app, so it cannot be checked against RBI\'s directory. A genuine offer names the regulated lender behind it.</string>
+    <string name="finding_lender_unverifiable">Mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI\'s directory. Ask who exactly the lender is.</string>
+    <string name="finding_approval_link_unnamed">Says money is approved or credited and pushes a link, but names no lender.</string>
+    <string name="finding_kyc_link_unnamed">Talks about KYC and pushes a link, but names no bank or lender. Do not enter details there.</string>
+    <string name="finding_plain_http">Link \"%1$s\" uses plain http, so the connection is not encrypted.</string>
+    <string name="finding_apk_link">Link downloads an APK file directly. Apps installed this way skip Play Store checks, and many illegal loan apps spread like this.</string>
+    <string name="finding_short_link">Link uses a URL shortener (%1$s), which hides the real destination.</string>
+    <string name="finding_ip_host">Link points to a raw IP address (%1$s) instead of a normal website name.</string>
+    <string name="finding_odd_tld">Link ends in .%1$s, an ending often used by throwaway scam sites.</string>
+
+    <!-- Device Scan findings (codes from core/AppRiskScorer) -->
+    <string name="finding_outside_store">Not installed from a trusted app store (installer: %1$s). Sideloaded apps skip store review.</string>
+    <string name="finding_outside_store_unknown">Not installed from a trusted app store (installer: an unknown source). Sideloaded apps skip store review.</string>
+    <string name="finding_loan_like">The name suggests a lending or cash-advance app.</string>
+    <string name="finding_combo_pattern">A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases.</string>
+    <string name="finding_not_in_directory">Not found in the bundled RBI directory snapshot. This is a signal, not proof.</string>
+    <string name="finding_in_directory_package">Package ID matches an app in the RBI directory snapshot (%1$s). A match does not mean the app is safe.</string>
+    <string name="finding_in_directory_name">Name matches the RBI directory snapshot, package differs or unknown (%1$s).%2$s A match does not mean the app is safe.</string>
+    <string name="finding_name_match_several_lenders">Name matches several lenders in the RBI directory snapshot (%1$s).%2$s A match does not mean the app is safe.</string>
+    <string name="finding_name_copy_different_package">Name matches %1$s in the RBI directory, but the package ID differs (%2$s). It may be an imitation.</string>
+    <string name="finding_perm_read_contacts">Can read your contacts.</string>
+    <string name="finding_perm_read_sms">Can read your SMS.</string>
+    <string name="finding_perm_receive_sms">Can receive your SMS.</string>
+    <string name="finding_perm_read_call_log">Can read your call log.</string>
+    <string name="finding_perm_read_media_images">Can read your photos.</string>
+    <string name="finding_perm_read_external_storage">Can read files and photos on the phone.</string>
+    <string name="finding_perm_access_fine_location">Can see your precise location.</string>
+    <string name="finding_perm_record_audio">Can record audio.</string>
+    <string name="finding_req_system_alert_window">Asks for the ability to draw over other apps.</string>
+    <string name="finding_req_request_install_packages">Asks for the ability to install other apps.</string>
+    <string name="dir_lender">lender: %1$s</string>
+    <string name="dir_lenders">lenders: %1$s</string>
+    <string name="dir_package_unknown">" The directory lists no package ID here: package unknown."</string>
+
+    <!-- Device Scan -->
+    <string name="scan_title">Scan this phone</string>
+    <string name="scan_body">Looks only at the app list, where each app came from, and its permissions. Never app contents.</string>
+    <string name="scan_button">Scan</string>
+    <string name="scan_scanning">Scanning…</string>
+    <string name="scan_failed">Could not scan this phone. Try again.</string>
+    <string name="scan_none">No risky loan apps found. This is not a guarantee.</string>
+    <string name="scan_review_permissions">Review permissions</string>
+    <string name="scan_warning_signs">Warning signs</string>
+    <string name="scan_what_access">What it can access</string>
+    <string name="scan_rbi_directory">RBI directory</string>
+    <string name="scan_review_app">Review app</string>
+    <string name="scan_review_failed">Open the phone\'s Settings, then Apps, to review it.</string>
+    <string name="identity_package_match">Package ID matches an app in the RBI directory snapshot (%1$s). A match does not mean the app is safe.</string>
+    <string name="identity_name_different_package">Name matches an entry (%1$s). The package ID does not match.</string>
+    <string name="identity_not_found">No entry with this package ID or name in the bundled RBI directory snapshot.</string>
+    <string name="identity_several_lenders">Name matches several lenders in the RBI directory snapshot (%1$s).%2$s A match does not mean the app is safe.</string>
+    <string name="identity_name_differs_or_unknown">Name matches the RBI directory snapshot, package differs or unknown (%1$s).%2$s A match does not mean the app is safe.</string>
+    <string name="identity_unavailable">The RBI directory could not be loaded, so this app was not looked up.</string>
+    <string name="exposure_allowed_read_contacts">Allowed: read your contacts.</string>
+    <string name="exposure_allowed_read_sms">Allowed: read your SMS.</string>
+    <string name="exposure_allowed_receive_sms">Allowed: receive your SMS.</string>
+    <string name="exposure_allowed_read_call_log">Allowed: read your call log.</string>
+    <string name="exposure_allowed_read_media_images">Allowed: read your photos.</string>
+    <string name="exposure_allowed_read_external_storage">Allowed: read files and photos on the phone.</string>
+    <string name="exposure_allowed_access_fine_location">Allowed: see your precise location.</string>
+    <string name="exposure_allowed_record_audio">Allowed: record audio.</string>
+    <string name="exposure_asked_read_contacts">Asked for, not allowed now: read your contacts.</string>
+    <string name="exposure_asked_read_sms">Asked for, not allowed now: read your SMS.</string>
+    <string name="exposure_asked_receive_sms">Asked for, not allowed now: receive your SMS.</string>
+    <string name="exposure_asked_read_call_log">Asked for, not allowed now: read your call log.</string>
+    <string name="exposure_asked_read_media_images">Asked for, not allowed now: read your photos.</string>
+    <string name="exposure_asked_read_external_storage">Asked for, not allowed now: read files and photos on the phone.</string>
+    <string name="exposure_asked_access_fine_location">Asked for, not allowed now: see your precise location.</string>
+    <string name="exposure_asked_record_audio">Asked for, not allowed now: record audio.</string>
+    <string name="exposure_special_system_alert_window">Asks to draw over other apps. Check in Settings if it is on.</string>
+    <string name="exposure_special_request_install_packages">Asks to install other apps. Check in Settings if it is on.</string>
+
+    <!-- What to do now -->
+    <string name="wtd_button">What to do now</string>
+    <string name="wtd_close">Close</string>
+    <string name="wtd_title">What to do now</string>
+    <string name="wtd_body">Tick what happened. Nothing you tick is saved.</string>
+    <string name="wtd_open_app_settings">Open app settings</string>
+    <string name="wtd_app_settings_failed">Open the phone\'s Settings, then Apps.</string>
+    <string name="wtd_go_evidence">Go to Evidence</string>
+    <string name="wtd_footer">Guidance, not legal advice. These steps can help; they cannot undo a payment.</string>
+    <string name="situation_paid_fee">I paid a fee</string>
+    <string name="situation_shared_secret">I shared an OTP or PIN</string>
+    <string name="situation_installed_app">I installed an APK or loan app</string>
+    <string name="situation_threatened">I am getting threats</string>
+    <string name="situation_gave_permissions">I gave app permissions</string>
+    <string name="step_stop_paying">Stop paying. Do not send more money, even if they say it will release the loan or return the fee.</string>
+    <string name="step_bank">Call your bank on the number printed on your card or on its official site, and ask it to block the card or transaction.</string>
+    <string name="step_report">Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in.</string>
+    <string name="step_change_pin">Change your banking PIN and passwords using your bank\'s official app or site.</string>
+    <string name="step_no_more_installs">Do not install anything else they send.</string>
+    <string name="step_remove_app">Remove the app in your phone\'s Settings, under Apps.</string>
+    <string name="step_keep_messages">Keep the messages. Save them as evidence and export a PDF.</string>
+    <string name="step_officer">You can contact the lender\'s Grievance Redressal Officer.</string>
+    <string name="step_tele_manas">If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7.</string>
+    <string name="step_remove_permissions">In your phone\'s Settings, under Apps, remove the app\'s permissions or the app itself.</string>
+    <string name="step_tell_people">Tell people close to you not to pay or reply if someone contacts them about you.</string>
+
+    <!-- Threat categories -->
+    <string name="category_contact_threat">Threat to contact people</string>
+    <string name="category_shaming_or_images">Photo or shaming threat</string>
+    <string name="category_legal_intimidation">Legal threat</string>
+    <string name="category_payment_pressure">Payment pressure</string>
+    <string name="category_intimidation">Intimidation</string>
+
+    <!-- Evidence -->
+    <string name="ev_damaged_title">Damaged file kept</string>
+    <string name="ev_damaged_body">Your saved evidence could not be read. The damaged file was kept. New evidence is saved to a new record list.</string>
+    <string name="ev_damaged_export">Export its records, if readable</string>
+    <string name="ev_damaged_unreadable">This damaged file cannot be read, so it cannot be exported.</string>
+    <string name="ev_share_report">Share report</string>
+    <string name="ev_require_unlock">Require unlock</string>
+    <string name="ev_not_saved_title">Not saved</string>
+    <plurals name="ev_not_saved_count">
+        <item quantity="one">%d threatening message arrived while saving was not possible.</item>
+        <item quantity="other">%d threatening messages arrived while saving was not possible.</item>
+    </plurals>
+    <string name="ev_clear_count">Clear this count</string>
+    <string name="ev_capture_title">Automatic capture</string>
+    <string name="ev_capture_body">Reads notifications on this phone only. Only threatening messages are saved. Nothing leaves the phone.</string>
+    <string name="ev_access_off">Notification access is off</string>
+    <string name="ev_no_apps">Capture is on, but no apps are chosen</string>
+    <string name="ev_running">Capture is running</string>
+    <string name="ev_not_running">Access is on but capture is not running</string>
+    <string name="ev_restart">Restart capture</string>
+    <string name="ev_open_access">Open notification access settings</string>
+    <string name="ev_access_failed">Open the phone\'s Settings and search for notification access.</string>
+    <string name="ev_restricted">On Android 13+, a sideloaded app needs: Settings &gt; Apps &gt; LoanGuard &gt; top-right menu &gt; Allow restricted settings.</string>
+    <string name="ev_watch_title">Apps to watch</string>
+    <string name="ev_alive_title">Keep capture alive</string>
+    <string name="ev_alive_body">Some phones stop apps in the background. In the phone\'s battery settings, allow LoanGuard to run in the background and to start automatically.</string>
+    <string name="ev_battery">Open battery settings</string>
+    <string name="ev_battery_failed">Open the phone\'s Settings and look for battery settings.</string>
+    <string name="ev_manual_title">Add manually</string>
+    <string name="ev_manual_placeholder">Paste the message here</string>
+    <string name="ev_manual_limit">Only the first 2,000 characters will be saved.</string>
+    <string name="ev_save">Save as evidence</string>
+    <string name="ev_unavailable">Saved evidence is temporarily unavailable. Try again.</string>
+    <string name="ev_cannot_save_unreadable">New messages cannot be saved while the file is unreadable.</string>
+    <string name="ev_cannot_save_changed">New messages cannot be added to changed records.</string>
+    <string name="ev_creating_pdf">Creating PDF…</string>
+    <string name="ev_export_pdf">Export PDF</string>
+    <string name="ev_delete_all">Delete all</string>
+    <string name="ev_empty">Nothing is saved yet. If a threatening message arrives, you can keep a record of it here.</string>
+    <string name="ev_confirm_save">This does not look like a threat. Save anyway?</string>
+    <string name="ev_save_anyway">Save anyway</string>
+    <string name="ev_cancel">Cancel</string>
+    <string name="ev_delete_title">Delete all evidence?</string>
+    <string name="ev_delete_body">Every record saved in this app will be removed. This cannot be undone. PDF files you already exported are not deleted.</string>
+    <string name="ev_delete_failed">Could not delete the file. Try again.</string>
+    <string name="ev_damaged_delete_title">Also delete damaged copies?</string>
+    <string name="ev_damaged_delete_body">These files will be removed for good:</string>
+    <string name="ev_delete_copies">Delete copies</string>
+    <string name="ev_keep_them">Keep them</string>
+    <string name="ev_badge_unavailable">Temporarily unavailable</string>
+    <string name="ev_badge_unreadable">File unreadable</string>
+    <string name="ev_badge_broken">Chain broken: records were changed</string>
+    <string name="ev_badge_intact">Chain intact</string>
+    <string name="ev_try_again">Try again</string>
+    <string name="ev_checking_again">The saved file could not be read. Checking again.</string>
+    <plurals name="ev_record_count">
+        <item quantity="one">%d record</item>
+        <item quantity="other">%d records</item>
+    </plurals>
+    <string name="ev_tamper_evident">Tamper-evident: each record is linked to the one before it, so later changes can be detected.</string>
+    <string name="ev_added_by_hand">Added by hand</string>
+    <string name="ev_saved_from_link_guard">Saved from Link Guard</string>
+    <string name="ev_reanalysed">Reanalysed with the current rules</string>
+    <string name="ev_link_guard_level">Link Guard: %1$s</string>
+    <string name="ev_outside_hours">outside 8am-7pm</string>
+    <string name="ev_show_less">Show less</string>
+    <string name="ev_show_more">Show more</string>
+    <string name="pdf_failed">Could not create the PDF. Check free space and try again.</string>
+    <string name="pdf_saved">Saved to Downloads/%1$s</string>
+    <string name="pdf_ready">PDF ready. Choose where to save or send it.</string>
+    <string name="save_saved">Saved.</string>
+    <string name="save_duplicate">Already saved.</string>
+    <string name="save_unreadable">Could not save. The evidence file is unreadable.</string>
+    <string name="save_chain_broken">Could not save. The saved records were changed.</string>
+    <string name="save_write_failed">Could not save. Check free space and try again.</string>
+
+    <!-- Apps to watch -->
+    <string name="watch_body">Watching an app means LoanGuard reads its notifications on this phone and saves only threatening messages. Other apps are ignored.</string>
+    <string name="watch_none">Nothing is being watched</string>
+    <string name="watch_show_fewer">Show fewer</string>
+    <plurals name="watch_show_all">
+        <item quantity="one">Show %d app</item>
+        <item quantity="other">Show all %d apps</item>
+    </plurals>
+    <string name="watch_note">An app appears here after it has sent a notification.</string>
+
+    <!-- Lock -->
+    <string name="lock_title">Your evidence is locked</string>
+    <string name="lock_body">Threats are still being saved while this is locked.</string>
+    <string name="lock_prompt_title">Unlock your evidence</string>
+    <string name="lock_prompt_failed">Could not show the unlock screen.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_no_screen_lock">This phone has no screen lock, so evidence is not protected from someone who picks it up.</string>
+    <string name="lock_open_security">Open security settings</string>
+    <string name="lock_security_failed">Open the phone\'s Settings and set a screen lock.</string>
 </resources>

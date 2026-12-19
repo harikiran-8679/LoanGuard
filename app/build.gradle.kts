@@ -34,6 +34,16 @@ android {
     buildFeatures {
         compose = true
     }
+    // Every user-facing string must exist in English, Hindi and Telugu.
+    lint {
+        error += "MissingTranslation"
+    }
+    // The language is chosen inside the app, so an app bundle must keep every language's resources.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     // Team-written OCR sample images, used by the on-device OcrSamplesTest only (not in the app).
     sourceSets {
         getByName("androidTest") {

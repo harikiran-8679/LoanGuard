@@ -1,5 +1,6 @@
 package com.yukthi.loanguard
 
+import com.yukthi.loanguard.core.RiskResult
 import com.yukthi.loanguard.core.EvidenceRecord
 import com.yukthi.loanguard.core.LinkAnalyzer
 import com.yukthi.loanguard.core.RbiDirectory
@@ -32,19 +33,20 @@ fun categoryLabel(category: ThreatCategory): String = when (category) {
     ThreatCategory.INTIMIDATION -> "Intimidation"
 }
 
-fun saveResultText(result: AddResult): String = when (result) {
-    AddResult.Saved -> "Saved."
-    AddResult.Duplicate -> "Already saved."
-    AddResult.Unavailable -> "Saved evidence is temporarily unavailable. Try again."
-    AddResult.Unreadable -> "Could not save. The evidence file is unreadable."
-    AddResult.ChainBroken -> "Could not save. The saved records were changed."
-    AddResult.WriteFailed -> "Could not save. Check free space and try again."
-}
 
 /** Shown wherever tags are computed now rather than remembered from the time of capture. */
 const val REANALYSED = "Reanalysed with the current rules"
 
-class RecordDetails(val categories: List<String>, val outsideHours: Boolean)
+/**
+ * [categories] is English, for the PDF. The screen builds its own text from [threats] or [linkGuard] in the app's
+ * language.
+ */
+class RecordDetails(
+    val categories: List<String>,
+    val outsideHours: Boolean,
+    val threats: List<ThreatCategory> = emptyList(),
+    val linkGuard: RiskResult? = null
+)
 
 private val truncatedNote = Regex("\\n\\[truncated: original \\d+ characters]$")
 
@@ -63,12 +65,14 @@ fun details(record: EvidenceRecord, directory: RbiDirectory? = null): RecordDeta
         val result = LinkAnalyzer.analyze(message, directory)
         return RecordDetails(
             categories = listOf("Link Guard: ${levelWord(result.level)}") + result.findings.filter { it.points > 0 }.map { it.explanation },
-            outsideHours = false
+            outsideHours = false,
+            linkGuard = result
         )
     }
     val result = ThreatClassifier.classify(message, record.timestampMillis)
     return RecordDetails(
         categories = result.hits.map { categoryLabel(it.category) },
-        outsideHours = !savedByUser(record.source) && result.outsideRecoveryHours == true
+        outsideHours = !savedByUser(record.source) && result.outsideRecoveryHours == true,
+        threats = result.hits.map { it.category }
     )
 }

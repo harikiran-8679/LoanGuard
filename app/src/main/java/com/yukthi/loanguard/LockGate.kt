@@ -1,5 +1,6 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.provider.Settings
 import androidx.biometric.BiometricPrompt
@@ -48,6 +49,8 @@ private fun CardColumn(content: @Composable () -> Unit) {
 fun LockCard(activity: FragmentActivity) {
     val context = LocalContext.current
     var message by remember { mutableStateOf<String?>(null) }
+    val promptTitle = stringResource(R.string.lock_prompt_title)
+    val promptFailed = stringResource(R.string.lock_prompt_failed)
     // Created during composition so the callback is attached again after a rotation.
     val prompt = remember(activity) {
         BiometricPrompt(
@@ -64,8 +67,8 @@ fun LockCard(activity: FragmentActivity) {
         )
     }
     CardColumn {
-        Text("Your evidence is locked", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Text("Threats are still being saved while this is locked.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.lock_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.lock_body), style = MaterialTheme.typography.bodyMedium)
         Button(
             onClick = {
                 message = null
@@ -74,17 +77,17 @@ fun LockCard(activity: FragmentActivity) {
                 try {
                     prompt.authenticate(
                         BiometricPrompt.PromptInfo.Builder()
-                            .setTitle("Unlock your evidence")
+                            .setTitle(promptTitle)
                             .setAllowedAuthenticators(allowed)
                             .build()
                     )
                 } catch (e: Exception) {
-                    message = "Could not show the unlock screen."
+                    message = promptFailed
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(14.dp)
-        ) { Text("Unlock", fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.lock_unlock), fontWeight = FontWeight.SemiBold) }
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }
@@ -92,19 +95,18 @@ fun LockCard(activity: FragmentActivity) {
 @Composable
 fun NoScreenLockCard() {
     val context = LocalContext.current
-    var message by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            "This phone has no screen lock, so evidence is not protected from someone who picks it up.",
+            stringResource(R.string.lock_no_screen_lock),
             style = MaterialTheme.typography.bodyMedium
         )
         OutlinedButton(
             onClick = {
-                message = if (openFirstScreen(context, Intent(Settings.ACTION_SECURITY_SETTINGS))) null
-                else "Open the phone's Settings and set a screen lock."
+                failed = !openFirstScreen(context, Intent(Settings.ACTION_SECURITY_SETTINGS))
             },
             shape = RoundedCornerShape(14.dp)
-        ) { Text("Open security settings") }
-        message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        ) { Text(stringResource(R.string.lock_open_security)) }
+        if (failed) Text(stringResource(R.string.lock_security_failed), style = MaterialTheme.typography.bodySmall)
     }
 }

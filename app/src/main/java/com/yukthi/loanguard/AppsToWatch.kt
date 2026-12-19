@@ -1,5 +1,7 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,12 +36,11 @@ fun AppsToWatch(refresh: Int, onChanged: () -> Unit) {
             .sortedBy { it.second.lowercase() }
     }
     Text(
-        "Watching an app means LoanGuard reads its notifications on this phone and saves only threatening messages. " +
-            "Other apps are ignored.",
+        stringResource(R.string.watch_body),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    if (apps.none { it.first in watched }) Text("Nothing is being watched", style = MaterialTheme.typography.bodyMedium)
+    if (apps.none { it.first in watched }) Text(stringResource(R.string.watch_none), style = MaterialTheme.typography.bodyMedium)
     for ((packageName, label) in if (all) apps else apps.take(SHORT_LIST)) {
         val on = packageName in watched
         fun toggle() {
@@ -56,10 +57,15 @@ fun AppsToWatch(refresh: Int, onChanged: () -> Unit) {
         }
     }
     if (apps.size > SHORT_LIST) {
-        TextButton(onClick = { all = !all }) { Text(if (all) "Show fewer" else "Show all ${apps.size} apps") }
+        TextButton(onClick = { all = !all }) {
+            Text(
+                if (all) stringResource(R.string.watch_show_fewer)
+                else pluralStringResource(R.plurals.watch_show_all, apps.size, apps.size)
+            )
+        }
     }
     Text(
-        "An app appears here after it has sent a notification.",
+        stringResource(R.string.watch_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
