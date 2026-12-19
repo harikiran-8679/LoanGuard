@@ -61,7 +61,7 @@ object ThreatClassifier {
             "नहीं [^.!?\u0964\\n]{0,15}?तो|वरना|కట్టకపోతే|చెల్లించకపోతే|ఇవ్వకపోతే|చేయకపోతే|" +
             // Payment demands
             "\\b(pay|repay)\\b[^.!?\\n]{0,20}?\\b(now|today|immediately|loan|dues?|balance|emi|amount|money)\\b|\\brepay(ment)?\\b|" +
-            "\\b(overdue|unpaid)\\b|\\bloan balance\\b|\\b(paisa|paise) (do|dedo|bharo)\\b|पैसे (दो|भरो)|డబ్బు(లు)? కట్ట|" +
+            "\\b(overdue|unpaid)\\b|\\bloan balance\\b|\\b(paisa|paise) (do|dedo|bharo|bhejo)\\b|पैसे (दो|भरो|भेजो)|డబ్బు(లు)? కట్ట|" +
             // Harassment by itself
             "\\b(cheat|thief|fraud|defaulter)\\b|चोर|దొంగ|\\bpost your (photos?|pictures?) online\\b|" +
             "(మీ|నీ) ఫోటోలు అందరికీ|रिश्तेदारों को बता|वायरल|" +
@@ -78,6 +78,7 @@ object ThreatClassifier {
 
     private val money = Regex(
         "(?i)\\b(pay|paid|payment|money|loan|dues?|unpaid|cheat|thief|fraud|emi|paisa|paise|dabbu|warna|verna|kattaka\\w*)\\b|" +
+            "\\brecovery (team|agents?|department)\\b|" +
             "पैस|भुगतान|चोर|वरना|కర్జ|కట్టక|డబ్బు|దొంగ|कर्ज"
     )
     private val people = Regex(
@@ -87,7 +88,7 @@ object ThreatClassifier {
     )
     private val contactThem = Regex(
         "(?i)\\b(will|'ll|gonna|going to)\\s+(be\\s+)?(start\\s+)?(call(ed|ing)?|contact(ed|ing)?|message[d]?|messaging|tell|told|telling|" +
-            "inform(ed|ing)?|send|sent|sending|harass(ing)?|hear|know)\\b|" +
+            "inform(ed|ing)?|send|sent|sending|harass(ing)?|hear|know)\\b|\\bwill (get|receive) (a |an )?(message|msg|call|sms)\\b|" +
             "\\b(call|bata|bhej|message) (karenge|denge|dunga)\\b|\\b(cheptham|cheppestham|chestham|pampistha\\w*|pampista\\w*)\\b|" +
             "\\bmessage (जाएगा|jayega)|(फोन|कॉल|मैसेज|संपर्क) करेंगे|बता ?देंगे|बताएंगे|भेज देंगे|" +
             "భేజ|చెప్తాం|చెబుతాం|ఫోన్ చేస్తాం|పంపుతాం|పంపిస్తాం|कॉल जाएगा|मैसेज जाएगा"
@@ -96,7 +97,8 @@ object ThreatClassifier {
     private val exposeThem = Regex(
         "(?i)\\b(will|'ll|gonna|going to)\\b[^.!?\\n]{0,20}?\\b(send|sent|post(ed)?|share[d]?|publish(ed)?|leak(ed)?|edit(ed)?|viral)\\b|" +
             "\\bviral (kar|kare\\w*|chest\\w*)\\b|\\bmake\\b[^.!?\\n]{0,30}?\\bviral\\b|" +
-            "\\b(bhej denge|bhejenge|pampistha\\w*|pampista\\w*|pamputham)\\b|" +
+            "\\b(bhej denge|bhejenge|pampistha\\w*|pampista\\w*|pamputham|daal denge|dal denge|daalenge|upload kar\\w*)\\b|" +
+            "डाल देंगे|डालेंगे|अपलोड कर|అప్‌లోడ్ చేస్|" +
             "वायरल कर|भेज देंगे|वायरल करेंगे|వైరల్ చేస్|పంపుతాం|పంపిస్తాం"
     )
 
@@ -117,7 +119,12 @@ object ThreatClassifier {
         // A visit or a vague warning is a threat only when money is being demanded.
         Group(ThreatCategory.INTIMIDATION, 40, null,
             Regex("(?i)\\b(come|coming|reach|visit)\\b[^.!?\\n]{0,20}?\\byour (house|home|office)\\b|\\bghar (aake|aakar|aayenge)\\b|" +
-                "घर आकर|घर आएंगे|ఇంటికి వచ్చి|ఇంటికి వస్త|బాగోదు"), needsMoney = true)
+                "घर आकर|घर आएंगे|ఇంటికి వచ్చి|ఇంటికి వస్త|బాగోదు"), needsMoney = true),
+        // Day 7: knowing where someone lives, or a threat to life, said while money is demanded.
+        Group(ThreatCategory.INTIMIDATION, 40, null,
+            Regex("(?i)\\bwe know where you (live|stay|work)\\b|\\b(or|warna|verna) (you('ll| will) )?die\\b|\\bkill (you|your)\\b|" +
+                "\\bjaan se maar\\w*|\\bmaar (denge|dalenge|daalenge)\\b|जान से मार|मार (देंगे|डालेंगे)|" +
+                "हमें पता है[^.!?\u0964\\n]{0,15}?(कहां|कहाँ) रहते|చంపేస్తాం|చంపుతాం|మీ ఇల్లు మాకు తెలుసు"), needsMoney = true)
     )
     private val sentenceEnd = Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
 

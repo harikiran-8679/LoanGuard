@@ -915,3 +915,58 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   bans the word "tamper-proof" in all strings, even negated. Gate: 177 JVM tests, 0 failed (2 skipped benchmarks).
 - NOT RUN: export on the vivo; API 26-28 share route on a device; dialog clipping at large font (O5).
 - Tag `stable-d7-json` on `day7` merge commit fda824a. Debug APK 57606591 bytes (`builds/LoanGuard-stable-d7-json.apk`), 177 JVM tests.
+
+## O3: detection review (branch `day7-detect`)
+- New set `app/src/test/resources/eval/day7_new.tsv`: 68 messages written on Day 7 by the team (synthetic), before
+  any rule change: 18 scam (Link Guard), 18 threat (Threat Shield), 32 benign; en, hi, hi-Latn, te, te-Latn.
+  Newly written, then used for fixes; not independent accuracy.
+- Before any fix (`docs/day7_new_before.txt`): scam caught by Link Guard 14/18; threats caught by Threat Shield
+  14/18; benign false alarms Link Guard 0/32, Threat Shield 0/32.
+  Misses: n07 (asks to install a screen-sharing app), n15 (Romanised Telugu fee request), n17 (brand name inside a
+  look-alike domain with no scheme, asks for Aadhaar and PAN), n18 (asks for the UPI PIN), n23 (boss and colleagues
+  told "defaulter"), n33 (we know where you live, visit, your kids), n35 (Hindi: daughter's photo on the internet),
+  n36 ("pay or die").
+- Fixes (general patterns only, none written for a single message):
+  - Link Guard `REMOTE_ACCESS` (+25): install/open a screen-sharing app (AnyDesk, TeamViewer, QuickSupport, RustDesk,
+    AirDroid and similar) or "share your screen". Only with an install/open word, so "I use TeamViewer at work" is not
+    caught.
+  - Link Guard `PIN_REQUEST` (+20): asks to share or send a UPI PIN, MPIN, card PIN or CVV, or to enter a PIN "to
+    receive" money (en, hi, te, Romanised). Warning sentences are removed first, as for OTP.
+  - URL checklist audit of `LinkAnalyzer`. Already handled: http/https and www links, known shorteners without a
+    scheme, plain http, direct APK paths, raw IPv4 hosts, risky endings, `user@host` (host read after the last @),
+    trailing punctuation, upper case. Gaps found and fixed: bare site names without http or www (now read when
+    written in lower case with a common ending; e-mail addresses skipped; "loan.Click" is not a link); punycode
+    `xn--` names (`PUNYCODE_HOST` +15); an @ before the site name (`USERINFO_LINK` +15); a bank, payment or
+    government name next to an action word such as verify, KYC, claim or loan in the site name (`LOOKALIKE_HOST` +20).
+    Still not handled (stated limit): IPv6 and decimal or hex IP hosts, look-alike letters in plain Unicode, typos of
+    brand names ("sbii"), redirects behind a link (Link Guard never opens links).
+  - `AdvanceFee`: "send the fee, then the money arrives" counts as paying first (Romanised Telugu, Hindi, Telugu);
+    `pampandi`/`pampali` added as demand words.
+  - Threat Shield: "will get a message/call" with family, office, boss or colleagues; "we know where you live" and
+    threats to life (or die, kill you, jaan se maar, जान से मार, చంపేస్తాం) only while money is demanded; posting
+    or uploading photos in Hindi and Romanised Hindi; "recovery team" counts as money talk; "पैसे भेजो" as a demand.
+- After the fixes (`docs/day7_new_after.txt`; newly written, then used for fixes; not independent accuracy): Link Guard
+  18/18 scam, Threat Shield 18/18 threats, false alarms 0/32 and 0/32. `Day7NewSetTest` now fails if this gets worse.
+  `Day7DetectTest` (4) covers each new rule and what it must not catch (e-mail, "loan.Click", official SBI and HDFC
+  site names, cybercrime.gov.in, "never share your UPI PIN", a wifi password, a joke without money talk).
+- Unchanged: real_dev60 Link Guard 15/15 and 0/24, Threat Shield 15/15 and 0/45; Day-3 dev Link Guard 60/60 and
+  0/60, threats 30/30 and 0/30. No holdout file was opened; nothing was tuned on real_dev60 or dev.tsv.
+- Gate: 182 JVM tests, 0 failed (2 benchmark tests skipped); lint 0/25; check_strings OK; manifests clean. Emulator:
+  the look-alike finding shows its text on the Link Guard result.
+- NOT RUN: these rules on the vivo; native-speaker review of the new hi/te wording.
+
+## detection-frozen-v2
+- Tag `detection-frozen-v2` on the `day7` merge of `day7-detect` (after O2 and O3). `detection-frozen` (bedefd6) stays
+  as history. Detection files changed since it: AppRiskScorer.kt (O2), LinkAnalyzer.kt, AdvanceFee.kt,
+  ThreatClassifier.kt (O3).
+- SHA-256 of the concatenation, in this order, of `app/src/main/java/com/yukthi/loanguard/core/`
+  AdvanceFee.kt, AppRiskScorer.kt, ChatCapture.kt, IndicSignals.kt, KnownLenders.kt, LinkAnalyzer.kt, Models.kt,
+  RbiDirectory.kt, ThreatClassifier.kt, Warnings.kt (81,039 bytes):
+  `df2e2cbf8fce94240e3fa9c2d0c2a8ac2af0decaad1fa08a5d55bdeb0e9ea90e`
+- Per file: AdvanceFee 8dd67a07..., AppRiskScorer ec2ea58e..., ChatCapture e29942d2..., IndicSignals 534e3650...,
+  KnownLenders 735af54c..., LinkAnalyzer 4c198272..., Models 587e2d90..., RbiDirectory caf8de1a..., ThreatClassifier
+  fa5f8364..., Warnings 48611dbc... Directory data `app/src/main/assets/rbi_dla.csv`:
+  `219bc09c7f678b66abfeddc7e825eaf43c89b50f63a9f3758960765b771addbf` (unchanged).
+- The Holdout_40 evaluation must be run against `detection-frozen-v2`, not `detection-frozen`.
+- To check: `cd app/src/main/java/com/yukthi/loanguard/core && cat AdvanceFee.kt AppRiskScorer.kt ChatCapture.kt
+  IndicSignals.kt KnownLenders.kt LinkAnalyzer.kt Models.kt RbiDirectory.kt ThreatClassifier.kt Warnings.kt | shasum -a 256`

@@ -385,4 +385,9 @@
     <string name="ev_json_failed">JSON फ़ाइल नहीं बन सकी।</string>
     <string name="ev_json_share">JSON साझा करें</string>
     <string name="ev_head_hash">सबसे नए रिकॉर्ड का हैश (इसे लिख लें, ताकि बाद में जांच सकें कि सबसे नया रिकॉर्ड हटाया नहीं गया): %1$s</string>
+    <string name="finding_remote_access">स्क्रीन शेयर करने वाला ऐप इंस्टॉल करने या खोलने को कहता है। जो आपकी स्क्रीन देख सकता है, वह आपके OTP और PIN भी देख सकता है।</string>
+    <string name="finding_pin_request">आपका UPI PIN, कार्ड PIN या CVV मांगता है। पैसे पाने के लिए PIN बताने की कभी ज़रूरत नहीं होती।</string>
+    <string name="finding_punycode_host">लिंक का नाम \"%1$s\" एक खास कोडिंग में लिखा है, जिससे नकली साइट असली जैसी दिख सकती है।</string>
+    <string name="finding_userinfo_link">लिंक में साइट के नाम से पहले @ का निशान है, यह किसी दूसरी साइट जैसा दिखाने की चाल है। असली साइट \"%1$s\" है।</string>
+    <string name="finding_lookalike_host">लिंक का नाम \"%1$s\" किसी बैंक, पेमेंट या सरकारी नाम को verify या KYC जैसे शब्दों के साथ मिलाता है। नकली साइटें ऐसा करती हैं; आधिकारिक साइटें कम ही ऐसा करती हैं।</string>
 </resources>
