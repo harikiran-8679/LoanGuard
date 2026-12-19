@@ -1285,3 +1285,82 @@ another installer was "Be careful"; no `INSTALLER_UNKNOWN`/`INSTALLER_OTHER` fin
 - **D5 screenshots:** the Evidence screenshots at each font scale came out black. This is the app's own
   FLAG_SECURE (`Config.SECURE_SCREENS`), so Evidence layout at 1.3 and 2.0 was NOT checked visually. Its text was
   read through the accessibility tree at 1.0.
+
+## Day 8 device report: advance-fee misses (branch day8-fee, 19 Dec 2026)
+Reported on the vivo with the Day 8 release:
+- Issue 1: "...Pay a ₹750 release charge before receiving the funds." gave 10, No obvious warning signs,
+  whether typed or read from a picture.
+- Issue 2: a Hindi fee demand was caught when typed (35) but not when read from a picture (10).
+
+**Root causes**, each reproduced first (`docs/day8_fee_before.txt`, OCR fixtures in
+`app/src/test/resources/ocr/fee`):
+1. **Typed English:** `AdvanceFee` needs a word that puts the payment before the payout. "before receiving" and a
+   fee named after the payout ("release charge") were not among those words. Same gap: "disbursal charge before
+   getting the money", Romanised Telugu "raakamundu".
+2. **Hindi picture text:** ML Kit (emulator, renders of the message) reads ₹ as the Devanagari letter श glued to the
+   number ("श350", or "श्350" on a wide image). The fee rule needs ₹, Rs or a fee word next to the amount, so the
+   finding was lost. On narrow images ML Kit also breaks the line mid-sentence. Every sentence rule splits at a line
+   break, so "Pay a 750 release charge" and "before receiving the funds." became two sentences. The English picture
+   text also loses the ₹ ("750") or reads it as 7 ("735,000").
+3. **False alarm found while testing:** "fee will be deducted from the amount **we send** you" counted "send" as
+   a demand. "mandatory ... will be deducted from your loan" counted "mandatory" as one.
+
+**Changes:**
+- `AdvanceFee`:
+  - "before receiving / getting / crediting / disbursing / transferring / you receive";
+  - "release / disbursal / disbursement / unlock fee or charge";
+  - Romanised Telugu "-mundu";
+  - "we / I / they (will) send / transfer / pay / remit" is removed before the demand check;
+  - a sentence saying the fee is deducted, adjusted or taken from the loan counts only with an explicit order to
+    pay. "Pay 999 now; it will be adjusted later" is still caught.
+- New `core/OcrText.forAnalysis`, applied ONLY to text read from a picture and ONLY for analysis:
+  - joins a single line break after a line that does not end a sentence (blank lines and lines ending in
+    . ! ? : । | keep their break);
+  - turns a lone "श" or "श्" glued to digits back into "₹".
+
+  The text shown, edited and saved as evidence is unchanged. The OCR quality gate still sees the raw text. The
+  "read from a picture" wording is unchanged.
+- No weight, score band or other rule changed. Every fee case stays at 35, Be careful; none is pushed to High.
+
+**Results.** 26 team-written cases (`eval/day8_fee_cases.tsv`), en / hi / hi-Latn / te / te-Latn / mixed:
+
+| | Fee demands missed | False alarms |
+|---|---|---|
+| Before | 5 of 11 (r01, r02, f01, f03, f05) | 2 of 15 (n01, n13) |
+| After | 0 of 11 | 0 of 15 |
+
+Emulator ML Kit output for the renders, analysed the way the app does:
+- `hi_release_narrow`: 10 → 35, ADVANCE_FEE.
+- `hi_release_wide`: 10 → 35.
+- `en_release_wide`: 10 → 35.
+- `en_release_narrow`: already 35 once the rule was fixed.
+- The deducted-fee renders stay at 10.
+
+These are synthetic, team-written messages, tuned on; not an accuracy figure.
+
+**Side effects, checked:**
+- All 679 v3 dump lines are identical (the v3 dev sets, pairs, benign12, raw OCR fixtures and scan rows).
+- On the picture path, no benign OCR fixture changed. `english_scam` gains APPROVAL_LINK_UNNAMED (still HIGH 100).
+- Threat Shield finds more in the threat chat samples once lines are joined, but Threat Shield never receives
+  picture text in the app, so this has no effect there.
+
+**Known limits:**
+- Joining lines can merge two short chat bubbles when the first has no closing punctuation; ML Kit separates text
+  blocks with the same single line break.
+- An English ₹ read as "7" ("735,000") is not repaired.
+- A Hindi OCR misspelling such as "पहुले" for "पहले" (seen in `hi_fee_narrow`) still loses the "before" signal
+  in that render.
+- Telugu screenshots are still not read.
+- Checked on emulator renders only, not on screenshots from the vivo.
+
+## detection-frozen-v4 (19 Dec 2026)
+- Detection hash, the same 10 files as v3: `7c703c1a56ffd3a7cd26e37ad693be4c21463c2290a7605ecf61f36101ffc3ae`
+  (92,377 bytes).
+- Only `AdvanceFee` changed: prefix 1368646d, was 8dd67a07. The other nine are unchanged since v3, and so are
+  OcrQuality and OcrPreview.
+- New in the analysis path: `OcrText.kt` (prefix 8f40d822). Ten files + OcrText:
+  `1ba0335014b9dba6b170d071a3eafe75ecddb10011691a654e1f8eed909809e0`.
+- Dump: `builds/detection-outputs-v4.txt` (git-ignored), 988 lines, SHA-256 248d261f...ff9b. These are the 679 v3
+  lines (identical) plus 14 raw OCR fee fixtures, 26 day8_fee cases and 269 ocrpath lines.
+- `detection-frozen-v3` and `builds/LoanGuard-day8-release.apk` are kept unchanged. Holdout_40 was not opened,
+  searched or scored. It must be scored against the tag that is submitted, once.
