@@ -798,7 +798,8 @@ fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
         Expander(stringResource(R.string.scan_details), details) { details = !details }
         if (details) {
             Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
+            // The installer finding already says where an unknown or other-installer app came from; do not say it twice.
+            if (r.indicators.none { it.code.startsWith("INSTALLER_") }) Text(
                 when (AppRiskScorer.installSource(r.app)) {
                     InstallSource.STORE -> stringResource(R.string.scan_source_store, r.app.installer.orEmpty())
                     InstallSource.OTHER_INSTALLER -> stringResource(R.string.scan_source_other, r.app.installer.orEmpty())
