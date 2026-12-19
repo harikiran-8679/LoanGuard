@@ -135,3 +135,47 @@ Emulator Pixel 8, API 37. Team-written renders and degraded copies, not real-wor
 |---|---|---|---|---|---|---|
 | Tuning (72, used to choose) | fast tel+eng, PSM 3 | 9/12 | 5/8 / 25/40 | 18 | 174 | n/a |
 | Untuned (72, scored once) | fast tel+eng, PSM 3 | 11/12 | 3/4 / 15/20 | 6 | 60 | 39,509,130 (+16,328,254) |
+
+## Day 8 inventory, by device and build (19 Dec 2026)
+
+Emulator numbers are not phone numbers. Every emulator run used synthetic data only. Nothing in this section was
+measured on the vivo.
+
+### Emulator Pixel 8 (`sdk_gphone16k_arm64`, Android 17, API 37), DEBUG build (`stable-d8-ui`, 57,679,239 bytes)
+
+Run with `tools/measure.sh emulator-5580` at 20:15 IST:
+
+| Measurement | Value |
+|---|---|
+| Cold start, `am start -W` TotalTime, 5 runs (ms) | 7,929, 5,037, 5,897, 5,249, 5,390 (median 5,390) |
+| 1,000 LinkAnalyzer calls (ms) | 14,641 (about 15 ms each) |
+| One Device Scan (ms) / apps | 1,982 / 261 |
+| PDF export, 50 records (ms) / pages | 466 / 9 |
+| PDF export, 500 records (ms) / pages | 1,937 / 84 |
+| Notification listener registered after force-stops | yes (3 `ThreatNotificationService` lines) |
+
+### Emulator, RELEASE build (`day8-measure`, R8 optimisation off, debug keystore, 30,065,967 bytes)
+
+| Measurement | Value |
+|---|---|
+| Cold start after `am force-stop`, 5 runs (ms) | 3,212, 1,499, 412, 375, 486 (median 486) |
+| Warm start (`LaunchState: HOT`) after Home, 5 runs (ms) | 44, 59, 51, 161, 75 (median 59) |
+
+The first cold start after installing includes one-time setup; that is why it is far above the rest.
+
+### vivo I2304, DEBUG build: NOT MEASURED on Day 8
+
+### vivo I2304, RELEASE build: NOT MEASURED
+
+Needs the team lead's go-ahead (DAY8 §E). `tools/measure.sh` installs and times the debug build. The release build
+can only be timed with `am start -W`: it has no test package.
+
+### Still NOT MEASURED
+
+- JSON export timing.
+- OCR cold and warm on the release build. The Day 6 OCR table above is the debug build on the vivo.
+- Notification latency.
+- Battery. The steps are in `tools/DEVICE_CHECKLIST.md`, "Day 8 battery test".
+
+No bottleneck was measured that needs a fix. Link Guard checks one message at a time: about 15 ms on a debug
+emulator. Detection is frozen at v3.

@@ -252,3 +252,36 @@ delete your evidence). Check its SHA-256 against `builds/SHA256SUMS.txt` first.
 - [ ] Check the Reskilll portal instructions for the APK requirements (signed with what? debug-signed accepted? size
   limit?) and tell Claude Code what they say. Until then the APK is provisional.
 - [ ] Language switch English, Hindi, Telugu on the main screens, and font scale 1.3 and 2.0 (tab labels stay on one line).
+
+## Day 8 battery test (vivo I2304, team lead only; nothing is claimed until it is run)
+
+These steps only read battery statistics. They do not clear app data, uninstall anything or touch evidence.
+`batterystats --reset` resets the phone's battery statistics, not LoanGuard.
+
+1. Install the final release APK with `adb install -r` (keeps data). Open LoanGuard once.
+2. Make sure notification access is on for LoanGuard.
+3. Charge to 100%, then run:
+   `adb -s 10BEA82H400026B shell dumpsys batterystats --reset`
+4. Unplug. Note the time and the battery %.
+5. Use the phone normally for 8 hours or more, screen mostly off. Note any messages received.
+6. Reconnect and run:
+   `adb -s 10BEA82H400026B shell dumpsys batterystats --charged com.yukthi.loanguard > battery_day8.txt`
+7. Write these into MEASUREMENTS.md:
+   - the length in hours;
+   - the battery % drop for the whole phone;
+   - the "Estimated power use (mAh)" line for the app, if present.
+
+   If the line is not there, write "not reported".
+
+## Day 8 user checks (vivo I2304, after the final release APK is installed with install -r)
+
+- [ ] Link Guard: a High risk example shows the verdict, one sentence and "What to do now". "Why this result?" is
+      closed; opened, it shows "Technical score: N of 100. This is not a probability."
+- [ ] A harmless message shows "No obvious warning signs" with the line that this does not mean the message is safe.
+- [ ] A blurry or unreadable screenshot shows "Unable to assess".
+- [ ] At Settings font size largest: tab labels wrap, nothing is cut off on Link Guard, Device Scan and Evidence.
+- [ ] Device Scan: "Apps that need attention: N", High first. "Details" opens.
+- [ ] DemoLoan with nothing allowed shows "Be careful". With contacts and SMS allowed it shows "High risk".
+- [ ] Evidence: "Delete all" is greyed out while an export runs. "Copy this export's hash" shows "Hash copied".
+- [ ] TalkBack on: the verdict is read as one phrase. "Why this result?" says expanded or collapsed.
+- [ ] Your real evidence is still there after the update.
