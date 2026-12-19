@@ -1457,3 +1457,50 @@ clause. "వర్షం రాకపోతే" ("if it doesn't rain") stays har
   scored.
 - The phone serial in DEVICE_CHECKLIST is now `<device-serial>`. Git history was not rewritten, so earlier commits
   still contain it.
+
+### Telugu threat fix: build and checks (19 Dec 2026, 21:48-22:08 IST)
+- **Merge:** `day8-telugu-threat` merged into `day8` at b8d7449, tagged `stable-d8-te-threat`.
+- **Gate:** 229 tests (0 failed, 2 skipped); lint 0 errors / 25 warnings; check_strings OK; all four merged
+  manifests have no INTERNET or network-state permission. The dump equals `detection-outputs-v5.txt`.
+- **Development sets (tuned on), all unchanged:**
+  - real_dev60: Link Guard 15/15 caught, 0/24 false alarms; Threat Shield 15/15, 0/45;
+  - Day 3: 60/60 and 0/60; 30/30 and 0/30;
+  - Day 7 new: 18/18 and 18/18, 0/32 and 0/32;
+  - Day 8 pairs: 40/40, 0/40.
+
+  Measured on a synthetic test set written by the team, not on real messages.
+- **Release APK** `builds/LoanGuard-day8-te-release.apk`:
+  - built from a clean tree at b8d7449 with `./gradlew clean :app:assembleRelease`;
+  - 30,065,967 bytes, SHA-256 34309cc4e4add72150a049c0843f6fc13b8c83b9e3c7eb251779dabf21169f80;
+  - debug keystore v2, certificate 720340a7..., same as before; signing NOT CONFIRMED for submission;
+  - arm64-v8a and armeabi-v7a; same permissions as before.
+
+  The fallback `builds/LoanGuard-day8-fee-release.apk` (f9304cda...) is kept.
+- **Emulator smoke test of that APK** (synthetic data only):
+
+  | Check | Result |
+  |---|---|
+  | Telugu threat notification | saved (2 → 3 records), OK |
+  | Harmless Telugu notification | not saved, OK |
+  | Link Guard High risk ("an app file sent outside an app store") | OK |
+  | "Why this result?" score line | OK |
+  | No obvious warning signs | OK |
+  | Hindi and English fee pictures | Be careful, OK |
+  | Deducted-fee picture | No obvious warning signs, OK |
+  | English demo screenshot | High risk, OK |
+  | Unreadable picture gate | OK |
+  | Typed URL in the picture box | OK |
+  | Device Scan | OK |
+  | Protection Mode | OK |
+  | Telugu UI switch | OK |
+  | Save as evidence | OK |
+  | PDF export | OK |
+  | JSON export | OK |
+  | Copy this export's hash ("Hash copied") | OK |
+  | Delete all after export | OK |
+
+  The first scripted pass misreported four steps: High risk scored 60 because my script typed the text
+  incompletely, and three confirmation messages were not seen. Each was re-run step by step and passed.
+- **Cleanup:** the emulator's synthetic vault was deleted and the test notifications cancelled afterwards.
+- **NOT RUN:** anything on the vivo; the PDF's Telugu text was not read back (the PDF's Indic text cannot be copied
+  reliably, a known limit); "Unable to assess" in the UI.

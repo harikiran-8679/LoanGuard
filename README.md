@@ -227,6 +227,12 @@ funds" demand in English, and Hindi fee demands read from a picture.
 They are fixed in `detection-frozen-v4`. The provisional APK is `builds/LoanGuard-day8-fee-release.apk`. It was
 checked on the emulator with synthetic renders and is NOT yet installed on the vivo.
 
+A WhatsApp test on the vivo also found a Telugu threat ("if you don't repay the debt today, we'll send your
+personal photos to your relatives") that was not saved. The cause was a missing Telugu "if you don't repay"
+condition. It is fixed in `detection-frozen-v5`, and the latest provisional APK is
+`builds/LoanGuard-day8-te-release.apk`. On the emulator, with synthetic notifications, the Telugu threat is now
+saved and harmless Telugu messages are not. It is NOT yet installed on the vivo.
+
 Day 7 (Pixel 8 emulator, API 37, the provisional release APK): launch, Link Guard, an English screenshot, Device
 Scan, Protection Mode, language switch, saving a typed threat and PDF export all worked. Not yet run on the vivo.
 
@@ -271,6 +277,9 @@ learning (not started; no model exists in the app).
 - The Day 7 gap ("we will show your photos to ...") was addressed on Day 8. It was checked on new pairs the
   team wrote and used for the fix; this is not an independent result. Detection was frozen again afterwards
   (`detection-frozen-v3`).
+
+- Known gap: a harmless Hindi sentence of the form "if there's no time today (नहीं ... तो), we'll send the
+  wedding photos to relatives" is flagged as a threat; this older Hindi condition rule does not require a money word.
 
 Some test cases come from a public MIT-licensed SMS collection and are used only as test data; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

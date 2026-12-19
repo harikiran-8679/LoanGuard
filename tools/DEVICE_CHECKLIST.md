@@ -312,3 +312,13 @@ These steps only read battery statistics. They do not clear app data, uninstall 
 - [ ] An ordinary bill reminder ("Pay before 22 Dec to avoid a late charge") is not flagged.
 - [ ] Re-check the earlier English and Hindi demo screenshots: still High risk.
 - [ ] Your real evidence is still there after the update. Notification access is still on.
+
+## Day 8 Telugu threat fix (only after the team lead approves installing `LoanGuard-day8-te-release.apk` with install -r)
+
+- [ ] From a second phone, send this on WhatsApp: "ఈరోజు అప్పు తీర్చకపోతే నీ వ్యక్తిగత ఫోటోలను మీ బంధువులకు
+      పంపిస్తాం." One new record appears in Evidence, and it is in the exported PDF and JSON.
+- [ ] Send a harmless Telugu message with photos and relatives ("నీ పెళ్లి ఫోటోలను మీ బంధువులకు పంపిస్తాం.").
+      No record.
+- [ ] Repeat the English and Hindi test threats. Both are still saved.
+- [ ] Repeat the fee checks above (the v5 APK contains the fee fix).
+- [ ] Your real evidence is still there after the update. Notification access is still on.
