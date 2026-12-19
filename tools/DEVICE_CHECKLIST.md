@@ -285,3 +285,16 @@ These steps only read battery statistics. They do not clear app data, uninstall 
 - [ ] Evidence: "Delete all" is greyed out while an export runs. "Copy this export's hash" shows "Hash copied".
 - [ ] TalkBack on: the verdict is read as one phrase. "Why this result?" says expanded or collapsed.
 - [ ] Your real evidence is still there after the update.
+- [ ] Regression from Day 7:
+  - [ ] the Telugu screenshot that failed (the gate is shown and the Analyse button is greyed out);
+  - [ ] English and Hindi screenshots;
+  - [ ] the camera;
+  - [ ] sharing a message to LoanGuard.
+- [ ] A real threat arriving on WhatsApp is saved. The 12 benign notifications are not saved.
+- [ ] Device Scan: PhonePe, Paytm, Google Pay and BHIM are not shown as High risk for their access alone.
+- [ ] Type `https://bit.ly/abc123` into the screenshot text box and analyse it. A result appears; it is not blocked.
+- [ ] A short threat sentence in English, Hindi and Telugu is flagged. Use your own wording.
+- [ ] Biometric or screen lock still guards the Evidence tab.
+- [ ] Font size Large and Largest, all three languages. Note anything cut off.
+- [ ] Run `tools/measure.sh` only after reading its printed command list. Start the overnight battery test
+      (above).
