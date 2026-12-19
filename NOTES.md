@@ -1223,3 +1223,65 @@ another installer was "Be careful"; no `INSTALLER_UNKNOWN`/`INSTALLER_OTHER` fin
   stateDescription; it is set in code).
 - **D6:** `Day8ResultTest`: verdict mapping, main reason, score text (no "%", "not a probability" in en/hi/te), no
   safety promises in any string unless negated, typed "https://bit.ly/abc123" and "Pay Rs 500 fee" stay analysable.
+
+## Phase tags (Day 8)
+| Tag | Commit | Debug APK (bytes) | JVM tests |
+|---|---|---|---|
+| stable-d8-correctness | 858ba3f | 57,628,523 | 194 (0 failed, 2 skipped) |
+| stable-d8-evidence | 3c9236b | 57,651,315 | 208 (0 failed, 2 skipped) |
+| stable-d8-scan | 434439d | 57,651,071 | 215 (0 failed, 2 skipped) |
+| stable-d8-ui | 094ad27 | 57,679,239 | 223 (0 failed, 2 skipped) |
+| stable-d8-measure | 25e1de6 | documents only | 223 |
+
+## Day 8 final checks (19 Dec 2026, 20:15-20:35 IST)
+- **Gate on `day8`:** 223 tests, 0 failed, 2 skipped. Lint: 0 errors, 25 warnings, the same as before Day 8.
+  check_strings OK. All four merged manifests have no INTERNET or network-state permission. The app has
+  QUERY_ALL_PACKAGES; allowBackup is false.
+- **Freeze:**
+  - the detection dump (679 lines) is byte-identical to `builds/detection-outputs-v3.txt` (SHA-256 633a2ece...);
+  - `git diff detection-frozen-v3..HEAD` on the 10 detection files is empty;
+  - the detection hash is `a0a79b7c...6297`, equal to v3.
+- **Development sets (tuned on; not independent accuracy).** Denominators are taken from the runner reports.
+
+  | Set | Detector | Caught | False alarms |
+  |---|---|---|---|
+  | real_dev60 | Link Guard | 15/15 | 0/24 |
+  | real_dev60 | Threat Shield (6 ambiguous counted as negatives) | 15/15 | 0/45 |
+  | Day 3 dev | Link Guard | 60/60 | 0/60 |
+  | Day 3 dev | threat classifier | 30/30 | 0/30 |
+  | Day 7 new | Link Guard | 18/18 | 0/32 |
+  | Day 7 new | Threat Shield | 18/18 | 0/32 |
+  | Day 8 pairs | — | 40/40 | 0/40 |
+
+  Measured on a synthetic test set written by the team, not on real messages.
+- **Release APK** `builds/LoanGuard-day8-release.apk`:
+  - built from a clean tree at 25e1de6 with `./gradlew clean :app:assembleRelease`;
+  - 30,065,967 bytes; SHA-256 f89ba681299d539870c67bdf5ce61fd77caa54b0b664a8ee0871ce88a95bb9ce (in `builds/SHA256SUMS.txt`);
+  - signed with the Android debug keystore, v2 scheme (certificate SHA-256 720340a7...). Signing is NOT CONFIRMED
+    for submission;
+  - ABIs arm64-v8a and armeabi-v7a; minSdk 26, targetSdk 37;
+  - permissions: QUERY_ALL_PACKAGES, USE_BIOMETRIC, USE_FINGERPRINT and the app-private dynamic-receiver
+    permission. No INTERNET. allowBackup is false.
+- **Smoke test** of that APK on the emulator, synthetic data only:
+
+  | Check | Result |
+  |---|---|
+  | Link Guard High risk ("High risk. Strong warning signs, mainly: an app file sent outside an app store.") | OK |
+  | "Why this result?" score line ("Technical score: 100 of 100. This is not a probability.") | OK |
+  | No obvious warning signs | OK |
+  | OCR on the English sample: High risk with "Read from a picture" | OK |
+  | Unreadable picture: gate shown, Analyse disabled | OK |
+  | Typed `https://bit.ly/abc123` in that box: gate cleared, analysed | OK |
+  | Device Scan with DemoLoan: "Apps that need attention: 1", High risk | OK |
+  | Protection Mode | OK |
+  | Language switch to Hindi and back | OK |
+  | Save as evidence | OK |
+  | PDF export (saved to Downloads) | OK |
+  | JSON export, `verify_evidence.py --head` | OK, exit 0 |
+  | Copy this export's hash and Copy current vault hash ("Hash copied") | OK |
+  | Delete all after an export (vault empty, export facts gone) | OK |
+
+  NOT RUN in the UI: "Unable to assess" (unit-tested only); the share chooser.
+- **D5 screenshots:** the Evidence screenshots at each font scale came out black. This is the app's own
+  FLAG_SECURE (`Config.SECURE_SCREENS`), so Evidence layout at 1.3 and 2.0 was NOT checked visually. Its text was
+  read through the accessibility tree at 1.0.

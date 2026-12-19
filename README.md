@@ -12,7 +12,11 @@ The app has **no internet permission**. Messages, app lists and evidence are pro
 ### Link Guard
 Paste a message, or share it to LoanGuard from another app. It is read as text. No link is opened.
 
-- Gives a risk score out of 100 and the reason behind every point.
+- Shows one result first: **High risk**, **Be careful**, **No obvious warning signs** (which never means safe) or
+  **Unable to assess** (picture text too unclear), each with a shape and a word, not colour alone. One sentence
+  names the main reason. High risk and Be careful lead to **What to do now** and Protection Mode.
+- **Why this result?** (closed at first) lists the reason behind every point and a technical score out of 100.
+  The score is not a probability.
 - Looks for signs such as advance fees, OTP, UPI PIN or CVV requests, requests to install a screen-sharing app,
   APK downloads, shortened or raw IP links, site names that mix a bank's name with words like "verify",
   "no documents" offers and pressure wording.
@@ -34,8 +38,8 @@ Each result shows three things separately:
 
 - **What it can access:** contacts, SMS, call log, photos, drawing over other apps, installing apps and more. What is
   allowed now is shown apart from what was only asked for.
-- **Warning signs:** installed from outside a known app store, a loan-type name, not in the directory snapshot, a
-  directory name with a different package ID.
+- **Warning signs:** a loan-type name, not in the directory snapshot, a directory name with a different package ID.
+  Where the app came from is shown as information. On its own it adds no points.
 - **RBI directory:** whether the package ID or the name matches an entry. A match says who the app claims to be. It
   says nothing about safety.
 
@@ -46,8 +50,12 @@ level. These are identity signals, not proof of who made the app. There is no li
 
 An app whose name does not suggest lending gets no points for its access. If it can read contacts or SMS and can also
 draw over other apps, use an accessibility service or install apps, it shows **Review permissions** with those
-reasons; installed from outside a recognised store, **Be careful**. It is never called a loan app or a scam for this.
-Each card says where the app came from, and the screen lists what the scan cannot tell you.
+reasons, wherever it came from. It is never called a loan app or a scam for this.
+
+The screen starts with how many apps need attention, High risk first. Each row shows the result word, one reason
+and **Review app**. **Details** holds the package, where the app came from, the signs with their points, its access
+and the directory result. "Review permissions" apps are grouped, and what the scan cannot tell you is under
+"About this scan".
 
 - **Review app** opens the phone's settings page for an app, where it can be uninstalled.
 
@@ -77,7 +85,10 @@ threats. Reachable from a High result and from Evidence. Nothing you tick is sav
   computer with `python3 tools/verify_evidence.py export.json --head <head hash you wrote down>` (Python standard
   library only, no network, never prints message text). Tamper-evident, not tamper-proof: someone who rewrites the
   whole file can recompute every hash, and removing the newest records is caught only with `--head`.
-- **Delete all**, with confirmation.
+- After an export the screen shows what that export holds: time, record count and head hash, with **Copy this
+  export's hash** and **Copy current vault hash**. Only the hash is copied.
+- **Delete all**, with confirmation. It is refused while an export is running. It does not remove PDF or JSON files
+  already saved to Downloads or shared.
 - Screenshots of this screen are blocked (`Config.SECURE_SCREENS`).
 
 ## Using the results
@@ -196,6 +207,19 @@ tools/                           Demo script and measurement script
 
 ## Status
 
+Day 8 (Pixel 8 emulator, API 37, the provisional release APK `builds/LoanGuard-day8-release.apk`, synthetic data):
+the following worked:
+
+- Link Guard High risk, No obvious warning signs and the "Why this result?" score line.
+- An English screenshot, and the picture-text gate on an unreadable picture.
+- A typed short link in the picture-text box.
+- Device Scan with the demo app.
+- Protection Mode and the language switch.
+- Saving a record; PDF and JSON export (the JSON checked with `verify_evidence.py --head`).
+- Copy hash, and Delete all after an export.
+
+"Unable to assess" was checked by unit tests only. Nothing from Day 8 has been run on the vivo yet.
+
 Day 7 (Pixel 8 emulator, API 37, the provisional release APK): launch, Link Guard, an English screenshot, Device
 Scan, Protection Mode, language switch, saving a typed threat and PDF export all worked. Not yet run on the vivo.
 
@@ -234,8 +258,9 @@ learning (not started; no model exists in the app).
 - "Listen" uses the phone's own text-to-speech voices; some phones have no Hindi or Telugu voice.
 - Device Scan sees permissions and install source, not what an app does or its network traffic. Store names are
   recognised only for Google Play, Samsung Galaxy Store and Xiaomi GetApps.
-- Known gap: a threat worded "we will show your photos to your family" is not caught (found in the Day 7 smoke
-  test, after detection was frozen).
+- The Day 7 gap ("we will show your photos to ...") was addressed on Day 8. It was checked on new pairs the
+  team wrote and used for the fix; this is not an independent result. Detection was frozen again afterwards
+  (`detection-frozen-v3`).
 
 Some test cases come from a public MIT-licensed SMS collection and are used only as test data; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
