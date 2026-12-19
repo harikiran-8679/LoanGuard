@@ -160,10 +160,8 @@
     <string name="finding_short_link">లింక్ షార్ట్‌నర్ (%1$s) వాడుతోంది, అది అసలు గమ్యాన్ని దాస్తుంది.</string>
     <string name="finding_ip_host">లింక్ సాధారణ వెబ్‌సైట్ పేరు బదులు నేరుగా IP చిరునామా (%1$s)కి వెళ్తుంది.</string>
     <string name="finding_odd_tld">లింక్ .%1$sతో ముగుస్తుంది, ఇది తరచుగా తాత్కాలిక మోస సైట్లు వాడే ముగింపు.</string>
-    <string name="finding_outside_store">LoanGuard గుర్తించే స్టోర్ నుంచి ఇన్‌స్టాల్ కాలేదు (ఇన్‌స్టాలర్: %1$s). స్టోర్ బయట నుంచి వచ్చిన యాప్‌లు స్టోర్ తనిఖీని దాటవేయవచ్చు.</string>
-    <string name="finding_outside_store_unknown">LoanGuard గుర్తించే స్టోర్ నుంచి ఇన్‌స్టాల్ కాలేదు (ఇన్‌స్టాలర్: తెలియని మూలం). స్టోర్ బయట నుంచి వచ్చిన యాప్‌లు స్టోర్ తనిఖీని దాటవేయవచ్చు.</string>
     <string name="finding_loan_like">పేరు చూస్తే ఇది లోన్ లేదా నగదు అడ్వాన్స్ యాప్‌లా ఉంది.</string>
-    <string name="finding_combo_pattern">బయట నుంచి ఇన్‌స్టాల్ చేసిన, కాంటాక్ట్‌లు లేదా SMS చదవగల లోన్ లాంటి యాప్, లోన్ యాప్ వేధింపు కేసుల తీరుతో సరిపోలుతోంది.</string>
+    <string name="finding_combo_pattern">LoanGuard గుర్తించే స్టోర్ నుంచి ఇన్‌స్టాల్ కాని, కాంటాక్ట్‌లు లేదా SMS చదవగల లోన్ లాంటి యాప్, లోన్ యాప్ వేధింపు కేసుల తీరుతో సరిపోలుతోంది.</string>
     <string name="finding_not_in_directory">ఈ యాప్‌లోని RBI జాబితా కాపీలో కనిపించలేదు. ఇది సంకేతం, రుజువు కాదు.</string>
     <string name="finding_in_directory_package">ప్యాకేజ్ ID RBI జాబితా కాపీలోని ఒక యాప్‌తో సరిపోలింది (%1$s). సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు.</string>
     <string name="finding_in_directory_name">పేరు RBI జాబితా కాపీతో సరిపోలింది, ప్యాకేజ్ వేరు లేదా తెలియదు (%1$s).%2$s సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు.</string>
@@ -216,8 +214,8 @@
     <string name="exposure_asked_read_external_storage">అడిగింది, ఇప్పుడు అనుమతి లేదు: ఫోన్‌లోని ఫైళ్లు, ఫోటోలు చదవడం.</string>
     <string name="exposure_asked_access_fine_location">అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ ఖచ్చితమైన లొకేషన్ చూడటం.</string>
     <string name="exposure_asked_record_audio">అడిగింది, ఇప్పుడు అనుమతి లేదు: ఆడియో రికార్డ్ చేయడం.</string>
-    <string name="exposure_special_system_alert_window">ఇతర యాప్‌లపై చూపే అనుమతి అడుగుతోంది. అది ఆన్‌లో ఉందో సెట్టింగ్‌లలో చూడండి.</string>
-    <string name="exposure_special_request_install_packages">ఇతర యాప్‌లు ఇన్‌స్టాల్ చేసే అనుమతి అడుగుతోంది. అది ఆన్‌లో ఉందో సెట్టింగ్‌లలో చూడండి.</string>
+    <string name="exposure_special_system_alert_window">ఇతర యాప్‌లపై చూపే సామర్థ్యం అడుగుతోంది. అది ఆన్‌లో ఉందో LoanGuard చెప్పలేదు: సెట్టింగ్‌లలో చూడండి.</string>
+    <string name="exposure_special_request_install_packages">ఇతర యాప్‌లు ఇన్‌స్టాల్ చేసే సామర్థ్యం అడుగుతోంది. అది ఆన్‌లో ఉందో LoanGuard చెప్పలేదు: సెట్టింగ్‌లలో చూడండి.</string>
     <string name="wtd_button">ఇప్పుడు ఏం చేయాలి</string>
     <string name="wtd_close">మూసివేయండి</string>
     <string name="wtd_title">ఇప్పుడు ఏం చేయాలి</string>
@@ -365,7 +363,7 @@
     <string name="lg_ocr_not_enough_body">చిత్రం నుంచి చదివిన టెక్స్ట్ స్పష్టంగా లేదు. అసలు సందేశాన్ని మీరే సరిచూడండి, లేదా దాన్ని టైప్ చేసి మళ్లీ తనిఖీ చేయండి.</string>
     <string name="ocr_clear_text">టెక్స్ట్ తొలగించు</string>
     <string name="finding_permission_combo">కాంటాక్ట్‌లు లేదా SMS చదవగలదు, దానితో పాటు ఇతర యాప్‌ల పైన కనిపించగలదు, యాక్సెసిబిలిటీ సేవను వాడగలదు లేదా యాప్‌లను ఇన్‌స్టాల్ చేయగలదు. ఈ రకమైన అనుమతులు దుర్వినియోగం కావచ్చు. ఈ యాప్ మీకు అవసరమో చూసుకోండి.</string>
-    <string name="exposure_special_accessibility">దీనిలో యాక్సెసిబిలిటీ సేవ ఉంది, ఆన్ చేస్తే అది స్క్రీన్‌ను చదివి వాడగలదు. సెట్టింగ్‌లలో అది ఆన్‌లో ఉందో చూడండి.</string>
+    <string name="exposure_special_accessibility">యాక్సెసిబిలిటీ సేవ సామర్థ్యం అడుగుతోంది, ఆన్ చేస్తే అది స్క్రీన్‌ను చదివి వాడగలదు. అది ఆన్‌లో ఉందో LoanGuard చెప్పలేదు: సెట్టింగ్‌లలో చూడండి.</string>
     <string name="scan_source_store">ఫోన్ చెబుతున్న స్టోర్ నుంచి ఇన్‌స్టాల్ అయింది: %1$s. ఇది గుర్తింపు సంకేతం మాత్రమే, యాప్ సురక్షితం అనడానికి రుజువు కాదు.</string>
     <string name="scan_source_other">మరో యాప్ ఇన్‌స్టాల్ చేసింది: %1$s. ఇది LoanGuard గుర్తించే స్టోర్ కాదు.</string>
     <string name="scan_source_unknown">ఈ యాప్ ఎక్కడి నుంచి వచ్చిందో ఫోన్ చెప్పడం లేదు.</string>
@@ -397,4 +395,6 @@
     <string name="ev_export_stopped">సాక్ష్యం తొలగించబడినందున ఎగుమతి ఆపబడింది. ఏ ఫైల్ ఉంచబడలేదు.</string>
     <string name="ev_export_busy">దయచేసి ఆగండి: ఎగుమతి లేదా తొలగింపు ఇంకా జరుగుతోంది.</string>
     <string name="ev_export_reopen">స్క్రీన్ మారిన తర్వాత ఎగుమతి పూర్తయింది, కాబట్టి పంచుకోలేదు. పంచుకోవడానికి మళ్లీ ఎగుమతి చేయండి.</string>
+    <string name="finding_installer_unknown">ఈ యాప్ ఎక్కడి నుంచి వచ్చిందో ఫోన్ చెప్పలేదు.</string>
+    <string name="finding_installer_other">మరో యాప్ లేదా LoanGuard గుర్తించని స్టోర్ ద్వారా ఇన్‌స్టాల్ అయింది (%1$s).</string>
 </resources>

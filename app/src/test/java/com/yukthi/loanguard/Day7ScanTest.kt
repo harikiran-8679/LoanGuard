@@ -50,9 +50,10 @@ class Day7ScanTest {
     }
 
     @Test
-    fun sideloadedNonLoanAppWithTheMixIsCarefulNotHigh() {
+    fun nonLoanAppFromAnotherInstallerWithTheMixIsReviewPermissions() {
+        // Day 8 (explicit update): was CAREFUL only because of the installer (+20); now REVIEW_PERMISSIONS.
         val r = AppRiskScorer.assess(app("Bright Torch", "com.example.torch", SIDELOAD, accessibility = true), real)
-        assertEquals(AppVerdict.CAREFUL, r.verdict)
+        assertEquals(AppVerdict.REVIEW_PERMISSIONS, r.verdict)
         assertTrue(r.result.findings.any { it.code == "PERMISSION_COMBO" })
         assertFalse(r.result.findings.any { it.code == "LOAN_LIKE" || it.code == "COMBO_PATTERN" })
     }

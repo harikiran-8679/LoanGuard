@@ -68,6 +68,9 @@ object AppRiskScorer {
      * com.bbk.appstore for vivo instead, unconfirmed), com.heytap.market (sources disagree on the store name),
      * com.amazon.venezia and com.huawei.appmarket (only third-party or community sources found).
      * An app from another installer is "installed by another app", not proof of anything bad.
+     * Day 8: nothing was added. A phone maker's own store lands in OTHER_INSTALLER until documentation names it.
+     * No installer is named as a file manager, browser or package installer either, so the word "sideloaded" is not
+     * used for any source: an unreported installer is only "the phone did not report where this app came from".
      */
     val trustedInstallers = setOf(
         "com.android.vending", "com.sec.android.app.samsungapps", "com.xiaomi.mipicks"
@@ -87,9 +90,20 @@ object AppRiskScorer {
     private val notLending = Regex("calendar|blend|splend|slend")
 
     val indicatorCodes = setOf(
-        "OUTSIDE_STORE", "LOAN_LIKE", "COMBO_PATTERN", "NOT_IN_DIRECTORY", "NAME_COPY_DIFFERENT_PACKAGE",
-        "PERMISSION_COMBO"
+        "INSTALLER_UNKNOWN", "INSTALLER_OTHER", "LOAN_LIKE", "COMBO_PATTERN", "NOT_IN_DIRECTORY",
+        "NAME_COPY_DIFFERENT_PACKAGE", "PERMISSION_COMBO"
     )
+
+    /**
+     * Day 8: the installer as information, 0 points on its own (installer information alone never makes an app look
+     * dangerous). STORE and PREINSTALLED give no finding.
+     */
+    private fun installerFinding(app: InstalledApp): Finding? = when (installSource(app)) {
+        InstallSource.UNKNOWN -> Finding("INSTALLER_UNKNOWN", 0, "The phone did not report where this app came from.")
+        InstallSource.OTHER_INSTALLER -> Finding("INSTALLER_OTHER", 0,
+            "Installed by another app or store LoanGuard does not recognise (${app.installer}).", listOfNotNull(app.installer))
+        InstallSource.STORE, InstallSource.PREINSTALLED -> null
+    }
 
     private const val P = "android.permission."
     private val runtimePerms: Map<String, Pair<Int, String>> = mapOf(
@@ -167,28 +181,23 @@ object AppRiskScorer {
             )
         }
 
-        val outsideStore = app.installer == null || app.installer !in trustedInstallers
-        val readsPeople = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted ||
-            (P + "READ_CALL_LOG") in app.granted
-        if (!loanLike && !(outsideStore && readsPeople)) {
-            // Not about loans and from a store: only a risky mix of access is reported, as "Review permissions".
-            val findings = if (riskyCombination(app)) listOf(comboFinding()) else emptyList()
+        val source = installSource(app)
+        val outsideStore = source != InstallSource.STORE
+        if (!loanLike) {
+            // Not about loans, from any source: only a risky mix of access is reported, as "Review permissions".
+            // Day 8: the installer alone never makes such an app look dangerous (it used to add 20 points).
+            val findings = listOfNotNull(if (riskyCombination(app)) comboFinding() else null, installerFinding(app))
             return AppReport(app, RiskResult.from(findings), false, exposure(app, scored = false))
         }
 
-        // Evidence the phone can check, not a list of brands: the exact package ID and where it was installed from.
-        val verified = pkgMatch.isNotEmpty() && !outsideStore
+        // Evidence the phone can check, not a list of brands: the exact package ID and a recognised store. Another
+        // installer or an unreported one with a package match shows the match, but gets no discount.
+        val verified = pkgMatch.isNotEmpty() && source == InstallSource.STORE
         // Access alone counts only against a lending app whose identity is not verified.
-        val exposure = exposure(app, scored = loanLike && !verified)
+        val exposure = exposure(app, scored = !verified)
         val findings = ArrayList<Finding>()
-        if (outsideStore) {
-            val src = app.installer ?: "an unknown source"
-            findings.add(Finding("OUTSIDE_STORE", 20,
-                "Not installed from a store LoanGuard recognises (installer: $src). Apps from outside a store may skip store review.",
-                listOfNotNull(app.installer)))
-        }
-        if (!loanLike && riskyCombination(app)) findings.add(comboFinding())
-        if (loanLike) findings.add(Finding("LOAN_LIKE", 0, "The name suggests a lending or cash-advance app."))
+        installerFinding(app)?.let { findings.add(it) }
+        findings.add(Finding("LOAN_LIKE", 0, "The name suggests a lending or cash-advance app."))
         for (e in exposure.filter { it.points > 0 }) {
             val name = e.permission.substringAfterLast('.')
             findings.add(
@@ -197,15 +206,15 @@ object AppRiskScorer {
             )
         }
         val contactsOrSms = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted
-        if (outsideStore && loanLike && contactsOrSms) {
+        // The installer counts only here, together with loan-specific signs, and only as this modest amount.
+        if (outsideStore && contactsOrSms) {
             findings.add(Finding("COMBO_PATTERN", 20,
-                "A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases."))
+                "A loan-type app not installed from a store LoanGuard recognises, that can read contacts or SMS, matches " +
+                    "the pattern reported in loan-app harassment cases."))
         }
-        val who = if (loanLike) identify(app, directory, outsideStore) else null
-        who?.finding?.let { findings.add(it) }
-        return AppReport(
-            app, RiskResult.from(findings), loanLike, exposure, who?.identity, who?.note, who?.noteCode, who?.args.orEmpty()
-        )
+        val who = identify(app, directory, outsideStore)
+        who.finding?.let { findings.add(it) }
+        return AppReport(app, RiskResult.from(findings), true, exposure, who.identity, who.note, who.noteCode, who.args)
     }
 
     /** What the directory says about a lending app: a line to show, and a finding when there is one to report. */
