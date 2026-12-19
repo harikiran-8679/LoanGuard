@@ -159,7 +159,7 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
                     onClear = { setText(""); checked = null },
                     onEvidence = { tab = 2 }
                 )
-                1 -> DeviceScanScreen(rbi)
+                1 -> DeviceScanScreen(rbi, onEvidence = { tab = 2 })
                 else -> EvidenceScreen(rbi.directory)
             }
         }
@@ -277,8 +277,10 @@ fun LinkGuardScreen(
             if (r.level == RiskLevel.HIGH && checked != null) {
                 SaveAsEvidence(checked)
                 WhatToDoButton(onEvidence)
+                ProtectionModeButton(rbi.directory, onEvidence)
             }
         }
+        ProtectionCard(rbi.directory, onEvidence)
         DirectoryNote(rbi)
     }
 }
@@ -309,10 +311,11 @@ fun SaveAsEvidence(message: String) {
 // ---------------------------------------------------------------- Device Scan
 
 @Composable
-fun DeviceScanScreen(rbi: DirectoryLoad) {
+fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var reports by remember { mutableStateOf<List<AppReport>?>(null) }
+    // Kept in memory for this run of the app, so Protection Mode can offer the same apps.
+    val reports = LastScan.reports
     var failed by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -337,14 +340,17 @@ fun DeviceScanScreen(rbi: DirectoryLoad) {
                             scanning = true
                             failed = false
                             scope.launch {
-                                reports = withContext(Dispatchers.IO) {
+                                val read = withContext(Dispatchers.IO) {
                                     try {
-                                        AppRiskScorer.scan(InstalledAppsReader.read(context), rbi.directory)
+                                        val apps = InstalledAppsReader.read(context)
+                                        apps to AppRiskScorer.scan(apps, rbi.directory)
                                     } catch (e: Exception) {
                                         null
                                     }
                                 }
-                                failed = reports == null
+                                LastScan.apps = read?.first
+                                LastScan.reports = read?.second
+                                failed = read == null
                                 scanning = false
                             }
                         }
@@ -361,7 +367,7 @@ fun DeviceScanScreen(rbi: DirectoryLoad) {
                     DirectoryNote(rbi)
                 }
             }
-            items(reports.orEmpty()) { r -> AppCard(r) }
+            items(reports.orEmpty()) { r -> AppCard(r, rbi, onEvidence) }
         }
     }
 }
@@ -453,7 +459,7 @@ fun FindingRow(text: String, dot: Color, small: Boolean = false) {
 }
 
 @Composable
-fun AppCard(r: AppReport) {
+fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
     // "Review permissions" and a low result are information, so they carry no warning colour.
     val warning = r.verdict == AppVerdict.HIGH || r.verdict == AppVerdict.CAREFUL
     val accent = if (warning) riskFg(r.result.level) else MaterialTheme.colorScheme.outline
@@ -509,6 +515,7 @@ fun AppCard(r: AppReport) {
             }) { Text("Review app") }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
+        if (r.verdict == AppVerdict.HIGH) ProtectionModeButton(rbi.directory, onEvidence, r.app)
     }
 }
 
