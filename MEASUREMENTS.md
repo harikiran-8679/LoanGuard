@@ -165,7 +165,24 @@ The first cold start after installing includes one-time setup; that is why it is
 
 ### vivo I2304, DEBUG build: NOT MEASURED on Day 8
 
-### vivo I2304, RELEASE build: NOT MEASURED
+### vivo I2304 (Android 16), RELEASE build `builds/LoanGuard-day8-release.apk` (f89ba681...), 19 Dec 2026, 20:55 IST
+
+Installed with `adb install -r`; data kept (first-install date unchanged). Phone awake and unlocked.
+
+| Measurement | Runs (ms) | Median |
+|---|---|---|
+| First launch after install (`am start -W` TotalTime) | 696 | n/a |
+| Launch after `am force-stop`, reported as LaunchState WARM | 218, 198, 178, 184, 195 | 195 |
+| Warm start after Home, LaunchState HOT | 73, 69, 67, 60, 73 | 69 |
+
+The force-stop launches are not cold starts. With notification access on, the system restarts LoanGuard's process
+within 2 s of a force-stop to run the notification listener (process seen as a service right after). A true cold
+start would need notification access turned off: NOT MEASURED.
+
+After the runs LoanGuard was reopened. Notification access was still on, and `ThreatNotificationService` was
+listed and bound.
+
+The fee-fix APK (`builds/LoanGuard-day8-fee-release.apk`) has NOT been measured on the vivo.
 
 Needs the team lead's go-ahead (DAY8 §E). `tools/measure.sh` installs and times the debug build. The release build
 can only be timed with `am start -W`: it has no test package.

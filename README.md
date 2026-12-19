@@ -218,7 +218,14 @@ the following worked:
 - Saving a record; PDF and JSON export (the JSON checked with `verify_evidence.py --head`).
 - Copy hash, and Delete all after an export.
 
-"Unable to assess" was checked by unit tests only. Nothing from Day 8 has been run on the vivo yet.
+"Unable to assess" was checked by unit tests only.
+
+The Day 8 release was installed on the vivo I2304 with `install -r` (data kept). Start-up was measured there (see
+MEASUREMENTS.md). Checking it on the phone found two advance-fee misses: a "release charge before receiving the
+funds" demand in English, and Hindi fee demands read from a picture.
+
+They are fixed in `detection-frozen-v4`. The provisional APK is `builds/LoanGuard-day8-fee-release.apk`. It was
+checked on the emulator with synthetic renders and is NOT yet installed on the vivo.
 
 Day 7 (Pixel 8 emulator, API 37, the provisional release APK): launch, Link Guard, an English screenshot, Device
 Scan, Protection Mode, language switch, saving a typed threat and PDF export all worked. Not yet run on the vivo.
@@ -255,6 +262,9 @@ learning (not started; no model exists in the app).
 - The development numbers above are from sets the rules were tuned on. Hindi and Telugu app text is not
   native-reviewed (see [docs/TRANSLATION_REVIEW.md](docs/TRANSLATION_REVIEW.md)).
 - Telugu screenshots cannot be read; an experiment with Tesseract did not meet the bar and is not in the app.
+- Text read from a picture is analysed with line wraps joined and a rupee sign misread as "श" restored. The text
+  you see is unchanged. Joining lines can merge two short chat bubbles, and an English rupee sign read as "7" is
+  not repaired.
 - "Listen" uses the phone's own text-to-speech voices; some phones have no Hindi or Telugu voice.
 - Device Scan sees permissions and install source, not what an app does or its network traffic. Store names are
   recognised only for Google Play, Samsung Galaxy Store and Xiaomi GetApps.

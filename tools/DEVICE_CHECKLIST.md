@@ -298,3 +298,16 @@ These steps only read battery statistics. They do not clear app data, uninstall 
 - [ ] Font size Large and Largest, all three languages. Note anything cut off.
 - [ ] Run `tools/measure.sh` only after reading its printed command list. Start the overnight battery test
       (above).
+
+## Day 8 fee fix (only after the team lead approves installing `LoanGuard-day8-fee-release.apk` with install -r)
+
+- [ ] Type "Your ₹35,000 loan is ready. Pay a ₹750 release charge before receiving the funds." It gives Be careful
+      ("a fee asked before the loan").
+- [ ] Type the same message without the ₹ signs. Same result.
+- [ ] Hindi fee demand ("...पैसे मिलने से पहले ₹350 जमा करें।"), typed and as a screenshot: both give Be careful.
+      The screenshot text shown in the box stays as read (it may show "श350"). That is expected.
+- [ ] A fee that is deducted from the loan ("...processing fee will be deducted from the amount we send you")
+      is NOT flagged as a fee asked before the loan.
+- [ ] An ordinary bill reminder ("Pay before 22 Dec to avoid a late charge") is not flagged.
+- [ ] Re-check the earlier English and Hindi demo screenshots: still High risk.
+- [ ] Your real evidence is still there after the update. Notification access is still on.
