@@ -541,3 +541,53 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   - vivo I2304 latency (debug build, airplane mode off, `OcrSamplesTest#timing`): see MEASUREMENTS.md.
 - NOT RUN: gallery, camera and share UI on the vivo; OCR in airplane mode on the vivo (needs the user to switch it on);
   a corrupt JPEG (only a non-image file was tried).
+
+## Phase 3: English, Hindi and Telugu UI (branch `day6-i18n`, merged)
+- Every screen string is in `res/values/strings.xml` with `values-hi` and `values-te` copies: Link Guard results and
+  reasons, Device Scan reasons and access lines, RBI identity notes, What to do now, Protection Mode, OCR, Evidence,
+  lock, apps to watch. All five tiers were done; nothing was cut.
+- Core still decides everything. `Finding` gained `args` (the host, name or lender list inside the English text),
+  `AppReport` gained `identityNoteCode`/`identityArgs`, and `SafetyStep` gained an `id`. No score, threshold, rule
+  or English text changed: the numbers in LinkAnalyzer, AppRiskScorer, IndicSignals, ThreatClassifier, Safety and
+  Models were compared with 760465f and are identical, and every earlier test passes unchanged.
+- `Localized.kt` (app layer) maps code + args to a string resource. An unknown code falls back to core's English.
+  Names, hosts, packages, lender lists, helpline numbers and URLs are passed through untranslated. OTP, UPI, APK,
+  SMS and KYC stay as written. The quoted scam claim "RBI approved" stays in English inside the translated reason.
+- Language: chosen in the header ("English / हिन्दी / తెలుగు", each in its own script), saved in SharedPreferences
+  (`language`/`tag`), applied in `MainActivity.attachBaseContext`, and the activity is recreated on a change. With
+  no saved choice the phone language is used if it is en, hi or te, otherwise English. `bundle.language.enableSplit
+  = false` keeps all three languages in an app bundle.
+- Limitation: the exported PDF and the share text stay in English (evidence content is never translated). The
+  "Link Guard: level" and reason lines inside the PDF also stay English.
+- Translations were drafted by the coding assistant and are **NOT native-reviewed**. `docs/TRANSLATION_REVIEW.md`
+  lists every key with English, Hindi, Telugu and that status (313 rows).
+- Checks:
+  - Lint `MissingTranslation` is an error (a probe key added in English only failed lint, then was removed).
+  - `tools/check_strings.sh`: same keys, same placeholders, no hard-coded `Text(...)` (also Muted, Section, Pill,
+    CardHeading, Chip, TabPill, FindingRow) outside an empty allow-list. Result: OK. A probe file with
+    `Text("Hello there")` made it fail, then was deleted.
+  - `LocalizationTest` (5 JVM tests): every finding code read from core's source (31), every permission finding and
+    access line, identity notes, threat categories, situations, safety steps, levels, advice and save results
+    resolve in all three languages with matching placeholders; key sets match; 1930, 14416, cybercrime.gov.in,
+    OTP, KYC and APK survive; no "court-admissible" or "tamper-proof".
+  - Lint fixes on the way: strings read through `LocalResources` in Compose, `app_name` marked not translatable,
+    the RBI snapshot count is a plural, ExifInterface suppressed for the whole of `OcrEngine.kt` (the import line
+    still warned). Lint: 0 errors, 25 warnings, the same count as `stable-day5`.
+  - Development set (`real_dev60.json`), **development set, tuned on, not independent accuracy**: Link Guard 15/15
+    caught, 0/24 false alarms; Threat Shield 15/15, 0/45. Day-3 dev set: Link Guard 60/60, 0/60; threat classifier
+    30/30, 0/30. Unchanged. The holdout was not opened or scored.
+  - Emulator (Pixel 8, API 37, airplane mode on), debug build of 99315eb:
+    - Language switch to Hindi, force-stop, relaunch: still Hindi (`tag=hi`). Switch to Telugu: `tag=te`.
+    - With the preference file removed on the emulator and the phone in en-US: English.
+    - Hindi: a team-written fee + bit.ly message gave High 90 with level, advice and three reasons in Hindi; the host
+      `bit.ly` kept.
+    - Telugu: Device Scan showed DemoLoan High 100 with Telugu reasons; Evidence tab in Telugu.
+    - Font scale 1.0 and 1.3 (Hindi and Telugu): no clipped or overlapping text seen on the Link Guard, Device Scan and
+      Evidence screens. 2.0 (Telugu): readable, but the "Link Guard" tab label wraps to two lines and touches its
+      pill edge. Cosmetic; not changed.
+  - NOT RUN: phone language set to Hindi or Telugu with no saved choice (needs the system locale changed; the
+    emulator cannot do it without root and the vivo was not touched); the Hindi/Telugu screens on the vivo; Protection
+    Mode and OCR dialogs viewed in Hindi/Telugu on screen (their strings are covered by the tests above); font scale
+    checks on the Protection Mode and OCR dialogs.
+- Tag `stable-p3-i18n` on `day6`. Debug APK 57,518,443 bytes, `builds/LoanGuard-stable-p3-i18n.apk`. 139 JVM tests,
+  0 failed.

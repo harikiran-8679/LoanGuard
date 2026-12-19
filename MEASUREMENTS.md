@@ -46,4 +46,6 @@ includes the test runner, which runs in the same process.
 | stable-day5 | 13,096,354 |
 | + Protection Mode (stable-p1-protection) | 13,175,370 |
 | + ML Kit libraries only | 57,256,295 |
-| + OCR code (stable-p2-ocr) | 57,316,335 |
+| + OCR code, gate build on `day6-ocr` (1a9c9b9) | 57,316,335 |
+| stable-p2-ocr, the copy in `builds/` | 57,576,445 (differs from the gate build by 260,110 bytes; cause not investigated) |
+| + English/Hindi/Telugu UI, gate build on `day6` (8fe214d) | 57,518,443 |
