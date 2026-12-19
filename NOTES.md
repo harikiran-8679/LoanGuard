@@ -914,3 +914,4 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - The dialog says "tamper-evident: it can show later changes, but it cannot stop them", because LocalizationTest
   bans the word "tamper-proof" in all strings, even negated. Gate: 177 JVM tests, 0 failed (2 skipped benchmarks).
 - NOT RUN: export on the vivo; API 26-28 share route on a device; dialog clipping at large font (O5).
+- Tag `stable-d7-json` on `day7` merge commit fda824a. Debug APK 57606591 bytes (`builds/LoanGuard-stable-d7-json.apk`), 177 JVM tests.
