@@ -312,6 +312,12 @@ Not translated on purpose: evidence text, hashes, message content, RBI directory
 | `watch_show_fewer` | Show fewer | कम दिखाएं | తక్కువ చూపండి | NOT native-reviewed |
 | `watch_show_all` | Show %d app / Show all %d apps | %d ऐप दिखाएं / सभी %d ऐप दिखाएं | %d యాప్ చూపండి / అన్ని %d యాప్‌లు చూపండి | NOT native-reviewed |
 | `watch_note` | An app appears here after it has sent a notification. | कोई ऐप यहाँ तब दिखता है जब वह एक नोटिफ़िकेशन भेज चुका हो। | ఒక యాప్ నోటిఫికేషన్ పంపిన తర్వాతే ఇక్కడ కనిపిస్తుంది. | NOT native-reviewed |
+| `voice_listen` | Listen | सुनें | వినండి | NOT native-reviewed |
+| `voice_stop` | Stop | रोकें | ఆపండి | NOT native-reviewed |
+| `voice_missing` | An offline voice for this language is not installed. | इस भाषा की ऑफ़लाइन आवाज़ इंस्टॉल नहीं है। | ఈ భాషకు ఆఫ్‌లైన్ వాయిస్ ఇన్‌స్టాల్ కాలేదు. | NOT native-reviewed |
+| `voice_no_engine` | Text-to-speech is not available on this phone. | इस फ़ोन पर टेक्स्ट-टू-स्पीच उपलब्ध नहीं है। | ఈ ఫోన్‌లో టెక్స్ట్-టు-స్పీచ్ అందుబాటులో లేదు. | NOT native-reviewed |
+| `voice_settings` | Open text-to-speech settings | टेक्स्ट-टू-स्पीच सेटिंग खोलें | టెక్స్ట్-టు-స్పీచ్ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `voice_settings_failed` | Open the phone\'s Settings and search for text-to-speech. | फ़ोन की सेटिंग खोलें और टेक्स्ट-टू-स्पीच खोजें। | ఫోన్ సెట్టింగ్‌లు తెరిచి టెక్స్ట్-టు-స్పీచ్ కోసం వెతకండి. | NOT native-reviewed |
 | `lock_title` | Your evidence is locked | आपका सबूत लॉक है | మీ సాక్ష్యం లాక్ అయింది | NOT native-reviewed |
 | `lock_body` | Threats are still being saved while this is locked. | लॉक रहते हुए भी धमकियां सेव हो रही हैं। | లాక్‌లో ఉన్నా బెదిరింపులు సేవ్ అవుతూనే ఉంటాయి. | NOT native-reviewed |
 | `lock_prompt_title` | Unlock your evidence | अपना सबूत खोलें | మీ సాక్ష్యాన్ని అన్‌లాక్ చేయండి | NOT native-reviewed |

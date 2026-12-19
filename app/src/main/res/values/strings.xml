@@ -381,6 +381,14 @@
     </plurals>
     <string name="watch_note">An app appears here after it has sent a notification.</string>
 
+    <!-- Voice (fixed guidance only) -->
+    <string name="voice_listen">Listen</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_missing">An offline voice for this language is not installed.</string>
+    <string name="voice_no_engine">Text-to-speech is not available on this phone.</string>
+    <string name="voice_settings">Open text-to-speech settings</string>
+    <string name="voice_settings_failed">Open the phone\'s Settings and search for text-to-speech.</string>
+
     <!-- Lock -->
     <string name="lock_title">Your evidence is locked</string>
     <string name="lock_body">Threats are still being saved while this is locked.</string>

@@ -330,6 +330,12 @@
         <item quantity="other">सभी %d ऐप दिखाएं</item>
     </plurals>
     <string name="watch_note">कोई ऐप यहाँ तब दिखता है जब वह एक नोटिफ़िकेशन भेज चुका हो।</string>
+    <string name="voice_listen">सुनें</string>
+    <string name="voice_stop">रोकें</string>
+    <string name="voice_missing">इस भाषा की ऑफ़लाइन आवाज़ इंस्टॉल नहीं है।</string>
+    <string name="voice_no_engine">इस फ़ोन पर टेक्स्ट-टू-स्पीच उपलब्ध नहीं है।</string>
+    <string name="voice_settings">टेक्स्ट-टू-स्पीच सेटिंग खोलें</string>
+    <string name="voice_settings_failed">फ़ोन की सेटिंग खोलें और टेक्स्ट-टू-स्पीच खोजें।</string>
     <string name="lock_title">आपका सबूत लॉक है</string>
     <string name="lock_body">लॉक रहते हुए भी धमकियां सेव हो रही हैं।</string>
     <string name="lock_prompt_title">अपना सबूत खोलें</string>
