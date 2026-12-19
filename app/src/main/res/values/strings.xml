@@ -1,3 +1,102 @@
 <resources>
     <string name="app_name">LoanGuard</string>
+
+    <!-- Protection Mode: entry points -->
+    <string name="protect_card_title">Installed a suspicious loan app?</string>
+    <string name="protect_card_body">Protection Mode walks you through 8 steps. LoanGuard opens the right settings screen. You make every change yourself.</string>
+    <string name="protect_open">Open Protection Mode</string>
+
+    <!-- Protection Mode: screen -->
+    <string name="protect_title">Protection Mode</string>
+    <string name="protect_close">Close</string>
+    <string name="protect_intro">Go step by step. LoanGuard does not change any setting. It only opens the screen where you can do it.</string>
+    <plurals name="protect_progress">
+        <item quantity="one">You marked %1$d of %2$d step as done</item>
+        <item quantity="other">You marked %1$d of %2$d steps as done</item>
+    </plurals>
+    <string name="protect_progress_note">These ticks are what you marked. LoanGuard cannot check them.</string>
+    <string name="protect_reset">Clear all ticks</string>
+    <string name="protect_mark_done">I did this</string>
+    <string name="protect_step_number">Step %1$d</string>
+    <string name="protect_open_failed">This screen is not on this phone. The phone\'s Settings were opened instead.</string>
+    <string name="protect_open_failed_none">Could not open Settings. Open the Settings app yourself.</string>
+    <string name="protect_need_app">Pick the app in step 2 first.</string>
+    <string name="protect_footer">Guidance, not legal advice. These steps can lower the harm. They cannot undo a payment or bring back shared data.</string>
+
+    <!-- Step 1 -->
+    <string name="protect_step_evidence_title">Save the evidence first</string>
+    <string name="protect_step_evidence_why">Save threats and messages before you remove the app. Then export a PDF. Removing the app can remove its messages too.</string>
+    <string name="protect_step_evidence_action">Go to Evidence and export PDF</string>
+
+    <!-- Step 2 -->
+    <string name="protect_step_app_title">Pick the suspicious app</string>
+    <string name="protect_step_app_why">Choose the loan app you are worried about. Then open its App info page.</string>
+    <string name="protect_step_app_pick">Choose app</string>
+    <string name="protect_step_app_change">Change app</string>
+    <string name="protect_step_app_action">Open App info</string>
+    <string name="protect_step_app_chosen">Chosen: %1$s</string>
+    <string name="protect_step_app_not_saved">The chosen app is not saved. You may need to pick it again later.</string>
+
+    <!-- Step 3 -->
+    <string name="protect_step_permissions_title">Turn off contacts, SMS and storage access</string>
+    <string name="protect_step_permissions_why">A loan app with this access can message your contacts or read your OTPs. Open Permissions and set them to Don\'t allow.</string>
+    <string name="protect_step_permissions_action">Open App info, then Permissions</string>
+    <string name="protect_step_permissions_now">The phone says this app is allowed now:</string>
+    <string name="protect_step_permissions_none">The phone says none of these is allowed now: contacts, SMS, call log, phone, photos and files, camera, microphone, location, calendar.</string>
+    <string name="protect_step_permissions_refresh">Check again</string>
+
+    <!-- Step 4 -->
+    <string name="protect_step_access_title">Check accessibility and display over other apps</string>
+    <string name="protect_step_access_why">These switches let an app read your screen or cover other apps. Turn them off for any app you do not trust.</string>
+    <string name="protect_step_access_accessibility">Open accessibility settings</string>
+    <string name="protect_step_access_overlay">Open display over other apps</string>
+
+    <!-- Step 5 -->
+    <string name="protect_step_unknown_title">Check \"install unknown apps\"</string>
+    <string name="protect_step_unknown_why">Do not let the loan app, your browser or your file manager install other apps. Turn this off where you do not need it.</string>
+    <string name="protect_step_unknown_app">Open for the chosen app</string>
+    <string name="protect_step_unknown_all">Open for all apps</string>
+
+    <!-- Step 6 -->
+    <string name="protect_step_uninstall_title">Uninstall the app when you are ready</string>
+    <string name="protect_step_uninstall_why">Do this after you saved the evidence. Open App info and tap Uninstall yourself. LoanGuard never removes apps.</string>
+    <string name="protect_step_uninstall_action">Open App info</string>
+
+    <!-- Step 7 -->
+    <string name="protect_step_accounts_title">Keep your money and accounts safe</string>
+    <string name="protect_step_accounts_why">Do these from a phone you trust:</string>
+    <string name="protect_step_accounts_bank">If you paid, call your bank on the number printed on your card. Ask it to block the card or UPI.</string>
+    <string name="protect_step_accounts_pin">Change your UPI PIN and banking passwords.</string>
+    <string name="protect_step_accounts_forward">Check that SMS forwarding is off and remove linked devices you do not know.</string>
+    <string name="protect_step_accounts_helpline">Cyber fraud: call 1930 as soon as you can.</string>
+
+    <!-- Step 8 -->
+    <string name="protect_step_report_title">Report it</string>
+    <string name="protect_step_report_why">Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in. Attach the PDF from the Evidence tab.</string>
+    <string name="protect_step_report_action">Go to Evidence</string>
+    <string name="protect_step_report_care">If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7.</string>
+
+    <!-- App picker -->
+    <string name="pick_title">Choose the app</string>
+    <string name="pick_loading">Reading the app list…</string>
+    <string name="pick_failed">Could not read the app list. Try again.</string>
+    <string name="pick_flagged">From Device Scan</string>
+    <string name="pick_none_flagged">Device Scan found no loan-type app. Show all apps to choose one.</string>
+    <string name="pick_show_all">Show all apps</string>
+    <string name="pick_cancel">Cancel</string>
+    <plurals name="pick_allowed_count">
+        <item quantity="one">%d sensitive access allowed</item>
+        <item quantity="other">%d sensitive accesses allowed</item>
+    </plurals>
+
+    <!-- Sensitive access groups -->
+    <string name="access_contacts">Contacts</string>
+    <string name="access_sms">SMS</string>
+    <string name="access_call_log">Call log</string>
+    <string name="access_phone">Phone</string>
+    <string name="access_photos_files">Photos and files</string>
+    <string name="access_camera">Camera</string>
+    <string name="access_microphone">Microphone</string>
+    <string name="access_location">Location</string>
+    <string name="access_calendar">Calendar</string>
 </resources>
