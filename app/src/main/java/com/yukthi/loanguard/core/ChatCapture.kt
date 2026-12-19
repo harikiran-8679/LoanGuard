@@ -26,6 +26,16 @@ data class IncomingMessage(
     val fromUser: Boolean = false
 )
 
+/**
+ * True when [time] and [savedTime] are less than [windowMillis] apart, in either order. A notification can arrive
+ * late and the phone's clock can move backwards, so the difference may be negative.
+ */
+fun withinWindow(time: Long, savedTime: Long, windowMillis: Long): Boolean {
+    val apart = if (time >= savedTime) time - savedTime else savedTime - time
+    // A gap too large for a Long wraps to a negative number, which is never within a window.
+    return apart in 0 until windowMillis
+}
+
 data class CapturedThreat(val text: String, val timestampMillis: Long, val dedupe: Dedupe)
 
 /** Decides which messages of one notification are threats worth saving. */

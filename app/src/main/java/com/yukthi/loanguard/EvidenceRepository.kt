@@ -7,6 +7,7 @@ import com.yukthi.loanguard.core.DropCounter
 import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceCodec
 import com.yukthi.loanguard.core.EvidenceRecord
+import com.yukthi.loanguard.core.withinWindow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -118,11 +119,11 @@ class EvidenceLog(private val store: EvidenceStore, private val clock: () -> Lon
         Dedupe.NEW_LINE -> false
         Dedupe.MESSAGE_TIME -> EvidenceChain.containsMessage(records, source, text, time)
         Dedupe.LINE_HISTORY -> records.any {
-            it.source == source && it.text == text && time - it.timestampMillis < LINE_WINDOW_MILLIS
+            it.source == source && it.text == text && withinWindow(time, it.timestampMillis, LINE_WINDOW_MILLIS)
         }
         Dedupe.LAST -> EvidenceChain.containsMessage(records, source, text, time) ||
             (EvidenceChain.isDuplicateOfLast(records, source, text) &&
-                time - records.last().timestampMillis < REPOST_WINDOW_MILLIS)
+                withinWindow(time, records.last().timestampMillis, REPOST_WINDOW_MILLIS))
     }
 
     /** Records inside a set-aside file, when it can still be decrypted and decoded. */
