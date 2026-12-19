@@ -1,5 +1,7 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.provider.Settings
@@ -68,8 +70,12 @@ private fun WhatToDo(onClose: () -> Unit, onEvidence: () -> Unit) {
                 fun toggle() {
                     selected = if (on) selected - situation else selected + situation
                 }
-                Row(Modifier.fillMaxWidth().clickable { toggle() }, verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = on, onCheckedChange = { toggle() })
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = on, role = Role.Checkbox, onValueChange = { toggle() }),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                     Text(stringResource(Localized.situationRes(situation)))
                 }
             }

@@ -1,5 +1,14 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.withContext
@@ -332,10 +341,18 @@ fun TabPill(label: String, active: Boolean, onClick: () -> Unit, modifier: Modif
     val bg = if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val fg = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        modifier.clip(RoundedCornerShape(14.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(bg)
+            .selectable(selected = active, role = Role.Tab, onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = fg, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+        // One line at any font size: the label shrinks a little instead of wrapping (font scale 2.0, hi and te).
+        val style = MaterialTheme.typography.bodyLarge
+        BasicText(
+            label,
+            style = style.copy(color = fg, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
+        )
     }
 }
 
@@ -608,7 +625,8 @@ fun NotLoanCard() {
 
 @Composable
 fun ScoreBar(fraction: Float, color: Color) {
-    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(color.copy(alpha = 0.2f))) {
+    // The score is also written as text next to the level, so the bar is read as a progress value only.
+    Box(Modifier.fillMaxWidth().height(6.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) }.clip(RoundedCornerShape(3.dp)).background(color.copy(alpha = 0.2f))) {
         Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(color))
     }
 }

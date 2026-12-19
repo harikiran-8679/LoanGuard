@@ -1,5 +1,7 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -247,15 +249,15 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
         item {
             if (lock.hasAuthenticator) {
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                        value = lock.requireUnlock, role = Role.Switch,
+                        onValueChange = { EvidenceLock.setRequireUnlock(context, it) }
+                    ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.ev_require_unlock))
-                    Switch(
-                        checked = lock.requireUnlock,
-                        onCheckedChange = { EvidenceLock.setRequireUnlock(context, it) }
-                    )
+                    Text(stringResource(R.string.ev_require_unlock), Modifier.weight(1f))
+                    Switch(checked = lock.requireUnlock, onCheckedChange = null)
                 }
             } else {
                 NoScreenLockCard()

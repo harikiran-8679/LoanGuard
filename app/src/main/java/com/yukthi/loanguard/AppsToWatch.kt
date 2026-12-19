@@ -1,5 +1,10 @@
 package com.yukthi.loanguard
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
@@ -49,10 +54,12 @@ fun AppsToWatch(refresh: Int, onChanged: () -> Unit) {
             onChanged()
         }
         Row(
-            Modifier.fillMaxWidth().clickable { toggle() },
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .toggleable(value = on, role = Role.Checkbox, onValueChange = { toggle() }),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(checked = on, onCheckedChange = { toggle() })
+            // The whole row is one switch for TalkBack: the label is read with the checked state.
+            Checkbox(checked = on, onCheckedChange = null, modifier = Modifier.padding(12.dp))
             Text(label, style = MaterialTheme.typography.bodyMedium)
         }
     }
