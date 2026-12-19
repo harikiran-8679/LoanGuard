@@ -473,3 +473,30 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 | Tag | Commit | Debug APK (bytes) | Tests |
 |---|---|---|---|
 | stable-day5 | 2b48a46 | 13,096,354 | 112 |
+
+## Phase 1: Protection Mode (branch `day6-protection`, merged)
+- 8 steps (`core/Protection.kt`: `ProtectStep`, `ProtectionProgress`, `SensitiveAccess`). LoanGuard only opens
+  Settings screens; it never changes a setting, revokes a permission or uninstalls. No new permission.
+- The app has no separate Home screen, so the "Home" card is on the first tab (Link Guard), below the input.
+  Other entry points: a High Link Guard result, and a High Device Scan card (that app is preselected).
+- Only the tick bitmask is saved (SharedPreferences `protection`, key `ticks`). The chosen app is held in memory.
+  Damaged saved text gives 0 ticks.
+- Step 3 lists, read-only, the sensitive access the phone reports as allowed now (contacts, SMS, call log, phone,
+  photos and files, camera, microphone, location, calendar). "Check again" re-reads it.
+- Step 7 uses 1930 only; step 8 reuses the existing report wording (1930, cybercrime.gov.in) and Tele-MANAS 14416.
+  `PdfExporter.kt`, `Safety.kt` and `WhatToDo.kt` are unchanged (git diff against `main` is empty), so the PDF and
+  the complaint-filing text are as before. PDF export was not run on a device in this phase.
+- Every Settings intent goes through `ProtectionIntents.open`, which catches failures and falls back to the main
+  Settings screen, then to a message.
+- Checks run:
+  - JVM: `ProtectionTest` (6 tests: order, counting, reset, restore, corrupt state, access grouping).
+  - Emulator (Pixel 8, API 37): `ProtectionIntentsTest` 2/2 passed (every screen for a package that is not
+    installed; a screen that does not exist falls back to Settings). Tick persisted after `am force-stop`
+    ("You marked 1 of 8"). The step 3 read-out showed Contacts and SMS for DemoLoan. All buttons opened a Settings
+    screen.
+  - vivo I2304 (Android 16, PD2338F_EX_A_16.2.16.0.W30), app updated with `adb install -r` (data kept): every
+    screen resolves (`cmd package resolve-activity`), also for a package that is not installed. Opened from the
+    DemoLoan High card: App info, App info for permissions, Accessibility, Display over other apps, Install unknown
+    apps (for DemoLoan and for all apps) each opened the matching vivo Settings screen, so the fallback was not
+    needed there. Nothing was ticked or changed on the vivo.
+- NOT RUN on the vivo: ticks persisting after a restart; the "Go to Evidence" buttons; PDF export.
