@@ -27,6 +27,7 @@ class Day8OcrPreviewTest {
                 assertEquals(TextOrigin.TYPED, p.origin)
                 assertEquals("$t / $o", AnalyseAction.ANALYSE, p.action)
                 assertTrue("$t / $o reasons", p.reasons.isEmpty())
+                assertTrue(!p.qualityRulesApply)
             }
         }
         assertEquals(AnalyseAction.NONE, typed(OcrOption.TELUGU, "   ").action)
@@ -45,6 +46,7 @@ class Day8OcrPreviewTest {
     fun ocrTextKeepsItsRules() {
         val p = OcrPreview.fromRead(userDevice, OcrOption.AUTO, null, false)
         assertNotEquals(OcrQualityLevel.GOOD, p.effective)
+        assertTrue(p.qualityRulesApply)
         val edited = p.edit(userDevice + " ok")
         assertEquals(TextOrigin.OCR, edited.origin)
         assertNotEquals(AnalyseAction.ANALYSE, edited.action)
@@ -54,5 +56,6 @@ class Day8OcrPreviewTest {
         // A fresh read replaces typed text completely (Re-scan or a language change builds a new preview).
         val reread = OcrPreview.fromRead(userDevice, OcrOption.HINDI, null, true)
         assertEquals(TextOrigin.OCR, reread.origin)
+        assertTrue(reread.qualityRulesApply)
     }
 }
