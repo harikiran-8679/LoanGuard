@@ -174,7 +174,8 @@ private fun chipText(state: ShieldState) = when (state) {
 /** The compact status in the header. Tapping it opens one small dialog; nothing ever pops up on its own. */
 @Composable
 fun ShieldChip(state: ShieldState, onChooseApps: () -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    // Not saved: after a restart or rotation the dialog never reappears on its own.
+    var open by remember { mutableStateOf(false) }
     val warn = state == ShieldState.NOT_CONNECTED
     val bg = when {
         warn -> riskBg(RiskLevel.MEDIUM)

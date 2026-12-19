@@ -432,8 +432,8 @@
     <string name="ob_access_connected">नोटिफ़िकेशन की अनुमति: चालू और जुड़ा हुआ</string>
     <string name="ob_open_app_info">ऐप की जानकारी खोलें</string>
     <string name="ob_start_title">शुरुआत</string>
-    <string name="ob_row_link">लिंक गार्ड: जांचने के लिए मैसेज या लिंक पेस्ट या शेयर करें।</string>
-    <string name="ob_row_scan">डिवाइस स्कैन: देखें कि किन इंस्टॉल ऐप पर ध्यान देना है।</string>
+    <string name="ob_row_link">लिंक जांच: जांचने के लिए मैसेज या लिंक पेस्ट या शेयर करें।</string>
+    <string name="ob_row_scan">फ़ोन स्कैन: देखें कि किन इंस्टॉल ऐप पर ध्यान देना है।</string>
     <string name="ob_row_evidence">सबूत: सेव हुई धमकियां और एक्सपोर्ट, आपके स्क्रीन लॉक के पीछे।</string>
     <string name="ob_choose_apps">सबूत टैब में ऐप चुनें।</string>
     <string name="ob_open_evidence">सबूत खोलें</string>

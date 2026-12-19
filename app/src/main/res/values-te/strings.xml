@@ -416,12 +416,12 @@
     <!-- Day 9: first-run guide and Threat Shield status. Hindi and Telugu machine-drafted, awaiting native review. -->
     <string name="ob_step">దశ %1$d / 3</string>
     <string name="ob_welcome_title">LoanGuardకు స్వాగతం</string>
-    <string name="ob_welcome_body">LoanGuard లోన్ మెసేజ్‌లు, లింక్‌లు, యాప్‌లను తనిఖీ చేస్తుంది. బెదిరింపు మెసేజ్‌లను గుర్తించి రుజువు ఉంచుతుంది. అంతా ఈ ఫోన్‌లోనే ఉంటుంది.</string>
+    <string name="ob_welcome_body">LoanGuard లోన్ మెసేజ్‌లు, లింక్‌లు, యాప్‌లను తనిఖీ చేస్తుంది. బెదిరింపు మెసేజ్‌లను గుర్తించి సాక్ష్యం ఉంచుతుంది. అంతా ఈ ఫోన్‌లోనే ఉంటుంది.</string>
     <string name="ob_language">మీ భాషను ఎంచుకోండి</string>
     <string name="ob_next">తర్వాత</string>
     <string name="ob_back">వెనక్కి</string>
     <string name="ob_shield_title">బెదిరింపు షీల్డ్ (ఐచ్ఛికం)</string>
-    <string name="ob_shield_body">బెదిరింపు మెసేజ్‌లను కనుగొనడానికి బెదిరింపు షీల్డ్ ఈ ఫోన్‌లోనే నోటిఫికేషన్లు చదువుతుంది. అవి మాత్రమే రుజువుగా సేవ్ అవుతాయి.</string>
+    <string name="ob_shield_body">బెదిరింపు మెసేజ్‌లను కనుగొనడానికి బెదిరింపు షీల్డ్ ఈ ఫోన్‌లోనే నోటిఫికేషన్లు చదువుతుంది. అవి మాత్రమే సాక్ష్యంగా సేవ్ అవుతాయి.</string>
     <string name="ob_shield_apps">మీరు ఎంచుకున్న యాప్‌లను మాత్రమే చూస్తుంది. మొదట్లో ఏ యాప్ ఎంచుకోబడదు.</string>
     <string name="ob_shield_private">ఏదీ ఫోన్ నుంచి బయటకు వెళ్లదు. Android సెట్టింగ్‌లలో ఎప్పుడైనా దీన్ని ఆఫ్ చేయవచ్చు.</string>
     <string name="ob_open_settings">నోటిఫికేషన్ సెట్టింగ్‌లు తెరవండి</string>
@@ -432,11 +432,11 @@
     <string name="ob_access_connected">నోటిఫికేషన్ యాక్సెస్: ఆన్, కనెక్ట్ అయింది</string>
     <string name="ob_open_app_info">యాప్ సమాచారం తెరవండి</string>
     <string name="ob_start_title">ప్రారంభం</string>
-    <string name="ob_row_link">లింక్ గార్డ్: తనిఖీ కోసం మెసేజ్ లేదా లింక్‌ను పేస్ట్ లేదా షేర్ చేయండి.</string>
-    <string name="ob_row_scan">డివైస్ స్కాన్: ఇన్‌స్టాల్ చేసిన ఏ యాప్‌లను గమనించాలో చూడండి.</string>
-    <string name="ob_row_evidence">రుజువు: సేవ్ చేసిన బెదిరింపులు, ఎక్స్‌పోర్ట్‌లు, మీ స్క్రీన్ లాక్ వెనుక.</string>
-    <string name="ob_choose_apps">రుజువు ట్యాబ్‌లో యాప్‌లు ఎంచుకోండి.</string>
-    <string name="ob_open_evidence">రుజువు తెరవండి</string>
+    <string name="ob_row_link">లింక్ తనిఖీ: తనిఖీ కోసం మెసేజ్ లేదా లింక్‌ను పేస్ట్ లేదా షేర్ చేయండి.</string>
+    <string name="ob_row_scan">ఫోన్ స్కాన్: ఇన్‌స్టాల్ చేసిన ఏ యాప్‌లను గమనించాలో చూడండి.</string>
+    <string name="ob_row_evidence">సాక్ష్యం: సేవ్ చేసిన బెదిరింపులు, ఎక్స్‌పోర్ట్‌లు, మీ స్క్రీన్ లాక్ వెనుక.</string>
+    <string name="ob_choose_apps">సాక్ష్యం ట్యాబ్‌లో యాప్‌లు ఎంచుకోండి.</string>
+    <string name="ob_open_evidence">సాక్ష్యం తెరవండి</string>
     <string name="ob_start">LoanGuard వాడటం ప్రారంభించండి</string>
     <string name="ob_close">మూసివేయండి</string>
     <string name="setup_guide">సెటప్ గైడ్</string>
