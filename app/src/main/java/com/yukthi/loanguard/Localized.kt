@@ -53,7 +53,8 @@ object Localized {
         "LOOKALIKE_HOST" -> R.string.finding_lookalike_host
         "REMOTE_ACCESS" -> R.string.finding_remote_access
         "PIN_REQUEST" -> R.string.finding_pin_request
-        "OUTSIDE_STORE" -> if (f.args.isEmpty()) R.string.finding_outside_store_unknown else R.string.finding_outside_store
+        "INSTALLER_UNKNOWN" -> R.string.finding_installer_unknown
+        "INSTALLER_OTHER" -> R.string.finding_installer_other
         "LOAN_LIKE" -> R.string.finding_loan_like
         "COMBO_PATTERN" -> R.string.finding_combo_pattern
         "PERMISSION_COMBO" -> R.string.finding_permission_combo
@@ -167,7 +168,7 @@ object Localized {
     fun exposure(res: Resources, e: Exposure): String = exposureRes(e)?.let { res.getString(it) } ?: when (e.access) {
         Access.ALLOWED -> "Allowed: ${e.what}."
         Access.ASKED_ONLY -> "Asked for, not allowed now: ${e.what}."
-        Access.SPECIAL -> "Asks to ${e.what}. Check in Settings if it is on."
+        Access.SPECIAL -> "Asks for the ability to ${e.what}. LoanGuard cannot tell if this is switched on: check in Settings."
     }
 
     @StringRes

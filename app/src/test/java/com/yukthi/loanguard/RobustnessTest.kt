@@ -38,12 +38,12 @@ class RobustnessTest {
         assertTrue(AppRiskScorer.isLoanLike("Lending Calendar", "com.x.y"))
     }
 
-    /** A sideloaded app installed with adb has no store installer, or the shell. */
+    /** An app installed with adb has no installer reported, or the shell. Day 8: information, not "sideloaded". */
     @Test
-    fun adbInstallCountsAsOutsideAStore() {
-        for (installer in listOf(null, "com.android.shell")) {
+    fun adbInstallIsReportedAsInformation() {
+        for ((installer, code) in listOf(null to "INSTALLER_UNKNOWN", "com.android.shell" to "INSTALLER_OTHER")) {
             val app = InstalledApp("com.yukthi.demoloan", "DemoLoan Instant Cash", installer, false, emptySet(), emptySet())
-            assertTrue(AppRiskScorer.assess(app, null).result.findings.any { it.code == "OUTSIDE_STORE" })
+            assertTrue(AppRiskScorer.assess(app, null).result.findings.any { it.code == code && it.points == 0 })
         }
     }
 }

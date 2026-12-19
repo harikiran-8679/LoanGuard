@@ -83,7 +83,7 @@ class LocalizationTest {
             val variants = when (code) {
                 "DIRECTORY_NAME_MATCH" -> listOf(listOf("Mint", "ONE", "A"), listOf("Mint", "SEVERAL", "A, B"))
                 "IN_DIRECTORY" -> listOf(listOf("PACKAGE_MATCH", "ONE", "A", ""), listOf("NAME_DIFFERS_OR_UNKNOWN", "ONE", "A", "UNKNOWN"))
-                "OUTSIDE_STORE" -> listOf(emptyList(), listOf("com.example.installer"))
+                "INSTALLER_OTHER" -> listOf(listOf("com.example.installer"))
                 else -> listOf(listOf("x"))
             }
             for (args in variants) checkRes(Localized.findingRes(Finding(code, 0, "", args)), "$code $args")

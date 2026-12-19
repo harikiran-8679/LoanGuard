@@ -118,6 +118,34 @@ class Day8ScanTest {
     }
 
     @Test
+    fun specialAccessWordingAsksNeverHas() {
+        val langs = listOf("values", "values-hi", "values-te").associateWith {
+            Regex("<string name=\"([^\"]+)\">([^<]*)</string>").findAll(File("src/main/res/$it/strings.xml").readText())
+                .associate { m -> m.groupValues[1] to m.groupValues[2] }
+        }
+        val special = listOf("exposure_special_system_alert_window", "exposure_special_request_install_packages",
+            "exposure_special_accessibility")
+        val en = langs.getValue("values")
+        for (k in special) {
+            assertTrue(k, en.getValue(k).startsWith("Asks for the ability to"))
+            assertTrue(k, en.getValue(k).contains("cannot tell"))
+            assertFalse(k, Regex("(?i)\\b(has an?|is using)\\b").containsMatchIn(en.getValue(k)))
+            for (l in listOf("values-hi", "values-te")) assertTrue("$l $k", langs.getValue(l).getValue(k).contains("LoanGuard"))
+        }
+        // Granted and requested-only stay separate wordings.
+        assertTrue(en.getValue("exposure_allowed_read_contacts").startsWith("Allowed:"))
+        assertTrue(en.getValue("exposure_asked_read_contacts").startsWith("Asked for, not allowed now:"))
+        for ((l, m) in langs) {
+            for (k in listOf("finding_installer_unknown", "finding_installer_other", "finding_combo_pattern")) {
+                assertTrue("$l $k", m.containsKey(k))
+                assertFalse("$l $k", m.getValue(k).lowercase().contains("sideload"))
+            }
+            assertFalse(l, m.containsKey("finding_outside_store"))
+        }
+        assertFalse(en.getValue("finding_combo_pattern").contains("sideloaded"))
+    }
+
+    @Test
     fun demoLoanResult() {
         // DemoLoan Instant Cash, installed with adb (no installer reported), with contacts and SMS allowed.
         val demo = InstalledApp("com.yukthi.demoloan", "DemoLoan Instant Cash", null, false,

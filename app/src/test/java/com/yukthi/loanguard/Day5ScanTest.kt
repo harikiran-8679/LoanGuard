@@ -52,14 +52,18 @@ class Day5ScanTest {
         assertTrue(AppRiskScorer.scan(listOf(r.app), directory).size == 1)
     }
 
+    // Day 8 (explicit update): OUTSIDE_STORE (+20) is gone; the installer is information (INSTALLER_OTHER or
+    // INSTALLER_UNKNOWN, 0 points). The package match is shown, and access is still scored (no discount).
     @Test
-    fun samePackageFromAnUnknownInstallerIsStillFlagged() {
-        for (installer in listOf(SIDELOAD, null)) {
+    fun samePackageFromAnUnknownInstallerIsShownButNotDiscounted() {
+        val store = assess("PayBird", "com.paybird.app", PLAY)
+        for ((installer, code) in listOf(SIDELOAD to "INSTALLER_OTHER", null to "INSTALLER_UNKNOWN")) {
             val r = assess("PayBird", "com.paybird.app", installer)
-            assertEquals(AppVerdict.HIGH, r.verdict)
             assertEquals(Identity.PACKAGE_MATCH, r.identity)
-            assertTrue(r.indicators.any { it.code == "OUTSIDE_STORE" })
+            assertTrue(r.indicators.any { it.code == code && it.points == 0 })
             assertTrue(r.exposure.all { it.points > 0 })
+            assertTrue(r.result.score > store.result.score)
+            assertTrue(r.verdict == AppVerdict.HIGH || r.verdict == AppVerdict.CAREFUL)
         }
     }
 
@@ -86,11 +90,14 @@ class Day5ScanTest {
     @Test
     fun unknownLoanAppWithContactsAndSmsIsFlaggedAsBefore() {
         val side = assess("Fast Cash Loan", "com.fast.cash", SIDELOAD)
+        // Day 8 (explicit update): OUTSIDE_STORE replaced by INSTALLER_OTHER (0 points).
         assertEquals(
-            setOf("OUTSIDE_STORE", "LOAN_LIKE", "PERM_READ_CONTACTS", "PERM_READ_SMS", "COMBO_PATTERN", "NOT_IN_DIRECTORY"),
+            setOf("INSTALLER_OTHER", "LOAN_LIKE", "PERM_READ_CONTACTS", "PERM_READ_SMS", "COMBO_PATTERN", "NOT_IN_DIRECTORY"),
             side.result.findings.map { it.code }.toSet()
         )
-        assertEquals(100, side.result.score)
+        // Day 8 (explicit update): 85 (was 100 = 105 capped, with OUTSIDE_STORE +20); still HIGH.
+        assertEquals(85, side.result.score)
+        assertEquals(AppVerdict.HIGH, side.verdict)
         val store = assess("Fast Cash Loan", "com.fast.cash", PLAY)
         assertEquals(65, store.result.score)
         assertEquals(Identity.NOT_FOUND, store.identity)
@@ -120,9 +127,11 @@ class Day5ScanTest {
 
     @Test
     fun accessAloneAddsNoPointsToAnAppThatIsNotAboutLoans() {
+        // Day 8 (explicit update): the installer alone no longer makes it "Be careful".
         val r = assess("Notes", "com.some.notes", null)
-        assertEquals(listOf("OUTSIDE_STORE"), r.result.findings.map { it.code })
-        assertEquals(AppVerdict.CAREFUL, r.verdict)
+        assertEquals(listOf("INSTALLER_UNKNOWN"), r.result.findings.map { it.code })
+        assertEquals(0, r.result.score)
+        assertEquals(AppVerdict.REVIEW_PERMISSIONS, r.verdict)
         assertEquals(2, r.exposure.size)
         assertEquals(null, r.identity)
         assertTrue(AppRiskScorer.scan(listOf(assess("Notes", "com.some.notes", PLAY).app), directory).isEmpty())

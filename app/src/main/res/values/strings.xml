@@ -200,10 +200,8 @@
     <string name="finding_odd_tld">Link ends in .%1$s, an ending often used by throwaway scam sites.</string>
 
     <!-- Device Scan findings (codes from core/AppRiskScorer) -->
-    <string name="finding_outside_store">Not installed from a store LoanGuard recognises (installer: %1$s). Apps from outside a store may skip store review.</string>
-    <string name="finding_outside_store_unknown">Not installed from a store LoanGuard recognises (installer: an unknown source). Apps from outside a store may skip store review.</string>
     <string name="finding_loan_like">The name suggests a lending or cash-advance app.</string>
-    <string name="finding_combo_pattern">A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases.</string>
+    <string name="finding_combo_pattern">A loan-type app not installed from a store LoanGuard recognises, that can read contacts or SMS, matches the pattern reported in loan-app harassment cases.</string>
     <string name="finding_not_in_directory">Not found in the bundled RBI directory snapshot. This is a signal, not proof.</string>
     <string name="finding_in_directory_package">Package ID matches an app in the RBI directory snapshot (%1$s). A match does not mean the app is safe.</string>
     <string name="finding_in_directory_name">Name matches the RBI directory snapshot, package differs or unknown (%1$s).%2$s A match does not mean the app is safe.</string>
@@ -258,8 +256,8 @@
     <string name="exposure_asked_read_external_storage">Asked for, not allowed now: read files and photos on the phone.</string>
     <string name="exposure_asked_access_fine_location">Asked for, not allowed now: see your precise location.</string>
     <string name="exposure_asked_record_audio">Asked for, not allowed now: record audio.</string>
-    <string name="exposure_special_system_alert_window">Asks to draw over other apps. Check in Settings if it is on.</string>
-    <string name="exposure_special_request_install_packages">Asks to install other apps. Check in Settings if it is on.</string>
+    <string name="exposure_special_system_alert_window">Asks for the ability to draw over other apps. LoanGuard cannot tell if this is switched on: check in Settings.</string>
+    <string name="exposure_special_request_install_packages">Asks for the ability to install other apps. LoanGuard cannot tell if this is switched on: check in Settings.</string>
 
     <!-- What to do now -->
     <string name="wtd_button">What to do now</string>
@@ -419,7 +417,7 @@
     <string name="lg_ocr_not_enough_body">The text read from the picture is not clear enough. Check the original message yourself, or type it in and check again.</string>
     <string name="ocr_clear_text">Clear the text</string>
     <string name="finding_permission_combo">Can read contacts or SMS and can also draw over other apps, use an accessibility service or install apps. This mix of access can be misused. Check that you need this app.</string>
-    <string name="exposure_special_accessibility">Has an accessibility service, which can read and use the screen if switched on. Check in Settings if it is on.</string>
+    <string name="exposure_special_accessibility">Asks for the ability to use an accessibility service, which can read and use the screen if switched on. LoanGuard cannot tell if it is switched on: check in Settings.</string>
     <string name="scan_source_store">Installed from a store the phone reports: %1$s. This is an identity signal, not proof that the app is safe.</string>
     <string name="scan_source_other">Installed by another app: %1$s. This is not a store LoanGuard recognises.</string>
     <string name="scan_source_unknown">The phone does not say where this app came from.</string>
@@ -451,4 +449,6 @@
     <string name="ev_export_stopped">Export stopped because the evidence was deleted. No file was kept.</string>
     <string name="ev_export_busy">Please wait: an export or delete is still running.</string>
     <string name="ev_export_reopen">The export finished after the screen changed, so it was not shared. Export again to share it.</string>
+    <string name="finding_installer_unknown">The phone did not report where this app came from.</string>
+    <string name="finding_installer_other">Installed by another app or store LoanGuard does not recognise (%1$s).</string>
 </resources>
