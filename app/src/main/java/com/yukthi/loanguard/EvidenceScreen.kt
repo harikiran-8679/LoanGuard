@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -110,6 +111,7 @@ fun EvidenceScreen(directory: RbiDirectory?) {
 @Composable
 private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val state by remember { EvidenceRepository.state(context) }.collectAsState()
 
@@ -160,7 +162,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 EvidenceRepository.addThreat(context, MANUAL_SOURCE, message, System.currentTimeMillis())
             }
             if (result == AddResult.Saved) text = ""
-            saveMessage = context.getString(Localized.saveResultRes(result))
+            saveMessage = res.getString(Localized.saveResultRes(result))
         }
     }
 
@@ -173,7 +175,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
             val result = withContext(Dispatchers.IO) {
                 val old = damagedName?.let { EvidenceRepository.damagedRecords(context, it) }
                 if (damagedName == null) PdfExporter.export(context, snapshot.records, snapshot.chainIntact)
-                else if (old == null) ExportResult.Failed(context.getString(R.string.ev_damaged_unreadable))
+                else if (old == null) ExportResult.Failed(res.getString(R.string.ev_damaged_unreadable))
                 else PdfExporter.export(context, old, EvidenceChain.verify(old))
             }
             exporting = false
@@ -186,7 +188,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             .setType("application/pdf")
                             .putExtra(Intent.EXTRA_STREAM, uri)
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, context.getString(R.string.ev_share_report)))
+                        context.startActivity(Intent.createChooser(send, res.getString(R.string.ev_share_report)))
                     }
                 }
             }
@@ -270,7 +272,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                 OutlinedButton(
                     onClick = {
                         settingsMessage = if (openFirstScreen(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) null
-                        else context.getString(R.string.ev_access_failed)
+                        else res.getString(R.string.ev_access_failed)
                     },
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(stringResource(R.string.ev_open_access)) }
@@ -299,7 +301,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                         )
-                        batteryMessage = if (opened) null else context.getString(R.string.ev_battery_failed)
+                        batteryMessage = if (opened) null else res.getString(R.string.ev_battery_failed)
                     },
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(stringResource(R.string.ev_battery)) }
@@ -387,7 +389,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                             PdfExporter.deleteCached(context)
                             EvidenceRepository.clearAll(context)
                         }
-                        exportMessage = if (cleared) null else context.getString(R.string.ev_delete_failed)
+                        exportMessage = if (cleared) null else res.getString(R.string.ev_delete_failed)
                         if (cleared && state.damaged.isNotEmpty()) confirmDamaged = true
                     }
                 }) { Text(stringResource(R.string.ev_delete_all), color = riskFg(RiskLevel.HIGH)) }
@@ -405,7 +407,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?) {
                     confirmDamaged = false
                     scope.launch {
                         val done = withContext(Dispatchers.IO) { EvidenceRepository.deleteDamaged(context) }
-                        exportMessage = if (done) null else context.getString(R.string.ev_delete_failed)
+                        exportMessage = if (done) null else res.getString(R.string.ev_delete_failed)
                     }
                 }) { Text(stringResource(R.string.ev_delete_copies), color = riskFg(RiskLevel.HIGH)) }
             },

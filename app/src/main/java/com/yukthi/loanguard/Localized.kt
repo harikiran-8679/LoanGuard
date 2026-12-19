@@ -3,7 +3,7 @@ package com.yukthi.loanguard
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.yukthi.loanguard.core.Access
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.Exposure
@@ -225,4 +225,4 @@ object Localized {
 }
 
 @Composable
-fun resources(): Resources = LocalContext.current.resources
+fun resources(): Resources = LocalResources.current

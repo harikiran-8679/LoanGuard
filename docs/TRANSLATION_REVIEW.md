@@ -1,0 +1,322 @@
+# Translation review
+
+Hindi and Telugu strings in `app/src/main/res/values-hi` and `values-te` were drafted by the team's coding assistant on 19 Dec 2026.
+**None of them has been reviewed by a native speaker.** Every row below has the status NOT native-reviewed until a reviewer changes it.
+
+Not translated on purpose: evidence text, hashes, message content, RBI directory names, app and package names, helpline numbers (1930, 14416), URLs (cybercrime.gov.in), and the words OTP, UPI, APK, SMS, KYC. The quoted scam claim "RBI approved" is kept in English inside the explanation so the user can match it to the message. The exported PDF stays in English (known limitation).
+
+| Key | English | Hindi | Telugu | Status |
+|---|---|---|---|---|
+| `protect_card_title` | Installed a suspicious loan app? | संदिग्ध लोन ऐप इंस्टॉल कर लिया? | అనుమానాస్పద లోన్ యాప్ ఇన్‌స్టాల్ చేశారా? | NOT native-reviewed |
+| `protect_card_body` | Protection Mode walks you through 8 steps. LoanGuard opens the right settings screen. You make every change yourself. | सुरक्षा मोड आपको 8 कदम बताता है। LoanGuard सही सेटिंग स्क्रीन खोलता है। हर बदलाव आप खुद करते हैं। | రక్షణ మోడ్ మీకు 8 దశలు చూపిస్తుంది. LoanGuard సరైన సెట్టింగ్ స్క్రీన్ తెరుస్తుంది. ప్రతి మార్పు మీరే చేస్తారు. | NOT native-reviewed |
+| `protect_open` | Open Protection Mode | सुरक्षा मोड खोलें | రక్షణ మోడ్ తెరవండి | NOT native-reviewed |
+| `protect_title` | Protection Mode | सुरक्षा मोड | రక్షణ మోడ్ | NOT native-reviewed |
+| `protect_close` | Close | बंद करें | మూసివేయండి | NOT native-reviewed |
+| `protect_intro` | Go step by step. LoanGuard does not change any setting. It only opens the screen where you can do it. | एक-एक कदम करें। LoanGuard कोई सेटिंग नहीं बदलता। वह सिर्फ़ वह स्क्रीन खोलता है जहाँ आप बदलाव कर सकते हैं। | ఒక్కో దశ చేయండి. LoanGuard ఏ సెట్టింగ్‌నూ మార్చదు. మీరు మార్చగల స్క్రీన్‌ను మాత్రమే తెరుస్తుంది. | NOT native-reviewed |
+| `protect_progress` | You marked %1$d of %2$d step as done / You marked %1$d of %2$d steps as done | आपने %2$d में से %1$d कदम पूरा माना / आपने %2$d में से %1$d कदम पूरे माने | మీరు %2$d దశలో %1$d పూర్తయినట్టు గుర్తించారు / మీరు %2$d దశల్లో %1$d పూర్తయినట్టు గుర్తించారు | NOT native-reviewed |
+| `protect_progress_note` | These ticks are what you marked. LoanGuard cannot check them. | ये निशान आपने लगाए हैं। LoanGuard इन्हें जांच नहीं सकता। | ఈ టిక్‌లు మీరు పెట్టినవి. LoanGuard వాటిని తనిఖీ చేయలేదు. | NOT native-reviewed |
+| `protect_reset` | Clear all ticks | सारे निशान हटाएं | అన్ని టిక్‌లు తీసివేయండి | NOT native-reviewed |
+| `protect_mark_done` | I did this | मैंने यह कर लिया | నేను ఇది చేశాను | NOT native-reviewed |
+| `protect_step_number` | Step %1$d | कदम %1$d | దశ %1$d | NOT native-reviewed |
+| `protect_open_failed` | This screen is not on this phone. The phone\'s Settings were opened instead. | यह स्क्रीन इस फ़ोन में नहीं है। इसकी जगह फ़ोन की सेटिंग खोली गई। | ఈ స్క్రీన్ ఈ ఫోన్‌లో లేదు. బదులుగా ఫోన్ సెట్టింగ్‌లు తెరవబడ్డాయి. | NOT native-reviewed |
+| `protect_open_failed_none` | Could not open Settings. Open the Settings app yourself. | सेटिंग नहीं खुल सकी। सेटिंग ऐप खुद खोलें। | సెట్టింగ్‌లు తెరవలేకపోయాం. సెట్టింగ్‌ల యాప్‌ను మీరే తెరవండి. | NOT native-reviewed |
+| `protect_need_app` | Pick the app in step 2 first. | पहले कदम 2 में ऐप चुनें। | ముందుగా దశ 2లో యాప్‌ను ఎంచుకోండి. | NOT native-reviewed |
+| `protect_footer` | Guidance, not legal advice. These steps can lower the harm. They cannot undo a payment or bring back shared data. | यह मार्गदर्शन है, कानूनी सलाह नहीं। ये कदम नुकसान कम कर सकते हैं। ये भेजा गया पैसा या शेयर की गई जानकारी वापस नहीं ला सकते। | ఇది మార్గదర్శనం, న్యాయ సలహా కాదు. ఈ దశలు నష్టాన్ని తగ్గించగలవు. చెల్లించిన డబ్బును లేదా పంచుకున్న సమాచారాన్ని తిరిగి తేలేవు. | NOT native-reviewed |
+| `protect_step_evidence_title` | Save the evidence first | पहले सबूत बचाएं | ముందు సాక్ష్యం భద్రపరచండి | NOT native-reviewed |
+| `protect_step_evidence_why` | Save threats and messages before you remove the app. Then export a PDF. Removing the app can remove its messages too. | ऐप हटाने से पहले धमकियां और मैसेज सेव करें। फिर PDF बनाएं। ऐप हटाने से उसके मैसेज भी हट सकते हैं। | యాప్ తీసేముందు బెదిరింపులు, మెసేజ్‌లు సేవ్ చేయండి. తర్వాత PDF తయారు చేయండి. యాప్ తీస్తే దాని మెసేజ్‌లు కూడా పోవచ్చు. | NOT native-reviewed |
+| `protect_step_evidence_action` | Go to Evidence and export PDF | सबूत पर जाएं और PDF बनाएं | సాక్ష్యానికి వెళ్లి PDF తయారు చేయండి | NOT native-reviewed |
+| `protect_step_app_title` | Pick the suspicious app | संदिग्ध ऐप चुनें | అనుమానాస్పద యాప్‌ను ఎంచుకోండి | NOT native-reviewed |
+| `protect_step_app_why` | Choose the loan app you are worried about. Then open its App info page. | जिस लोन ऐप की चिंता है उसे चुनें। फिर उसका ऐप जानकारी पेज खोलें। | మీకు భయంగా ఉన్న లోన్ యాప్‌ను ఎంచుకోండి. తర్వాత దాని యాప్ సమాచారం పేజీ తెరవండి. | NOT native-reviewed |
+| `protect_step_app_pick` | Choose app | ऐप चुनें | యాప్ ఎంచుకోండి | NOT native-reviewed |
+| `protect_step_app_change` | Change app | ऐप बदलें | యాప్ మార్చండి | NOT native-reviewed |
+| `protect_step_app_action` | Open App info | ऐप जानकारी खोलें | యాప్ సమాచారం తెరవండి | NOT native-reviewed |
+| `protect_step_app_chosen` | Chosen: %1$s | चुना गया: %1$s | ఎంచుకున్నది: %1$s | NOT native-reviewed |
+| `protect_step_app_not_saved` | The chosen app is not saved. You may need to pick it again later. | चुना गया ऐप सेव नहीं होता। बाद में फिर से चुनना पड़ सकता है। | ఎంచుకున్న యాప్ సేవ్ కాదు. తర్వాత మళ్లీ ఎంచుకోవలసి రావచ్చు. | NOT native-reviewed |
+| `protect_step_permissions_title` | Turn off contacts, SMS and storage access | कॉन्टैक्ट, SMS और स्टोरेज की अनुमति बंद करें | కాంటాక్ట్‌లు, SMS, స్టోరేజ్ అనుమతి ఆపండి | NOT native-reviewed |
+| `protect_step_permissions_why` | A loan app with this access can message your contacts or read your OTPs. Open Permissions and set them to Don\'t allow. | इस अनुमति से लोन ऐप आपके कॉन्टैक्ट को मैसेज कर सकता है या आपके OTP पढ़ सकता है। अनुमतियां खोलें और इन्हें 'अनुमति न दें' पर करें। | ఈ అనుమతితో లోన్ యాప్ మీ కాంటాక్ట్‌లకు మెసేజ్ పంపగలదు లేదా మీ OTPలు చదవగలదు. అనుమతులు తెరిచి వాటిని 'అనుమతించవద్దు'కి మార్చండి. | NOT native-reviewed |
+| `protect_step_permissions_action` | Open App info, then Permissions | ऐप जानकारी खोलें, फिर अनुमतियां | యాప్ సమాచారం తెరవండి, తర్వాత అనుమతులు | NOT native-reviewed |
+| `protect_step_permissions_now` | The phone says this app is allowed now: | फ़ोन के अनुसार इस ऐप को अभी यह अनुमति है: | ఫోన్ ప్రకారం ఈ యాప్‌కు ఇప్పుడు ఈ అనుమతి ఉంది: | NOT native-reviewed |
+| `protect_step_permissions_none` | The phone says none of these is allowed now: contacts, SMS, call log, phone, photos and files, camera, microphone, location, calendar. | फ़ोन के अनुसार अभी इनमें से कोई अनुमति नहीं है: कॉन्टैक्ट, SMS, कॉल लॉग, फ़ोन, फ़ोटो और फ़ाइलें, कैमरा, माइक्रोफ़ोन, लोकेशन, कैलेंडर। | ఫోన్ ప్రకారం ఇప్పుడు వీటిలో ఏదీ అనుమతించబడలేదు: కాంటాక్ట్‌లు, SMS, కాల్ లాగ్, ఫోన్, ఫోటోలు మరియు ఫైళ్లు, కెమెరా, మైక్రోఫోన్, లొకేషన్, క్యాలెండర్. | NOT native-reviewed |
+| `protect_step_permissions_refresh` | Check again | फिर से जांचें | మళ్లీ తనిఖీ చేయండి | NOT native-reviewed |
+| `protect_step_access_title` | Check accessibility and display over other apps | एक्सेसिबिलिटी और दूसरे ऐप के ऊपर दिखना जांचें | యాక్సెసిబిలిటీ, ఇతర యాప్‌లపై చూపడం తనిఖీ చేయండి | NOT native-reviewed |
+| `protect_step_access_why` | These switches let an app read your screen or cover other apps. Turn them off for any app you do not trust. | इन स्विच से कोई ऐप आपकी स्क्रीन पढ़ सकता है या दूसरे ऐप को ढक सकता है। जिस ऐप पर भरोसा नहीं, उसके लिए इन्हें बंद करें। | ఈ స్విచ్‌లతో ఒక యాప్ మీ స్క్రీన్‌ను చదవగలదు లేదా ఇతర యాప్‌లను కప్పగలదు. నమ్మకం లేని యాప్‌కు వీటిని ఆపండి. | NOT native-reviewed |
+| `protect_step_access_accessibility` | Open accessibility settings | एक्सेसिबिलिटी सेटिंग खोलें | యాక్సెసిబిలిటీ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `protect_step_access_overlay` | Open display over other apps | दूसरे ऐप के ऊपर दिखना खोलें | ఇతర యాప్‌లపై చూపడం తెరవండి | NOT native-reviewed |
+| `protect_step_unknown_title` | Check \"install unknown apps\" | "अनजान ऐप इंस्टॉल करें" जांचें | "తెలియని యాప్‌లు ఇన్‌స్టాల్ చేయడం" తనిఖీ చేయండి | NOT native-reviewed |
+| `protect_step_unknown_why` | Do not let the loan app, your browser or your file manager install other apps. Turn this off where you do not need it. | लोन ऐप, ब्राउज़र या फ़ाइल मैनेजर को दूसरे ऐप इंस्टॉल न करने दें। जहाँ ज़रूरत नहीं, वहाँ इसे बंद करें। | లోన్ యాప్, బ్రౌజర్ లేదా ఫైల్ మేనేజర్ ఇతర యాప్‌లను ఇన్‌స్టాల్ చేయనివ్వకండి. అవసరం లేని చోట దీన్ని ఆపండి. | NOT native-reviewed |
+| `protect_step_unknown_app` | Open for the chosen app | चुने गए ऐप के लिए खोलें | ఎంచుకున్న యాప్ కోసం తెరవండి | NOT native-reviewed |
+| `protect_step_unknown_all` | Open for all apps | सभी ऐप के लिए खोलें | అన్ని యాప్‌ల కోసం తెరవండి | NOT native-reviewed |
+| `protect_step_uninstall_title` | Uninstall the app when you are ready | तैयार हों तो ऐप हटाएं | సిద్ధమైనప్పుడు యాప్‌ను తీసివేయండి | NOT native-reviewed |
+| `protect_step_uninstall_why` | Do this after you saved the evidence. Open App info and tap Uninstall yourself. LoanGuard never removes apps. | सबूत सेव करने के बाद ही यह करें। ऐप जानकारी खोलें और खुद अनइंस्टॉल दबाएं। LoanGuard कभी ऐप नहीं हटाता। | సాక్ష్యం సేవ్ చేసిన తర్వాతే ఇది చేయండి. యాప్ సమాచారం తెరిచి మీరే అన్‌ఇన్‌స్టాల్ నొక్కండి. LoanGuard ఎప్పుడూ యాప్‌లను తీసివేయదు. | NOT native-reviewed |
+| `protect_step_uninstall_action` | Open App info | ऐप जानकारी खोलें | యాప్ సమాచారం తెరవండి | NOT native-reviewed |
+| `protect_step_accounts_title` | Keep your money and accounts safe | अपना पैसा और खाते सुरक्षित रखें | మీ డబ్బు, ఖాతాలు సురక్షితంగా ఉంచండి | NOT native-reviewed |
+| `protect_step_accounts_why` | Do these from a phone you trust: | ये काम किसी भरोसेमंद फ़ोन से करें: | ఇవి నమ్మకమైన ఫోన్ నుంచి చేయండి: | NOT native-reviewed |
+| `protect_step_accounts_bank` | If you paid, call your bank on the number printed on your card. Ask it to block the card or UPI. | अगर पैसे भेजे हैं, तो कार्ड पर छपे नंबर पर बैंक को फ़ोन करें। कार्ड या UPI बंद करवाएं। | మీరు డబ్బు పంపి ఉంటే, కార్డుపై ఉన్న నంబర్‌కు బ్యాంకుకు ఫోన్ చేయండి. కార్డు లేదా UPI ఆపమని అడగండి. | NOT native-reviewed |
+| `protect_step_accounts_pin` | Change your UPI PIN and banking passwords. | अपना UPI PIN और बैंकिंग पासवर्ड बदलें। | మీ UPI PIN, బ్యాంకింగ్ పాస్‌వర్డ్‌లు మార్చండి. | NOT native-reviewed |
+| `protect_step_accounts_forward` | Check that SMS forwarding is off and remove linked devices you do not know. | देखें कि SMS फ़ॉरवर्डिंग बंद है और अनजान जुड़े डिवाइस हटाएं। | SMS ఫార్వర్డింగ్ ఆపి ఉందో చూడండి, తెలియని లింక్ చేసిన పరికరాలు తీసివేయండి. | NOT native-reviewed |
+| `protect_step_accounts_helpline` | Cyber fraud: call 1930 as soon as you can. | साइबर धोखाधड़ी: जितनी जल्दी हो सके 1930 पर कॉल करें। | సైబర్ మోసం: వీలైనంత త్వరగా 1930కి కాల్ చేయండి. | NOT native-reviewed |
+| `protect_step_report_title` | Report it | शिकायत करें | ఫిర్యాదు చేయండి | NOT native-reviewed |
+| `protect_step_report_why` | Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in. Attach the PDF from the Evidence tab. | शिकायत करें: राष्ट्रीय साइबर क्राइम हेल्पलाइन 1930, या cybercrime.gov.in। सबूत टैब से PDF लगाएं। | ఫిర్యాదు చేయండి: జాతీయ సైబర్ క్రైమ్ హెల్ప్‌లైన్ 1930, లేదా cybercrime.gov.in. సాక్ష్యం ట్యాబ్ నుంచి PDF జత చేయండి. | NOT native-reviewed |
+| `protect_step_report_action` | Go to Evidence | सबूत पर जाएं | సాక్ష్యానికి వెళ్లండి | NOT native-reviewed |
+| `protect_step_report_care` | If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7. | अगर आप परेशान हैं, तो Tele-MANAS 14416 पर कॉल करें। यह मुफ़्त है और 24x7 खुला है। | మీకు బాధగా ఉంటే, Tele-MANAS 14416కి కాల్ చేయండి. ఇది ఉచితం, 24x7 అందుబాటులో ఉంటుంది. | NOT native-reviewed |
+| `pick_title` | Choose the app | ऐप चुनें | యాప్ ఎంచుకోండి | NOT native-reviewed |
+| `pick_loading` | Reading the app list… | ऐप की सूची पढ़ी जा रही है… | యాప్ జాబితా చదువుతోంది… | NOT native-reviewed |
+| `pick_failed` | Could not read the app list. Try again. | ऐप की सूची नहीं पढ़ी जा सकी। फिर से कोशिश करें। | యాప్ జాబితా చదవలేకపోయాం. మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `pick_flagged` | From Device Scan | फ़ोन स्कैन से | ఫోన్ స్కాన్ నుంచి | NOT native-reviewed |
+| `pick_none_flagged` | Device Scan found no loan-type app. Show all apps to choose one. | फ़ोन स्कैन में कोई लोन जैसा ऐप नहीं मिला। कोई ऐप चुनने के लिए सभी ऐप दिखाएं। | ఫోన్ స్కాన్‌లో లోన్ లాంటి యాప్ దొరకలేదు. యాప్ ఎంచుకోవడానికి అన్ని యాప్‌లు చూపండి. | NOT native-reviewed |
+| `pick_show_all` | Show all apps | सभी ऐप दिखाएं | అన్ని యాప్‌లు చూపండి | NOT native-reviewed |
+| `pick_cancel` | Cancel | रद्द करें | రద్దు చేయండి | NOT native-reviewed |
+| `pick_allowed_count` | %d sensitive access allowed / %d sensitive accesses allowed | %d संवेदनशील अनुमति दी गई है / %d संवेदनशील अनुमतियां दी गई हैं | %d సున్నితమైన అనుమతి ఇవ్వబడింది / %d సున్నితమైన అనుమతులు ఇవ్వబడ్డాయి | NOT native-reviewed |
+| `access_contacts` | Contacts | कॉन्टैक्ट | కాంటాక్ట్‌లు | NOT native-reviewed |
+| `access_sms` | SMS | SMS | SMS | NOT native-reviewed |
+| `access_call_log` | Call log | कॉल लॉग | కాల్ లాగ్ | NOT native-reviewed |
+| `access_phone` | Phone | फ़ोन | ఫోన్ | NOT native-reviewed |
+| `access_photos_files` | Photos and files | फ़ोटो और फ़ाइलें | ఫోటోలు మరియు ఫైళ్లు | NOT native-reviewed |
+| `access_camera` | Camera | कैमरा | కెమెరా | NOT native-reviewed |
+| `access_microphone` | Microphone | माइक्रोफ़ोन | మైక్రోఫోన్ | NOT native-reviewed |
+| `access_location` | Location | लोकेशन | లొకేషన్ | NOT native-reviewed |
+| `access_calendar` | Calendar | कैलेंडर | క్యాలెండర్ | NOT native-reviewed |
+| `ocr_section_title` | Got a screenshot or photo of the message? | मैसेज का स्क्रीनशॉट या फ़ोटो है? | మెసేజ్ స్క్రీన్‌షాట్ లేదా ఫోటో ఉందా? | NOT native-reviewed |
+| `ocr_section_body` | LoanGuard reads the text on this phone. The image is not kept. | LoanGuard इसी फ़ोन पर टेक्स्ट पढ़ता है। फ़ोटो रखी नहीं जाती। | LoanGuard ఈ ఫోన్‌లోనే టెక్స్ట్ చదువుతుంది. ఫోటో ఉంచబడదు. | NOT native-reviewed |
+| `ocr_pick` | Pick screenshot | स्क्रीनशॉट चुनें | స్క్రీన్‌షాట్ ఎంచుకోండి | NOT native-reviewed |
+| `ocr_camera` | Take photo | फ़ोटो लें | ఫోటో తీయండి | NOT native-reviewed |
+| `ocr_camera_failed` | Could not open the camera. Pick a screenshot instead. | कैमरा नहीं खुल सका। इसकी जगह स्क्रीनशॉट चुनें। | కెమెరా తెరవలేకపోయాం. బదులుగా స్క్రీన్‌షాట్ ఎంచుకోండి. | NOT native-reviewed |
+| `ocr_telugu_note` | Telugu screenshots are not supported yet. Type or paste the text instead. | तेलुगु स्क्रीनशॉट अभी नहीं पढ़े जा सकते। टेक्स्ट टाइप या पेस्ट करें। | తెలుగు స్క్రీన్‌షాట్‌లు ఇంకా చదవలేము. టెక్స్ట్‌ను టైప్ చేయండి లేదా పేస్ట్ చేయండి. | NOT native-reviewed |
+| `ocr_title` | Text from the image | फ़ोटो से मिला टेक्स्ट | ఫోటో నుంచి వచ్చిన టెక్స్ట్ | NOT native-reviewed |
+| `ocr_not_kept` | The image is not kept. The text below is used only if you tap Analyse. | फ़ोटो रखी नहीं जाती। नीचे का टेक्स्ट तभी इस्तेमाल होगा जब आप जांचें दबाएंगे। | ఫోటో ఉంచబడదు. మీరు విశ్లేషించు నొక్కితేనే కింది టెక్స్ట్ వాడబడుతుంది. | NOT native-reviewed |
+| `ocr_language` | Language of the message | मैसेज की भाषा | మెసేజ్ భాష | NOT native-reviewed |
+| `ocr_lang_auto` | Auto | अपने-आप | ఆటో | NOT native-reviewed |
+| `ocr_lang_english` | English | अंग्रेज़ी | ఇంగ్లీష్ | NOT native-reviewed |
+| `ocr_lang_hindi` | Hindi | हिन्दी | హిందీ | NOT native-reviewed |
+| `ocr_language_rescan` | Changed the language? Tap Re-scan. | भाषा बदली? फिर से स्कैन करें दबाएं। | భాష మార్చారా? మళ్లీ స్కాన్ నొక్కండి. | NOT native-reviewed |
+| `ocr_language_retake` | Changed the language? Take the photo again. | भाषा बदली? फ़ोटो फिर से लें। | భాష మార్చారా? ఫోటో మళ్లీ తీయండి. | NOT native-reviewed |
+| `ocr_reading` | Reading the text on this phone… | इसी फ़ोन पर टेक्स्ट पढ़ा जा रहा है… | ఈ ఫోన్‌లో టెక్స్ట్ చదువుతోంది… | NOT native-reviewed |
+| `ocr_edit_hint` | Check the text. Fix any mistakes before you analyse it. | टेक्स्ट जांचें। जांचने से पहले गलतियां ठीक करें। | టెక్స్ట్‌ను చూడండి. విశ్లేషించే ముందు తప్పులు సరిచేయండి. | NOT native-reviewed |
+| `ocr_weak` | The text looks empty, very short or unclear. Check the text before analysing. | टेक्स्ट खाली, बहुत छोटा या साफ़ नहीं लगता। जांचने से पहले टेक्स्ट देख लें। | టెక్స్ట్ ఖాళీగా, చాలా చిన్నగా లేదా అస్పష్టంగా ఉంది. విశ్లేషించే ముందు టెక్స్ట్ చూడండి. | NOT native-reviewed |
+| `ocr_char_count` | %d character / %d characters | %d अक्षर / %d अक्षर | %d అక్షరం / %d అక్షరాలు | NOT native-reviewed |
+| `ocr_analyse` | Analyse | जांचें | విశ్లేషించు | NOT native-reviewed |
+| `ocr_rescan` | Re-scan | फिर से स्कैन करें | మళ్లీ స్కాన్ | NOT native-reviewed |
+| `ocr_retake` | Take the photo again | फ़ोटो फिर से लें | ఫోటో మళ్లీ తీయండి | NOT native-reviewed |
+| `ocr_cancel` | Cancel | रद्द करें | రద్దు చేయండి | NOT native-reviewed |
+| `ocr_error_unreadable` | This file could not be read as an image. Try another screenshot. | यह फ़ाइल फ़ोटो की तरह नहीं पढ़ी जा सकी। कोई दूसरा स्क्रीनशॉट आज़माएं। | ఈ ఫైల్‌ను చిత్రంగా చదవలేకపోయాం. వేరే స్క్రీన్‌షాట్ ప్రయత్నించండి. | NOT native-reviewed |
+| `ocr_error_too_large` | This image is too large to read on this phone. Crop it or try a smaller screenshot. | यह फ़ोटो इस फ़ोन पर पढ़ने के लिए बहुत बड़ी है। इसे काटें या छोटा स्क्रीनशॉट लें। | ఈ చిత్రం ఈ ఫోన్‌లో చదవడానికి చాలా పెద్దది. దాన్ని కత్తిరించండి లేదా చిన్న స్క్రీన్‌షాట్ వాడండి. | NOT native-reviewed |
+| `ocr_error_timeout` | Reading took too long and was stopped. Try again, or crop the image. | पढ़ने में बहुत समय लगा, इसलिए रोक दिया गया। फिर कोशिश करें या फ़ोटो काटें। | చదవడానికి చాలా సమయం పట్టింది, అందుకే ఆపాం. మళ్లీ ప్రయత్నించండి లేదా చిత్రాన్ని కత్తిరించండి. | NOT native-reviewed |
+| `ocr_error_engine` | The text could not be read. Try again. | टेक्स्ट नहीं पढ़ा जा सका। फिर से कोशिश करें। | టెక్స్ట్ చదవలేకపోయాం. మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `header_offline` | Works offline  ·  nothing leaves this phone | ऑफ़लाइन काम करता है  ·  कुछ भी इस फ़ोन से बाहर नहीं जाता | ఆఫ్‌లైన్‌లో పనిచేస్తుంది  ·  ఏదీ ఈ ఫోన్ నుంచి బయటకు వెళ్లదు | NOT native-reviewed |
+| `tab_link_guard` | Link Guard | लिंक जांच | లింక్ తనిఖీ | NOT native-reviewed |
+| `tab_device_scan` | Device Scan | फ़ोन स्कैन | ఫోన్ స్కాన్ | NOT native-reviewed |
+| `tab_evidence` | Evidence | सबूत | సాక్ష్యం | NOT native-reviewed |
+| `lg_title` | Got a loan offer? Check it first. | लोन का ऑफ़र मिला? पहले जांचें। | లోన్ ఆఫర్ వచ్చిందా? ముందు తనిఖీ చేయండి. | NOT native-reviewed |
+| `lg_body` | Paste or share the message. It is read as text on this phone. Nothing is opened or sent. | मैसेज पेस्ट या शेयर करें। इसे इसी फ़ोन पर टेक्स्ट की तरह पढ़ा जाता है। कुछ खोला या भेजा नहीं जाता। | మెసేజ్‌ను పేస్ట్ చేయండి లేదా షేర్ చేయండి. దీన్ని ఈ ఫోన్‌లోనే టెక్స్ట్‌గా చదువుతాం. ఏదీ తెరవబడదు, పంపబడదు. | NOT native-reviewed |
+| `lg_placeholder` | Paste message or link here | मैसेज या लिंक यहाँ पेस्ट करें | మెసేజ్ లేదా లింక్ ఇక్కడ పేస్ట్ చేయండి | NOT native-reviewed |
+| `lg_check` | Check | जांचें | తనిఖీ | NOT native-reviewed |
+| `lg_clear` | Clear | साफ़ करें | తుడిచివేయండి | NOT native-reviewed |
+| `lg_truncated` | Only the first 20,000 characters were checked. | सिर्फ़ पहले 20,000 अक्षर जांचे गए। | మొదటి 20,000 అక్షరాలు మాత్రమే తనిఖీ చేశాం. | NOT native-reviewed |
+| `lg_stale` | Press Check to update | नया नतीजा देखने के लिए जांचें दबाएं | కొత్త ఫలితం కోసం తనిఖీ నొక్కండి | NOT native-reviewed |
+| `lg_save_evidence` | Save as evidence | सबूत के रूप में सेव करें | సాక్ష్యంగా సేవ్ చేయండి | NOT native-reviewed |
+| `lg_not_loan_title` | Not a loan message | यह लोन का मैसेज नहीं है | ఇది లోన్ మెసేజ్ కాదు | NOT native-reviewed |
+| `lg_not_loan_body` | No loan offer or financial risk signals were found in this message. | इस मैसेज में लोन का ऑफ़र या पैसे के खतरे के संकेत नहीं मिले। | ఈ మెసేజ్‌లో లోన్ ఆఫర్ గానీ ఆర్థిక ప్రమాద సంకేతాలు గానీ కనిపించలేదు. | NOT native-reviewed |
+| `lg_show_fewer` | Show fewer | कम दिखाएं | తక్కువ చూపండి | NOT native-reviewed |
+| `lg_show_all_reasons` | Show %d reason / Show all %d reasons | %d कारण दिखाएं / सभी %d कारण दिखाएं | %d కారణం చూపండి / అన్ని %d కారణాలు చూపండి | NOT native-reviewed |
+| `lg_signals_note` | Signals, not a verdict. | ये संकेत हैं, फ़ैसला नहीं। | ఇవి సంకేతాలు, తీర్పు కాదు. | NOT native-reviewed |
+| `directory_failed` | RBI directory could not be loaded | RBI सूची लोड नहीं हो सकी | RBI జాబితా లోడ్ కాలేదు | NOT native-reviewed |
+| `directory_snapshot` | RBI directory snapshot: %1$d app (downloaded %2$s) / RBI directory snapshot: %1$d apps (downloaded %2$s) | RBI सूची की कॉपी: %1$d ऐप (डाउनलोड %2$s) / RBI सूची की कॉपी: %1$d ऐप (डाउनलोड %2$s) | RBI జాబితా కాపీ: %1$d యాప్ (డౌన్‌లోడ్ %2$s) / RBI జాబితా కాపీ: %1$d యాప్‌లు (డౌన్‌లోడ్ %2$s) | NOT native-reviewed |
+| `level_high` | High risk | ज़्यादा खतरा | ఎక్కువ ప్రమాదం | NOT native-reviewed |
+| `level_medium` | Be careful | सावधान रहें | జాగ్రత్తగా ఉండండి | NOT native-reviewed |
+| `level_low` | Low risk | कम खतरा | తక్కువ ప్రమాదం | NOT native-reviewed |
+| `advice_high` | Do not pay any fee, install the app, or share an OTP or your contacts. | कोई फ़ीस न दें, ऐप इंस्टॉल न करें, और OTP या अपने कॉन्टैक्ट शेयर न करें। | ఏ ఫీజూ చెల్లించవద్దు, యాప్ ఇన్‌స్టాల్ చేయవద్దు, OTP లేదా మీ కాంటాక్ట్‌లు పంచుకోవద్దు. | NOT native-reviewed |
+| `advice_medium` | Be careful. Confirm the lender in RBI\'s directory before you go further. | सावधान रहें। आगे बढ़ने से पहले RBI की सूची में लोन देने वाले को जांचें। | జాగ్రత్తగా ఉండండి. ముందుకు వెళ్లే ముందు RBI జాబితాలో రుణదాతను తనిఖీ చేయండి. | NOT native-reviewed |
+| `advice_low` | No strong red flags, but this is not a guarantee. Confirm the lender in RBI\'s directory before sharing documents. | कोई बड़ा खतरे का संकेत नहीं, पर यह गारंटी नहीं है। दस्तावेज़ देने से पहले RBI की सूची में लोन देने वाले को जांचें। | పెద్ద ప్రమాద సంకేతాలు లేవు, కానీ ఇది హామీ కాదు. పత్రాలు ఇచ్చే ముందు RBI జాబితాలో రుణదాతను తనిఖీ చేయండి. | NOT native-reviewed |
+| `finding_advance_fee` | Asks for a fee or payment before the loan is paid out. This is the most common loan scam pattern. | लोन मिलने से पहले फ़ीस या पैसे मांगता है। यह सबसे आम लोन धोखा है। | లోన్ ఇచ్చే ముందే ఫీజు లేదా చెల్లింపు అడుగుతోంది. ఇది సాధారణంగా కనిపించే లోన్ మోసం. | NOT native-reviewed |
+| `finding_otp_request` | Asks you to share an OTP. A genuine lender never needs your OTP in a message. | आपसे OTP शेयर करने को कहता है। असली लोन देने वाले को कभी मैसेज में आपका OTP नहीं चाहिए। | OTP పంచుకోమని అడుగుతోంది. నిజమైన రుణదాతకు మెసేజ్‌లో మీ OTP ఎప్పుడూ అవసరం లేదు. | NOT native-reviewed |
+| `finding_rbi_approved_claim` | Claims an app is \"RBI approved\". RBI does not approve or certify apps, so this claim is a red flag. Check the lender in RBI\'s public directory instead. | दावा करता है कि ऐप "RBI approved" है। RBI ऐप को मंज़ूरी या प्रमाणपत्र नहीं देता, इसलिए यह दावा खतरे का संकेत है। इसकी जगह RBI की सार्वजनिक सूची में लोन देने वाले को जांचें। | యాప్ "RBI approved" అని చెబుతోంది. RBI యాప్‌లకు ఆమోదం లేదా సర్టిఫికెట్ ఇవ్వదు, కాబట్టి ఈ మాట ప్రమాద సంకేతం. బదులుగా RBI పబ్లిక్ జాబితాలో రుణదాతను తనిఖీ చేయండి. | NOT native-reviewed |
+| `finding_rbi_regulated_claim` | Says it is RBI regulated or registered. Anyone can write that. Look up the lender in RBI\'s public directory. | कहता है कि यह RBI से रेगुलेटेड या रजिस्टर्ड है। ऐसा कोई भी लिख सकता है। RBI की सार्वजनिक सूची में लोन देने वाले को देखें। | RBI నియంత్రిత లేదా నమోదైనదని చెబుతోంది. ఎవరైనా అలా రాయవచ్చు. RBI పబ్లిక్ జాబితాలో రుణదాతను చూడండి. | NOT native-reviewed |
+| `finding_contact_access` | Talks about getting access to your contacts or gallery. Legitimate lenders do not need them. | आपके कॉन्टैक्ट या गैलरी तक पहुँच की बात करता है। असली लोन देने वालों को इनकी ज़रूरत नहीं होती। | మీ కాంటాక్ట్‌లు లేదా గ్యాలరీకి యాక్సెస్ గురించి మాట్లాడుతోంది. నిజమైన రుణదాతలకు అవి అవసరం లేదు. | NOT native-reviewed |
+| `finding_no_docs` | Promises a loan with no documents or credit check, a common hook for predatory apps. | बिना दस्तावेज़ या क्रेडिट जांच के लोन का वादा करता है। शोषण करने वाले ऐप का यह आम तरीका है। | పత్రాలు లేదా క్రెడిట్ తనిఖీ లేకుండా లోన్ ఇస్తామని చెబుతోంది. దోపిడీ యాప్‌లు వాడే సాధారణ ఎర ఇది. | NOT native-reviewed |
+| `finding_instant_hook` | Uses instant-cash wording typical of predatory loan ads. | तुरंत पैसे वाले शब्द इस्तेमाल करता है, जो शोषण करने वाले लोन विज्ञापनों में आम हैं। | దోపిడీ లోన్ ప్రకటనల్లో కనిపించే 'వెంటనే డబ్బు' మాటలు వాడుతోంది. | NOT native-reviewed |
+| `finding_kyc_phish` | Mentions KYC update or expiry, a common phishing hook. | KYC अपडेट या खत्म होने की बात करता है। यह फ़िशिंग का आम तरीका है। | KYC అప్‌డేట్ లేదా గడువు గురించి చెబుతోంది. ఇది ఫిషింగ్‌లో సాధారణ ఎర. | NOT native-reviewed |
+| `finding_urgency` | Creates artificial urgency to rush your decision. | जल्दबाज़ी पैदा करता है ताकि आप जल्दी फ़ैसला करें। | మీరు తొందరగా నిర్ణయం తీసుకునేలా అనవసర ఒత్తిడి పెడుతోంది. | NOT native-reviewed |
+| `finding_apk_file_mention` | The message tells you to download or install an APK file. Genuine lenders use the Play Store or their official site, not APK files sent in messages. | मैसेज APK फ़ाइल डाउनलोड या इंस्टॉल करने को कहता है। असली लोन देने वाले Play Store या अपनी आधिकारिक साइट इस्तेमाल करते हैं, मैसेज में भेजी APK फ़ाइल नहीं। | మెసేజ్ APK ఫైల్ డౌన్‌లోడ్ లేదా ఇన్‌స్టాల్ చేయమంటోంది. నిజమైన రుణదాతలు Play Store లేదా అధికారిక సైట్ వాడతారు, మెసేజ్‌లో పంపిన APK ఫైళ్లు కాదు. | NOT native-reviewed |
+| `finding_combo_fee_apk` | Asking for money AND pushing an APK install in the same message is a strong scam signature. | एक ही मैसेज में पैसे मांगना और APK इंस्टॉल करवाना धोखे का पक्का निशान है। | ఒకే మెసేజ్‌లో డబ్బు అడగడం, APK ఇన్‌స్టాల్ చేయమనడం మోసానికి బలమైన గుర్తు. | NOT native-reviewed |
+| `finding_combo_fee_link` | Asking for money AND sending a link that hides where it goes is a strong scam signature. | एक ही मैसेज में पैसे मांगना और ऐसा लिंक भेजना जो असली जगह छिपाता है, धोखे का पक्का निशान है। | ఒకే మెసేజ్‌లో డబ్బు అడగడం, అసలు గమ్యం దాచే లింక్ పంపడం మోసానికి బలమైన గుర్తు. | NOT native-reviewed |
+| `finding_directory_name_match` | Name matches: \"%1$s\" appears in the bundled RBI directory (%2$s). A match does not mean it is safe. Fake apps copy real names, so only trust it if the link goes to that lender\'s official page or store listing. | नाम मिलता है: "%1$s" साथ दी गई RBI सूची में है (%2$s)। नाम मिलने का मतलब सुरक्षित होना नहीं है। नकली ऐप असली नाम कॉपी करते हैं, इसलिए भरोसा तभी करें जब लिंक उसी लोन देने वाले के आधिकारिक पेज या स्टोर पेज पर जाए। | పేరు సరిపోలింది: "%1$s" ఈ యాప్‌లోని RBI జాబితాలో ఉంది (%2$s). సరిపోలడం అంటే సురక్షితం అని కాదు. నకిలీ యాప్‌లు అసలు పేర్లను కాపీ చేస్తాయి, కాబట్టి లింక్ ఆ రుణదాత అధికారిక పేజీ లేదా స్టోర్ పేజీకి వెళ్తేనే నమ్మండి. | NOT native-reviewed |
+| `finding_directory_name_match_several` | Name matches several lenders: \"%1$s\" appears in the bundled RBI directory (%2$s). A match does not mean it is safe. Fake apps copy real names, so only trust it if the link goes to that lender\'s official page or store listing. | नाम कई लोन देने वालों से मिलता है: "%1$s" साथ दी गई RBI सूची में है (%2$s)। नाम मिलने का मतलब सुरक्षित होना नहीं है। नकली ऐप असली नाम कॉपी करते हैं, इसलिए भरोसा तभी करें जब लिंक उसी लोन देने वाले के आधिकारिक पेज या स्टोर पेज पर जाए। | పేరు చాలా రుణదాతలతో సరిపోలింది: "%1$s" ఈ యాప్‌లోని RBI జాబితాలో ఉంది (%2$s). సరిపోలడం అంటే సురక్షితం అని కాదు. నకిలీ యాప్‌లు అసలు పేర్లను కాపీ చేస్తాయి, కాబట్టి లింక్ ఆ రుణదాత అధికారిక పేజీ లేదా స్టోర్ పేజీకి వెళ్తేనే నమ్మండి. | NOT native-reviewed |
+| `finding_known_lender_named` | Names %1$s. LoanGuard cannot verify who actually sent this message. Contact the lender through its official app, website or branch. | %1$s का नाम लेता है। LoanGuard यह जांच नहीं सकता कि यह मैसेज असल में किसने भेजा। लोन देने वाले से उसके आधिकारिक ऐप, वेबसाइट या ब्रांच से संपर्क करें। | %1$s పేరు చెబుతోంది. ఈ మెసేజ్ నిజంగా ఎవరు పంపారో LoanGuard తనిఖీ చేయలేదు. రుణదాతను దాని అధికారిక యాప్, వెబ్‌సైట్ లేదా బ్రాంచ్ ద్వారా సంప్రదించండి. | NOT native-reviewed |
+| `finding_named_app_not_in_directory` | The app \"%1$s\" is not in the bundled RBI directory snapshot. This is a signal, not proof. | ऐप "%1$s" साथ दी गई RBI सूची की कॉपी में नहीं है। यह संकेत है, सबूत नहीं। | "%1$s" యాప్ ఈ యాప్‌లోని RBI జాబితా కాపీలో లేదు. ఇది సంకేతం, రుజువు కాదు. | NOT native-reviewed |
+| `finding_no_lender_named` | Offers a loan but names no bank, NBFC or app, so it cannot be checked against RBI\'s directory. A genuine offer names the regulated lender behind it. | लोन का ऑफ़र है पर किसी बैंक, NBFC या ऐप का नाम नहीं, इसलिए RBI की सूची से जांच नहीं हो सकती। असली ऑफ़र अपने पीछे के रेगुलेटेड लोन देने वाले का नाम बताता है। | లోన్ ఆఫర్ ఉంది కానీ బ్యాంక్, NBFC లేదా యాప్ పేరు లేదు, కాబట్టి RBI జాబితాతో తనిఖీ చేయలేం. నిజమైన ఆఫర్ దాని వెనుక ఉన్న నియంత్రిత రుణదాత పేరు చెబుతుంది. | NOT native-reviewed |
+| `finding_lender_unverifiable` | Mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI\'s directory. Ask who exactly the lender is. | किसी बैंक या लोन देने वाले की बात है पर कोई खास ऐप या नाम नहीं, इसलिए RBI की सूची से जांच नहीं हो सकती। पूछें कि लोन देने वाला असल में कौन है। | బ్యాంక్ లేదా రుణదాత గురించి చెబుతోంది కానీ నిర్దిష్ట యాప్ లేదా పేరు లేదు, కాబట్టి RBI జాబితాతో తనిఖీ చేయలేం. రుణదాత ఎవరో అడగండి. | NOT native-reviewed |
+| `finding_approval_link_unnamed` | Says money is approved or credited and pushes a link, but names no lender. | कहता है कि पैसा मंज़ूर या जमा हो गया और लिंक पर भेजता है, पर किसी लोन देने वाले का नाम नहीं। | డబ్బు మంజూరైంది లేదా జమైంది అని చెప్పి లింక్‌కు పంపుతోంది, కానీ రుణదాత పేరు లేదు. | NOT native-reviewed |
+| `finding_kyc_link_unnamed` | Talks about KYC and pushes a link, but names no bank or lender. Do not enter details there. | KYC की बात करता है और लिंक पर भेजता है, पर किसी बैंक या लोन देने वाले का नाम नहीं। वहाँ जानकारी न भरें। | KYC గురించి చెప్పి లింక్‌కు పంపుతోంది, కానీ బ్యాంక్ లేదా రుణదాత పేరు లేదు. అక్కడ వివరాలు నమోదు చేయవద్దు. | NOT native-reviewed |
+| `finding_plain_http` | Link \"%1$s\" uses plain http, so the connection is not encrypted. | लिंक "%1$s" सादा http इस्तेमाल करता है, इसलिए कनेक्शन एन्क्रिप्टेड नहीं है। | లింక్ "%1$s" సాధారణ http వాడుతోంది, కాబట్టి కనెక్షన్ ఎన్‌క్రిప్ట్ కాలేదు. | NOT native-reviewed |
+| `finding_apk_link` | Link downloads an APK file directly. Apps installed this way skip Play Store checks, and many illegal loan apps spread like this. | लिंक सीधे APK फ़ाइल डाउनलोड करता है। इस तरह इंस्टॉल हुए ऐप Play Store की जांच से बच जाते हैं, और कई गैरकानूनी लोन ऐप ऐसे ही फैलते हैं। | లింక్ నేరుగా APK ఫైల్ డౌన్‌లోడ్ చేస్తుంది. ఇలా ఇన్‌స్టాల్ చేసిన యాప్‌లు Play Store తనిఖీని దాటవేస్తాయి, చాలా అక్రమ లోన్ యాప్‌లు ఇలాగే వ్యాపిస్తాయి. | NOT native-reviewed |
+| `finding_short_link` | Link uses a URL shortener (%1$s), which hides the real destination. | लिंक छोटा करने वाली सेवा (%1$s) इस्तेमाल करता है, जो असली जगह छिपाती है। | లింక్ షార్ట్‌నర్ (%1$s) వాడుతోంది, అది అసలు గమ్యాన్ని దాస్తుంది. | NOT native-reviewed |
+| `finding_ip_host` | Link points to a raw IP address (%1$s) instead of a normal website name. | लिंक वेबसाइट के नाम की जगह सीधे IP पते (%1$s) पर जाता है। | లింక్ సాధారణ వెబ్‌సైట్ పేరు బదులు నేరుగా IP చిరునామా (%1$s)కి వెళ్తుంది. | NOT native-reviewed |
+| `finding_odd_tld` | Link ends in .%1$s, an ending often used by throwaway scam sites. | लिंक .%1$s पर खत्म होता है, जो अक्सर थोड़े समय की धोखे वाली साइटों में होता है। | లింక్ .%1$sతో ముగుస్తుంది, ఇది తరచుగా తాత్కాలిక మోస సైట్లు వాడే ముగింపు. | NOT native-reviewed |
+| `finding_outside_store` | Not installed from a trusted app store (installer: %1$s). Sideloaded apps skip store review. | भरोसेमंद ऐप स्टोर से इंस्टॉल नहीं हुआ (इंस्टॉलर: %1$s)। बाहर से इंस्टॉल हुए ऐप स्टोर की जांच से बच जाते हैं। | నమ్మకమైన యాప్ స్టోర్ నుంచి ఇన్‌స్టాల్ కాలేదు (ఇన్‌స్టాలర్: %1$s). బయట నుంచి ఇన్‌స్టాల్ చేసిన యాప్‌లు స్టోర్ తనిఖీని దాటవేస్తాయి. | NOT native-reviewed |
+| `finding_outside_store_unknown` | Not installed from a trusted app store (installer: an unknown source). Sideloaded apps skip store review. | भरोसेमंद ऐप स्टोर से इंस्टॉल नहीं हुआ (इंस्टॉलर: कोई अनजान स्रोत)। बाहर से इंस्टॉल हुए ऐप स्टोर की जांच से बच जाते हैं। | నమ్మకమైన యాప్ స్టోర్ నుంచి ఇన్‌స్టాల్ కాలేదు (ఇన్‌స్టాలర్: తెలియని మూలం). బయట నుంచి ఇన్‌స్టాల్ చేసిన యాప్‌లు స్టోర్ తనిఖీని దాటవేస్తాయి. | NOT native-reviewed |
+| `finding_loan_like` | The name suggests a lending or cash-advance app. | नाम से यह लोन या तुरंत पैसे वाला ऐप लगता है। | పేరు చూస్తే ఇది లోన్ లేదా నగదు అడ్వాన్స్ యాప్‌లా ఉంది. | NOT native-reviewed |
+| `finding_combo_pattern` | A sideloaded loan-type app that can read contacts or SMS matches the pattern reported in loan-app harassment cases. | बाहर से इंस्टॉल हुआ लोन जैसा ऐप जो कॉन्टैक्ट या SMS पढ़ सकता है, लोन ऐप उत्पीड़न के मामलों के तरीके से मिलता है। | బయట నుంచి ఇన్‌స్టాల్ చేసిన, కాంటాక్ట్‌లు లేదా SMS చదవగల లోన్ లాంటి యాప్, లోన్ యాప్ వేధింపు కేసుల తీరుతో సరిపోలుతోంది. | NOT native-reviewed |
+| `finding_not_in_directory` | Not found in the bundled RBI directory snapshot. This is a signal, not proof. | साथ दी गई RBI सूची की कॉपी में नहीं मिला। यह संकेत है, सबूत नहीं। | ఈ యాప్‌లోని RBI జాబితా కాపీలో కనిపించలేదు. ఇది సంకేతం, రుజువు కాదు. | NOT native-reviewed |
+| `finding_in_directory_package` | Package ID matches an app in the RBI directory snapshot (%1$s). A match does not mean the app is safe. | पैकेज ID RBI सूची की कॉपी के एक ऐप से मिलती है (%1$s)। मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | ప్యాకేజ్ ID RBI జాబితా కాపీలోని ఒక యాప్‌తో సరిపోలింది (%1$s). సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `finding_in_directory_name` | Name matches the RBI directory snapshot, package differs or unknown (%1$s).%2$s A match does not mean the app is safe. | नाम RBI सूची की कॉपी से मिलता है, पैकेज अलग या अनजान है (%1$s)।%2$s मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | పేరు RBI జాబితా కాపీతో సరిపోలింది, ప్యాకేజ్ వేరు లేదా తెలియదు (%1$s).%2$s సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `finding_name_match_several_lenders` | Name matches several lenders in the RBI directory snapshot (%1$s).%2$s A match does not mean the app is safe. | नाम RBI सूची की कॉपी में कई लोन देने वालों से मिलता है (%1$s)।%2$s मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | పేరు RBI జాబితా కాపీలో చాలా రుణదాతలతో సరిపోలింది (%1$s).%2$s సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `finding_name_copy_different_package` | Name matches %1$s in the RBI directory, but the package ID differs (%2$s). It may be an imitation. | नाम RBI सूची के %1$s से मिलता है, पर पैकेज ID अलग है (%2$s)। यह नकल हो सकती है। | పేరు RBI జాబితాలోని %1$sతో సరిపోలింది, కానీ ప్యాకేజ్ ID వేరు (%2$s). ఇది నకిలీ కావచ్చు. | NOT native-reviewed |
+| `finding_perm_read_contacts` | Can read your contacts. | आपके कॉन्टैक्ट पढ़ सकता है। | మీ కాంటాక్ట్‌లు చదవగలదు. | NOT native-reviewed |
+| `finding_perm_read_sms` | Can read your SMS. | आपके SMS पढ़ सकता है। | మీ SMS చదవగలదు. | NOT native-reviewed |
+| `finding_perm_receive_sms` | Can receive your SMS. | आपके SMS प्राप्त कर सकता है। | మీ SMS అందుకోగలదు. | NOT native-reviewed |
+| `finding_perm_read_call_log` | Can read your call log. | आपका कॉल लॉग पढ़ सकता है। | మీ కాల్ లాగ్ చదవగలదు. | NOT native-reviewed |
+| `finding_perm_read_media_images` | Can read your photos. | आपकी फ़ोटो पढ़ सकता है। | మీ ఫోటోలు చదవగలదు. | NOT native-reviewed |
+| `finding_perm_read_external_storage` | Can read files and photos on the phone. | फ़ोन की फ़ाइलें और फ़ोटो पढ़ सकता है। | ఫోన్‌లోని ఫైళ్లు, ఫోటోలు చదవగలదు. | NOT native-reviewed |
+| `finding_perm_access_fine_location` | Can see your precise location. | आपकी सटीक लोकेशन देख सकता है। | మీ ఖచ్చితమైన లొకేషన్ చూడగలదు. | NOT native-reviewed |
+| `finding_perm_record_audio` | Can record audio. | आवाज़ रिकॉर्ड कर सकता है। | ఆడియో రికార్డ్ చేయగలదు. | NOT native-reviewed |
+| `finding_req_system_alert_window` | Asks for the ability to draw over other apps. | दूसरे ऐप के ऊपर दिखने की अनुमति मांगता है। | ఇతర యాప్‌లపై చూపే అనుమతి అడుగుతోంది. | NOT native-reviewed |
+| `finding_req_request_install_packages` | Asks for the ability to install other apps. | दूसरे ऐप इंस्टॉल करने की अनुमति मांगता है। | ఇతర యాప్‌లు ఇన్‌స్టాల్ చేసే అనుమతి అడుగుతోంది. | NOT native-reviewed |
+| `dir_lender` | lender: %1$s | लोन देने वाला: %1$s | రుణదాత: %1$s | NOT native-reviewed |
+| `dir_lenders` | lenders: %1$s | लोन देने वाले: %1$s | రుణదాతలు: %1$s | NOT native-reviewed |
+| `dir_package_unknown` | " The directory lists no package ID here: package unknown." |  सूची में यहाँ कोई पैकेज ID नहीं है: पैकेज अनजान। |  జాబితాలో ఇక్కడ ప్యాకేజ్ ID లేదు: ప్యాకేజ్ తెలియదు. | NOT native-reviewed |
+| `scan_title` | Scan this phone | इस फ़ोन को स्कैन करें | ఈ ఫోన్‌ను స్కాన్ చేయండి | NOT native-reviewed |
+| `scan_body` | Looks only at the app list, where each app came from, and its permissions. Never app contents. | सिर्फ़ ऐप की सूची, हर ऐप कहाँ से आया, और उसकी अनुमतियां देखता है। ऐप के अंदर की चीज़ें कभी नहीं। | యాప్ జాబితా, ప్రతి యాప్ ఎక్కడి నుంచి వచ్చింది, దాని అనుమతులు మాత్రమే చూస్తుంది. యాప్‌ల లోపలి విషయాలు ఎప్పుడూ కాదు. | NOT native-reviewed |
+| `scan_button` | Scan | स्कैन करें | స్కాన్ | NOT native-reviewed |
+| `scan_scanning` | Scanning… | स्कैन हो रहा है… | స్కాన్ అవుతోంది… | NOT native-reviewed |
+| `scan_failed` | Could not scan this phone. Try again. | यह फ़ोन स्कैन नहीं हो सका। फिर से कोशिश करें। | ఈ ఫోన్‌ను స్కాన్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `scan_none` | No risky loan apps found. This is not a guarantee. | कोई खतरनाक लोन ऐप नहीं मिला। यह गारंटी नहीं है। | ప్రమాదకర లోన్ యాప్‌లు కనిపించలేదు. ఇది హామీ కాదు. | NOT native-reviewed |
+| `scan_review_permissions` | Review permissions | अनुमतियां देखें | అనుమతులు చూడండి | NOT native-reviewed |
+| `scan_warning_signs` | Warning signs | चेतावनी के संकेत | హెచ్చరిక సంకేతాలు | NOT native-reviewed |
+| `scan_what_access` | What it can access | यह क्या देख सकता है | ఇది ఏం చూడగలదు | NOT native-reviewed |
+| `scan_rbi_directory` | RBI directory | RBI सूची | RBI జాబితా | NOT native-reviewed |
+| `scan_review_app` | Review app | ऐप देखें | యాప్ చూడండి | NOT native-reviewed |
+| `scan_review_failed` | Open the phone\'s Settings, then Apps, to review it. | इसे देखने के लिए फ़ोन की सेटिंग खोलें, फिर ऐप। | దీన్ని చూడటానికి ఫోన్ సెట్టింగ్‌లు తెరవండి, తర్వాత యాప్‌లు. | NOT native-reviewed |
+| `identity_package_match` | Package ID matches an app in the RBI directory snapshot (%1$s). A match does not mean the app is safe. | पैकेज ID RBI सूची की कॉपी के एक ऐप से मिलती है (%1$s)। मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | ప్యాకేజ్ ID RBI జాబితా కాపీలోని ఒక యాప్‌తో సరిపోలింది (%1$s). సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `identity_name_different_package` | Name matches an entry (%1$s). The package ID does not match. | नाम एक प्रविष्टि से मिलता है (%1$s)। पैकेज ID नहीं मिलती। | పేరు ఒక ఎంట్రీతో సరిపోలింది (%1$s). ప్యాకేజ్ ID సరిపోలలేదు. | NOT native-reviewed |
+| `identity_not_found` | No entry with this package ID or name in the bundled RBI directory snapshot. | साथ दी गई RBI सूची की कॉपी में इस पैकेज ID या नाम की कोई प्रविष्टि नहीं है। | ఈ యాప్‌లోని RBI జాబితా కాపీలో ఈ ప్యాకేజ్ ID లేదా పేరుతో ఎంట్రీ లేదు. | NOT native-reviewed |
+| `identity_several_lenders` | Name matches several lenders in the RBI directory snapshot (%1$s).%2$s A match does not mean the app is safe. | नाम RBI सूची की कॉपी में कई लोन देने वालों से मिलता है (%1$s)।%2$s मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | పేరు RBI జాబితా కాపీలో చాలా రుణదాతలతో సరిపోలింది (%1$s).%2$s సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `identity_name_differs_or_unknown` | Name matches the RBI directory snapshot, package differs or unknown (%1$s).%2$s A match does not mean the app is safe. | नाम RBI सूची की कॉपी से मिलता है, पैकेज अलग या अनजान है (%1$s)।%2$s मिलने का मतलब यह नहीं कि ऐप सुरक्षित है। | పేరు RBI జాబితా కాపీతో సరిపోలింది, ప్యాకేజ్ వేరు లేదా తెలియదు (%1$s).%2$s సరిపోలడం అంటే యాప్ సురక్షితం అని కాదు. | NOT native-reviewed |
+| `identity_unavailable` | The RBI directory could not be loaded, so this app was not looked up. | RBI सूची लोड नहीं हो सकी, इसलिए यह ऐप नहीं जांचा गया। | RBI జాబితా లోడ్ కాలేదు, కాబట్టి ఈ యాప్‌ను తనిఖీ చేయలేదు. | NOT native-reviewed |
+| `exposure_allowed_read_contacts` | Allowed: read your contacts. | अनुमति है: आपके कॉन्टैक्ट पढ़ना। | అనుమతి ఉంది: మీ కాంటాక్ట్‌లు చదవడం. | NOT native-reviewed |
+| `exposure_allowed_read_sms` | Allowed: read your SMS. | अनुमति है: आपके SMS पढ़ना। | అనుమతి ఉంది: మీ SMS చదవడం. | NOT native-reviewed |
+| `exposure_allowed_receive_sms` | Allowed: receive your SMS. | अनुमति है: आपके SMS प्राप्त करना। | అనుమతి ఉంది: మీ SMS అందుకోవడం. | NOT native-reviewed |
+| `exposure_allowed_read_call_log` | Allowed: read your call log. | अनुमति है: आपका कॉल लॉग पढ़ना। | అనుమతి ఉంది: మీ కాల్ లాగ్ చదవడం. | NOT native-reviewed |
+| `exposure_allowed_read_media_images` | Allowed: read your photos. | अनुमति है: आपकी फ़ोटो पढ़ना। | అనుమతి ఉంది: మీ ఫోటోలు చదవడం. | NOT native-reviewed |
+| `exposure_allowed_read_external_storage` | Allowed: read files and photos on the phone. | अनुमति है: फ़ोन की फ़ाइलें और फ़ोटो पढ़ना। | అనుమతి ఉంది: ఫోన్‌లోని ఫైళ్లు, ఫోటోలు చదవడం. | NOT native-reviewed |
+| `exposure_allowed_access_fine_location` | Allowed: see your precise location. | अनुमति है: आपकी सटीक लोकेशन देखना। | అనుమతి ఉంది: మీ ఖచ్చితమైన లొకేషన్ చూడటం. | NOT native-reviewed |
+| `exposure_allowed_record_audio` | Allowed: record audio. | अनुमति है: आवाज़ रिकॉर्ड करना। | అనుమతి ఉంది: ఆడియో రికార్డ్ చేయడం. | NOT native-reviewed |
+| `exposure_asked_read_contacts` | Asked for, not allowed now: read your contacts. | मांगी गई, अभी अनुमति नहीं: आपके कॉन्टैक्ट पढ़ना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ కాంటాక్ట్‌లు చదవడం. | NOT native-reviewed |
+| `exposure_asked_read_sms` | Asked for, not allowed now: read your SMS. | मांगी गई, अभी अनुमति नहीं: आपके SMS पढ़ना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ SMS చదవడం. | NOT native-reviewed |
+| `exposure_asked_receive_sms` | Asked for, not allowed now: receive your SMS. | मांगी गई, अभी अनुमति नहीं: आपके SMS प्राप्त करना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ SMS అందుకోవడం. | NOT native-reviewed |
+| `exposure_asked_read_call_log` | Asked for, not allowed now: read your call log. | मांगी गई, अभी अनुमति नहीं: आपका कॉल लॉग पढ़ना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ కాల్ లాగ్ చదవడం. | NOT native-reviewed |
+| `exposure_asked_read_media_images` | Asked for, not allowed now: read your photos. | मांगी गई, अभी अनुमति नहीं: आपकी फ़ोटो पढ़ना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ ఫోటోలు చదవడం. | NOT native-reviewed |
+| `exposure_asked_read_external_storage` | Asked for, not allowed now: read files and photos on the phone. | मांगी गई, अभी अनुमति नहीं: फ़ोन की फ़ाइलें और फ़ोटो पढ़ना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: ఫోన్‌లోని ఫైళ్లు, ఫోటోలు చదవడం. | NOT native-reviewed |
+| `exposure_asked_access_fine_location` | Asked for, not allowed now: see your precise location. | मांगी गई, अभी अनुमति नहीं: आपकी सटीक लोकेशन देखना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: మీ ఖచ్చితమైన లొకేషన్ చూడటం. | NOT native-reviewed |
+| `exposure_asked_record_audio` | Asked for, not allowed now: record audio. | मांगी गई, अभी अनुमति नहीं: आवाज़ रिकॉर्ड करना। | అడిగింది, ఇప్పుడు అనుమతి లేదు: ఆడియో రికార్డ్ చేయడం. | NOT native-reviewed |
+| `exposure_special_system_alert_window` | Asks to draw over other apps. Check in Settings if it is on. | दूसरे ऐप के ऊपर दिखने की अनुमति मांगता है। सेटिंग में देखें कि यह चालू है या नहीं। | ఇతర యాప్‌లపై చూపే అనుమతి అడుగుతోంది. అది ఆన్‌లో ఉందో సెట్టింగ్‌లలో చూడండి. | NOT native-reviewed |
+| `exposure_special_request_install_packages` | Asks to install other apps. Check in Settings if it is on. | दूसरे ऐप इंस्टॉल करने की अनुमति मांगता है। सेटिंग में देखें कि यह चालू है या नहीं। | ఇతర యాప్‌లు ఇన్‌స్టాల్ చేసే అనుమతి అడుగుతోంది. అది ఆన్‌లో ఉందో సెట్టింగ్‌లలో చూడండి. | NOT native-reviewed |
+| `wtd_button` | What to do now | अब क्या करें | ఇప్పుడు ఏం చేయాలి | NOT native-reviewed |
+| `wtd_close` | Close | बंद करें | మూసివేయండి | NOT native-reviewed |
+| `wtd_title` | What to do now | अब क्या करें | ఇప్పుడు ఏం చేయాలి | NOT native-reviewed |
+| `wtd_body` | Tick what happened. Nothing you tick is saved. | जो हुआ उस पर निशान लगाएं। आपके निशान सेव नहीं होते। | జరిగిన దానికి టిక్ పెట్టండి. మీరు పెట్టే టిక్‌లు సేవ్ కావు. | NOT native-reviewed |
+| `wtd_open_app_settings` | Open app settings | ऐप सेटिंग खोलें | యాప్ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `wtd_app_settings_failed` | Open the phone\'s Settings, then Apps. | फ़ोन की सेटिंग खोलें, फिर ऐप। | ఫోన్ సెట్టింగ్‌లు తెరవండి, తర్వాత యాప్‌లు. | NOT native-reviewed |
+| `wtd_go_evidence` | Go to Evidence | सबूत पर जाएं | సాక్ష్యానికి వెళ్లండి | NOT native-reviewed |
+| `wtd_footer` | Guidance, not legal advice. These steps can help; they cannot undo a payment. | यह मार्गदर्शन है, कानूनी सलाह नहीं। ये कदम मदद कर सकते हैं; ये भुगतान वापस नहीं ला सकते। | ఇది మార్గదర్శనం, న్యాయ సలహా కాదు. ఈ దశలు సహాయపడతాయి; చెల్లింపును తిరిగి తేలేవు. | NOT native-reviewed |
+| `situation_paid_fee` | I paid a fee | मैंने फ़ीस दे दी | నేను ఫీజు చెల్లించాను | NOT native-reviewed |
+| `situation_shared_secret` | I shared an OTP or PIN | मैंने OTP या PIN बता दिया | నేను OTP లేదా PIN చెప్పాను | NOT native-reviewed |
+| `situation_installed_app` | I installed an APK or loan app | मैंने APK या लोन ऐप इंस्टॉल किया | నేను APK లేదా లోన్ యాప్ ఇన్‌స్టాల్ చేశాను | NOT native-reviewed |
+| `situation_threatened` | I am getting threats | मुझे धमकियां मिल रही हैं | నాకు బెదిరింపులు వస్తున్నాయి | NOT native-reviewed |
+| `situation_gave_permissions` | I gave app permissions | मैंने ऐप को अनुमतियां दीं | నేను యాప్‌కు అనుమతులు ఇచ్చాను | NOT native-reviewed |
+| `step_stop_paying` | Stop paying. Do not send more money, even if they say it will release the loan or return the fee. | पैसे देना बंद करें। और पैसे न भेजें, भले ही वे कहें कि इससे लोन मिलेगा या फ़ीस वापस होगी। | చెల్లించడం ఆపండి. లోన్ విడుదల అవుతుందని లేదా ఫీజు తిరిగి వస్తుందని చెప్పినా ఇంకా డబ్బు పంపవద్దు. | NOT native-reviewed |
+| `step_bank` | Call your bank on the number printed on your card or on its official site, and ask it to block the card or transaction. | अपने कार्ड पर या बैंक की आधिकारिक साइट पर दिए नंबर पर बैंक को फ़ोन करें, और कार्ड या लेन-देन बंद करने को कहें। | మీ కార్డుపై లేదా బ్యాంక్ అధికారిక సైట్‌లో ఉన్న నంబర్‌కు బ్యాంకుకు ఫోన్ చేసి, కార్డు లేదా లావాదేవీని ఆపమని అడగండి. | NOT native-reviewed |
+| `step_report` | Report it: National Cyber Crime Helpline 1930, or cybercrime.gov.in. | शिकायत करें: राष्ट्रीय साइबर क्राइम हेल्पलाइन 1930, या cybercrime.gov.in। | ఫిర్యాదు చేయండి: జాతీయ సైబర్ క్రైమ్ హెల్ప్‌లైన్ 1930, లేదా cybercrime.gov.in. | NOT native-reviewed |
+| `step_change_pin` | Change your banking PIN and passwords using your bank\'s official app or site. | बैंक के आधिकारिक ऐप या साइट से अपना बैंकिंग PIN और पासवर्ड बदलें। | బ్యాంక్ అధికారిక యాప్ లేదా సైట్ ద్వారా మీ బ్యాంకింగ్ PIN, పాస్‌వర్డ్‌లు మార్చండి. | NOT native-reviewed |
+| `step_no_more_installs` | Do not install anything else they send. | वे जो भी भेजें, और कुछ इंस्टॉल न करें। | వారు పంపే ఇంకేదీ ఇన్‌స్టాల్ చేయవద్దు. | NOT native-reviewed |
+| `step_remove_app` | Remove the app in your phone\'s Settings, under Apps. | फ़ोन की सेटिंग में, ऐप के अंदर, उस ऐप को हटाएं। | ఫోన్ సెట్టింగ్‌లలో, యాప్‌లు కింద, ఆ యాప్‌ను తీసివేయండి. | NOT native-reviewed |
+| `step_keep_messages` | Keep the messages. Save them as evidence and export a PDF. | मैसेज रखें। उन्हें सबूत के रूप में सेव करें और PDF बनाएं। | మెసేజ్‌లు ఉంచండి. వాటిని సాక్ష్యంగా సేవ్ చేసి PDF తయారు చేయండి. | NOT native-reviewed |
+| `step_officer` | You can contact the lender\'s Grievance Redressal Officer. | आप लोन देने वाले के शिकायत निवारण अधिकारी से संपर्क कर सकते हैं। | మీరు రుణదాత ఫిర్యాదు పరిష్కార అధికారిని సంప్రదించవచ్చు. | NOT native-reviewed |
+| `step_tele_manas` | If you feel distressed, call Tele-MANAS 14416. It is free and open 24x7. | अगर आप परेशान हैं, तो Tele-MANAS 14416 पर कॉल करें। यह मुफ़्त है और 24x7 खुला है। | మీకు బాధగా ఉంటే, Tele-MANAS 14416కి కాల్ చేయండి. ఇది ఉచితం, 24x7 అందుబాటులో ఉంటుంది. | NOT native-reviewed |
+| `step_remove_permissions` | In your phone\'s Settings, under Apps, remove the app\'s permissions or the app itself. | फ़ोन की सेटिंग में, ऐप के अंदर, उस ऐप की अनुमतियां या ऐप ही हटा दें। | ఫోన్ సెట్టింగ్‌లలో, యాప్‌లు కింద, ఆ యాప్ అనుమతులు లేదా యాప్‌నే తీసివేయండి. | NOT native-reviewed |
+| `step_tell_people` | Tell people close to you not to pay or reply if someone contacts them about you. | अपने करीबी लोगों को बताएं कि अगर कोई आपके बारे में उनसे संपर्क करे तो वे पैसे न दें और जवाब न दें। | మీ గురించి ఎవరైనా సంప్రదిస్తే డబ్బు ఇవ్వవద్దని, జవాబు ఇవ్వవద్దని మీ దగ్గరివారికి చెప్పండి. | NOT native-reviewed |
+| `category_contact_threat` | Threat to contact people | लोगों से संपर्क करने की धमकी | ఇతరులను సంప్రదిస్తామనే బెదిరింపు | NOT native-reviewed |
+| `category_shaming_or_images` | Photo or shaming threat | फ़ोटो या बदनामी की धमकी | ఫోటో లేదా అవమాన బెదిరింపు | NOT native-reviewed |
+| `category_legal_intimidation` | Legal threat | कानूनी धमकी | చట్టపరమైన బెదిరింపు | NOT native-reviewed |
+| `category_payment_pressure` | Payment pressure | भुगतान का दबाव | చెల్లింపు ఒత్తిడి | NOT native-reviewed |
+| `category_intimidation` | Intimidation | डराना-धमकाना | భయపెట్టడం | NOT native-reviewed |
+| `ev_damaged_title` | Damaged file kept | खराब फ़ाइल रखी गई | పాడైన ఫైల్ ఉంచబడింది | NOT native-reviewed |
+| `ev_damaged_body` | Your saved evidence could not be read. The damaged file was kept. New evidence is saved to a new record list. | आपका सेव किया सबूत पढ़ा नहीं जा सका। खराब फ़ाइल रखी गई है। नया सबूत एक नई सूची में सेव होता है। | మీరు సేవ్ చేసిన సాక్ష్యం చదవలేకపోయాం. పాడైన ఫైల్ ఉంచబడింది. కొత్త సాక్ష్యం కొత్త జాబితాలో సేవ్ అవుతుంది. | NOT native-reviewed |
+| `ev_damaged_export` | Export its records, if readable | इसके रिकॉर्ड एक्सपोर्ट करें, अगर पढ़े जा सकें | దాని రికార్డులు ఎగుమతి చేయండి, చదవగలిగితే | NOT native-reviewed |
+| `ev_damaged_unreadable` | This damaged file cannot be read, so it cannot be exported. | यह खराब फ़ाइल पढ़ी नहीं जा सकती, इसलिए एक्सपोर्ट नहीं हो सकती। | ఈ పాడైన ఫైల్ చదవలేము, కాబట్టి ఎగుమతి చేయలేము. | NOT native-reviewed |
+| `ev_share_report` | Share report | रिपोर्ट शेयर करें | రిపోర్ట్ షేర్ చేయండి | NOT native-reviewed |
+| `ev_require_unlock` | Require unlock | खोलने के लिए अनलॉक ज़रूरी | తెరవడానికి అన్‌లాక్ అవసరం | NOT native-reviewed |
+| `ev_not_saved_title` | Not saved | सेव नहीं हुआ | సేవ్ కాలేదు | NOT native-reviewed |
+| `ev_not_saved_count` | %d threatening message arrived while saving was not possible. / %d threatening messages arrived while saving was not possible. | %d धमकी वाला मैसेज तब आया जब सेव करना संभव नहीं था। / %d धमकी वाले मैसेज तब आए जब सेव करना संभव नहीं था। | సేవ్ చేయడం సాధ్యం కానప్పుడు %d బెదిరింపు మెసేజ్ వచ్చింది. / సేవ్ చేయడం సాధ్యం కానప్పుడు %d బెదిరింపు మెసేజ్‌లు వచ్చాయి. | NOT native-reviewed |
+| `ev_clear_count` | Clear this count | यह गिनती हटाएं | ఈ లెక్క తీసివేయండి | NOT native-reviewed |
+| `ev_capture_title` | Automatic capture | अपने-आप सेव | ఆటోమేటిక్ సేవ్ | NOT native-reviewed |
+| `ev_capture_body` | Reads notifications on this phone only. Only threatening messages are saved. Nothing leaves the phone. | सिर्फ़ इसी फ़ोन पर नोटिफ़िकेशन पढ़ता है। सिर्फ़ धमकी वाले मैसेज सेव होते हैं। कुछ भी फ़ोन से बाहर नहीं जाता। | ఈ ఫోన్‌లోనే నోటిఫికేషన్లు చదువుతుంది. బెదిరింపు మెసేజ్‌లు మాత్రమే సేవ్ అవుతాయి. ఏదీ ఫోన్ నుంచి బయటకు వెళ్లదు. | NOT native-reviewed |
+| `ev_access_off` | Notification access is off | नोटिफ़िकेशन की अनुमति बंद है | నోటిఫికేషన్ యాక్సెస్ ఆఫ్‌లో ఉంది | NOT native-reviewed |
+| `ev_no_apps` | Capture is on, but no apps are chosen | सेव करना चालू है, पर कोई ऐप नहीं चुना गया | సేవ్ ఆన్‌లో ఉంది, కానీ యాప్‌లు ఎంచుకోలేదు | NOT native-reviewed |
+| `ev_running` | Capture is running | सेव करना चल रहा है | సేవ్ నడుస్తోంది | NOT native-reviewed |
+| `ev_not_running` | Access is on but capture is not running | अनुमति चालू है पर सेव करना नहीं चल रहा | యాక్సెస్ ఆన్‌లో ఉంది కానీ సేవ్ నడవడం లేదు | NOT native-reviewed |
+| `ev_restart` | Restart capture | सेव करना फिर शुरू करें | సేవ్ మళ్లీ ప్రారంభించండి | NOT native-reviewed |
+| `ev_open_access` | Open notification access settings | नोटिफ़िकेशन अनुमति सेटिंग खोलें | నోటిఫికేషన్ యాక్సెస్ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `ev_access_failed` | Open the phone\'s Settings and search for notification access. | फ़ोन की सेटिंग खोलें और नोटिफ़िकेशन अनुमति खोजें। | ఫోన్ సెట్టింగ్‌లు తెరిచి నోటిఫికేషన్ యాక్సెస్ కోసం వెతకండి. | NOT native-reviewed |
+| `ev_restricted` | On Android 13+, a sideloaded app needs: Settings > Apps > LoanGuard > top-right menu > Allow restricted settings. | Android 13+ पर, बाहर से इंस्टॉल हुए ऐप के लिए: सेटिंग > ऐप > LoanGuard > ऊपर दाएं मेन्यू > प्रतिबंधित सेटिंग की अनुमति दें। | Android 13+లో, బయట నుంచి ఇన్‌స్టాల్ చేసిన యాప్‌కు: సెట్టింగ్‌లు > యాప్‌లు > LoanGuard > పైన కుడి మెనూ > పరిమిత సెట్టింగ్‌లను అనుమతించండి. | NOT native-reviewed |
+| `ev_watch_title` | Apps to watch | जिन ऐप पर नज़र रखनी है | గమనించాల్సిన యాప్‌లు | NOT native-reviewed |
+| `ev_alive_title` | Keep capture alive | सेव करना चालू रखें | సేవ్ నడుస్తూ ఉండేలా చూడండి | NOT native-reviewed |
+| `ev_alive_body` | Some phones stop apps in the background. In the phone\'s battery settings, allow LoanGuard to run in the background and to start automatically. | कुछ फ़ोन बैकग्राउंड में ऐप बंद कर देते हैं। फ़ोन की बैटरी सेटिंग में LoanGuard को बैकग्राउंड में चलने और अपने-आप शुरू होने दें। | కొన్ని ఫోన్లు బ్యాక్‌గ్రౌండ్‌లో యాప్‌లను ఆపేస్తాయి. ఫోన్ బ్యాటరీ సెట్టింగ్‌లలో LoanGuard బ్యాక్‌గ్రౌండ్‌లో నడవడానికి, ఆటోమేటిక్‌గా మొదలవడానికి అనుమతించండి. | NOT native-reviewed |
+| `ev_battery` | Open battery settings | बैटरी सेटिंग खोलें | బ్యాటరీ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `ev_battery_failed` | Open the phone\'s Settings and look for battery settings. | फ़ोन की सेटिंग खोलें और बैटरी सेटिंग देखें। | ఫోన్ సెట్టింగ్‌లు తెరిచి బ్యాటరీ సెట్టింగ్‌లు చూడండి. | NOT native-reviewed |
+| `ev_manual_title` | Add manually | खुद जोड़ें | మీరే జోడించండి | NOT native-reviewed |
+| `ev_manual_placeholder` | Paste the message here | मैसेज यहाँ पेस्ट करें | మెసేజ్‌ను ఇక్కడ పేస్ట్ చేయండి | NOT native-reviewed |
+| `ev_manual_limit` | Only the first 2,000 characters will be saved. | सिर्फ़ पहले 2,000 अक्षर सेव होंगे। | మొదటి 2,000 అక్షరాలు మాత్రమే సేవ్ అవుతాయి. | NOT native-reviewed |
+| `ev_save` | Save as evidence | सबूत के रूप में सेव करें | సాక్ష్యంగా సేవ్ చేయండి | NOT native-reviewed |
+| `ev_unavailable` | Saved evidence is temporarily unavailable. Try again. | सेव किया सबूत अभी उपलब्ध नहीं है। फिर से कोशिश करें। | సేవ్ చేసిన సాక్ష్యం ప్రస్తుతం అందుబాటులో లేదు. మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `ev_cannot_save_unreadable` | New messages cannot be saved while the file is unreadable. | फ़ाइल पढ़ी नहीं जा सकती, इसलिए नए मैसेज सेव नहीं हो सकते। | ఫైల్ చదవలేని స్థితిలో ఉన్నప్పుడు కొత్త మెసేజ్‌లు సేవ్ కావు. | NOT native-reviewed |
+| `ev_cannot_save_changed` | New messages cannot be added to changed records. | बदले गए रिकॉर्ड में नए मैसेज नहीं जोड़े जा सकते। | మార్చబడిన రికార్డులకు కొత్త మెసేజ్‌లు జోడించలేము. | NOT native-reviewed |
+| `ev_creating_pdf` | Creating PDF… | PDF बन रही है… | PDF తయారవుతోంది… | NOT native-reviewed |
+| `ev_export_pdf` | Export PDF | PDF बनाएं | PDF ఎగుమతి | NOT native-reviewed |
+| `ev_delete_all` | Delete all | सब मिटाएं | అన్నీ తొలగించండి | NOT native-reviewed |
+| `ev_empty` | Nothing is saved yet. If a threatening message arrives, you can keep a record of it here. | अभी कुछ सेव नहीं है। अगर धमकी वाला मैसेज आए, तो आप उसका रिकॉर्ड यहाँ रख सकते हैं। | ఇంకా ఏదీ సేవ్ కాలేదు. బెదిరింపు మెసేజ్ వస్తే, దాని రికార్డు ఇక్కడ ఉంచుకోవచ్చు. | NOT native-reviewed |
+| `ev_confirm_save` | This does not look like a threat. Save anyway? | यह धमकी जैसा नहीं लगता। फिर भी सेव करें? | ఇది బెదిరింపులా కనిపించడం లేదు. అయినా సేవ్ చేయాలా? | NOT native-reviewed |
+| `ev_save_anyway` | Save anyway | फिर भी सेव करें | అయినా సేవ్ చేయండి | NOT native-reviewed |
+| `ev_cancel` | Cancel | रद्द करें | రద్దు చేయండి | NOT native-reviewed |
+| `ev_delete_title` | Delete all evidence? | सारा सबूत मिटाएं? | మొత్తం సాక్ష్యం తొలగించాలా? | NOT native-reviewed |
+| `ev_delete_body` | Every record saved in this app will be removed. This cannot be undone. PDF files you already exported are not deleted. | इस ऐप में सेव हर रिकॉर्ड हट जाएगा। यह वापस नहीं हो सकता। पहले से एक्सपोर्ट की गई PDF फ़ाइलें नहीं मिटेंगी। | ఈ యాప్‌లో సేవ్ చేసిన ప్రతి రికార్డు తొలగిపోతుంది. దీన్ని తిరిగి పొందలేము. ఇప్పటికే ఎగుమతి చేసిన PDF ఫైళ్లు తొలగించబడవు. | NOT native-reviewed |
+| `ev_delete_failed` | Could not delete the file. Try again. | फ़ाइल नहीं मिटाई जा सकी। फिर से कोशिश करें। | ఫైల్ తొలగించలేకపోయాం. మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `ev_damaged_delete_title` | Also delete damaged copies? | खराब कॉपियां भी मिटाएं? | పాడైన కాపీలు కూడా తొలగించాలా? | NOT native-reviewed |
+| `ev_damaged_delete_body` | These files will be removed for good: | ये फ़ाइलें हमेशा के लिए हट जाएंगी: | ఈ ఫైళ్లు శాశ్వతంగా తొలగిపోతాయి: | NOT native-reviewed |
+| `ev_delete_copies` | Delete copies | कॉपियां मिटाएं | కాపీలు తొలగించండి | NOT native-reviewed |
+| `ev_keep_them` | Keep them | रहने दें | ఉంచండి | NOT native-reviewed |
+| `ev_badge_unavailable` | Temporarily unavailable | अभी उपलब्ध नहीं | ప్రస్తుతం అందుబాటులో లేదు | NOT native-reviewed |
+| `ev_badge_unreadable` | File unreadable | फ़ाइल पढ़ी नहीं जा सकती | ఫైల్ చదవలేము | NOT native-reviewed |
+| `ev_badge_broken` | Chain broken: records were changed | कड़ी टूटी: रिकॉर्ड बदले गए | గొలుసు తెగింది: రికార్డులు మార్చబడ్డాయి | NOT native-reviewed |
+| `ev_badge_intact` | Chain intact | कड़ी सही है | గొలుసు సరిగా ఉంది | NOT native-reviewed |
+| `ev_try_again` | Try again | फिर से कोशिश करें | మళ్లీ ప్రయత్నించండి | NOT native-reviewed |
+| `ev_checking_again` | The saved file could not be read. Checking again. | सेव की गई फ़ाइल पढ़ी नहीं जा सकी। फिर से जांच रहे हैं। | సేవ్ చేసిన ఫైల్ చదవలేకపోయాం. మళ్లీ తనిఖీ చేస్తున్నాం. | NOT native-reviewed |
+| `ev_record_count` | %d record / %d records | %d रिकॉर्ड / %d रिकॉर्ड | %d రికార్డు / %d రికార్డులు | NOT native-reviewed |
+| `ev_tamper_evident` | Tamper-evident: each record is linked to the one before it, so later changes can be detected. | बदलाव पकड़ में आता है: हर रिकॉर्ड पिछले से जुड़ा है, इसलिए बाद के बदलाव पता चल सकते हैं। | మార్పులు బయటపడతాయి: ప్రతి రికార్డు ముందుదానితో అనుసంధానమై ఉంది, కాబట్టి తర్వాతి మార్పులను గుర్తించవచ్చు. | NOT native-reviewed |
+| `ev_added_by_hand` | Added by hand | खुद जोड़ा गया | మీరే జోడించారు | NOT native-reviewed |
+| `ev_saved_from_link_guard` | Saved from Link Guard | लिंक जांच से सेव किया गया | లింక్ తనిఖీ నుంచి సేవ్ చేశారు | NOT native-reviewed |
+| `ev_reanalysed` | Reanalysed with the current rules | मौजूदा नियमों से फिर से जांचा गया | ప్రస్తుత నియమాలతో మళ్లీ విశ్లేషించాం | NOT native-reviewed |
+| `ev_link_guard_level` | Link Guard: %1$s | लिंक जांच: %1$s | లింక్ తనిఖీ: %1$s | NOT native-reviewed |
+| `ev_outside_hours` | outside 8am-7pm | सुबह 8 से शाम 7 के बाहर | ఉదయం 8 - సాయంత్రం 7 బయట | NOT native-reviewed |
+| `ev_show_less` | Show less | कम दिखाएं | తక్కువ చూపండి | NOT native-reviewed |
+| `ev_show_more` | Show more | और दिखाएं | ఇంకా చూపండి | NOT native-reviewed |
+| `pdf_failed` | Could not create the PDF. Check free space and try again. | PDF नहीं बन सकी। खाली जगह देखें और फिर से कोशिश करें। | PDF తయారు చేయలేకపోయాం. ఖాళీ స్థలం చూసి మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `pdf_saved` | Saved to Downloads/%1$s | Downloads/%1$s में सेव किया गया | Downloads/%1$sలో సేవ్ చేశాం | NOT native-reviewed |
+| `pdf_ready` | PDF ready. Choose where to save or send it. | PDF तैयार है। चुनें कि कहाँ सेव करें या भेजें। | PDF సిద్ధంగా ఉంది. ఎక్కడ సేవ్ చేయాలో లేదా పంపాలో ఎంచుకోండి. | NOT native-reviewed |
+| `save_saved` | Saved. | सेव हो गया। | సేవ్ అయింది. | NOT native-reviewed |
+| `save_duplicate` | Already saved. | पहले से सेव है। | ఇప్పటికే సేవ్ అయింది. | NOT native-reviewed |
+| `save_unreadable` | Could not save. The evidence file is unreadable. | सेव नहीं हो सका। सबूत की फ़ाइल पढ़ी नहीं जा सकती। | సేవ్ కాలేదు. సాక్ష్యం ఫైల్ చదవలేము. | NOT native-reviewed |
+| `save_chain_broken` | Could not save. The saved records were changed. | सेव नहीं हो सका। सेव किए गए रिकॉर्ड बदले गए थे। | సేవ్ కాలేదు. సేవ్ చేసిన రికార్డులు మార్చబడ్డాయి. | NOT native-reviewed |
+| `save_write_failed` | Could not save. Check free space and try again. | सेव नहीं हो सका। खाली जगह देखें और फिर से कोशिश करें। | సేవ్ కాలేదు. ఖాళీ స్థలం చూసి మళ్లీ ప్రయత్నించండి. | NOT native-reviewed |
+| `watch_body` | Watching an app means LoanGuard reads its notifications on this phone and saves only threatening messages. Other apps are ignored. | किसी ऐप पर नज़र रखने का मतलब है कि LoanGuard इसी फ़ोन पर उसके नोटिफ़िकेशन पढ़ता है और सिर्फ़ धमकी वाले मैसेज सेव करता है। बाकी ऐप अनदेखे रहते हैं। | ఒక యాప్‌ను గమనించడం అంటే LoanGuard ఈ ఫోన్‌లోనే దాని నోటిఫికేషన్లు చదివి, బెదిరింపు మెసేజ్‌లను మాత్రమే సేవ్ చేస్తుంది. ఇతర యాప్‌లను పట్టించుకోదు. | NOT native-reviewed |
+| `watch_none` | Nothing is being watched | किसी पर नज़र नहीं रखी जा रही | దేనినీ గమనించడం లేదు | NOT native-reviewed |
+| `watch_show_fewer` | Show fewer | कम दिखाएं | తక్కువ చూపండి | NOT native-reviewed |
+| `watch_show_all` | Show %d app / Show all %d apps | %d ऐप दिखाएं / सभी %d ऐप दिखाएं | %d యాప్ చూపండి / అన్ని %d యాప్‌లు చూపండి | NOT native-reviewed |
+| `watch_note` | An app appears here after it has sent a notification. | कोई ऐप यहाँ तब दिखता है जब वह एक नोटिफ़िकेशन भेज चुका हो। | ఒక యాప్ నోటిఫికేషన్ పంపిన తర్వాతే ఇక్కడ కనిపిస్తుంది. | NOT native-reviewed |
+| `lock_title` | Your evidence is locked | आपका सबूत लॉक है | మీ సాక్ష్యం లాక్ అయింది | NOT native-reviewed |
+| `lock_body` | Threats are still being saved while this is locked. | लॉक रहते हुए भी धमकियां सेव हो रही हैं। | లాక్‌లో ఉన్నా బెదిరింపులు సేవ్ అవుతూనే ఉంటాయి. | NOT native-reviewed |
+| `lock_prompt_title` | Unlock your evidence | अपना सबूत खोलें | మీ సాక్ష్యాన్ని అన్‌లాక్ చేయండి | NOT native-reviewed |
+| `lock_prompt_failed` | Could not show the unlock screen. | अनलॉक स्क्रीन नहीं दिखाई जा सकी। | అన్‌లాక్ స్క్రీన్ చూపలేకపోయాం. | NOT native-reviewed |
+| `lock_unlock` | Unlock | अनलॉक करें | అన్‌లాక్ | NOT native-reviewed |
+| `lock_no_screen_lock` | This phone has no screen lock, so evidence is not protected from someone who picks it up. | इस फ़ोन में स्क्रीन लॉक नहीं है, इसलिए फ़ोन उठाने वाले से सबूत सुरक्षित नहीं है। | ఈ ఫోన్‌కు స్క్రీన్ లాక్ లేదు, కాబట్టి ఫోన్ తీసుకున్నవారి నుంచి సాక్ష్యం సురక్షితంగా లేదు. | NOT native-reviewed |
+| `lock_open_security` | Open security settings | सुरक्षा सेटिंग खोलें | భద్రతా సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `lock_security_failed` | Open the phone\'s Settings and set a screen lock. | फ़ोन की सेटिंग खोलें और स्क्रीन लॉक लगाएं। | ఫోన్ సెట్టింగ్‌లు తెరిచి స్క్రీన్ లాక్ పెట్టండి. | NOT native-reviewed |

@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -390,6 +391,7 @@ fun LinkGuardScreen(
 @Composable
 fun SaveAsEvidence(message: String) {
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var status by remember(message) { mutableStateOf<String?>(null) }
     OutlinedButton(
@@ -398,7 +400,7 @@ fun SaveAsEvidence(message: String) {
                 val result = withContext(Dispatchers.IO) {
                     EvidenceRepository.addThreat(context, LINK_GUARD_SOURCE, message, System.currentTimeMillis())
                 }
-                status = context.getString(Localized.saveResultRes(result))
+                status = res.getString(Localized.saveResultRes(result))
             }
         },
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -480,7 +482,7 @@ fun DirectoryNote(rbi: DirectoryLoad) {
     val count = rbi.directory?.entries?.size
     Text(
         if (count == null) stringResource(R.string.directory_failed)
-        else stringResource(R.string.directory_snapshot, count, DIRECTORY_SNAPSHOT_DATE),
+        else pluralStringResource(R.plurals.directory_snapshot, count, count, DIRECTORY_SNAPSHOT_DATE),
         style = MaterialTheme.typography.bodySmall,
         color = if (count == null) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurfaceVariant
     )

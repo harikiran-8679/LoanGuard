@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">LoanGuard</string>
+    <string name="app_name" translatable="false">LoanGuard</string>
 
     <!-- Protection Mode: entry points -->
     <string name="protect_card_title">Installed a suspicious loan app?</string>
@@ -135,8 +135,6 @@
     <string name="tab_link_guard">Link Guard</string>
     <string name="tab_device_scan">Device Scan</string>
     <string name="tab_evidence">Evidence</string>
-    <string name="language_button">Language</string>
-    <string name="language_title">Choose language</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_hindi" translatable="false">हिन्दी</string>
     <string name="language_telugu" translatable="false">తెలుగు</string>
@@ -162,7 +160,10 @@
     </plurals>
     <string name="lg_signals_note">Signals, not a verdict.</string>
     <string name="directory_failed">RBI directory could not be loaded</string>
-    <string name="directory_snapshot">RBI directory snapshot: %1$d apps (downloaded %2$s)</string>
+    <plurals name="directory_snapshot">
+        <item quantity="one">RBI directory snapshot: %1$d app (downloaded %2$s)</item>
+        <item quantity="other">RBI directory snapshot: %1$d apps (downloaded %2$s)</item>
+    </plurals>
 
     <!-- Risk levels -->
     <string name="level_high">High risk</string>

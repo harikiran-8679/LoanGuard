@@ -1,3 +1,6 @@
+// The platform ExifInterface reads orientation correctly from API 24 and minSdk is 26, so no extra library is added.
+@file:Suppress("ExifInterface")
+
 package com.yukthi.loanguard
 
 import android.annotation.SuppressLint
