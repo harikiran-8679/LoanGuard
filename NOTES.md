@@ -754,3 +754,5 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
   before -> High 100 with "Read from a picture. Check the text.", still there after rotating to landscape.
 - NOT RUN: anything on the vivo (the user's real Telugu screenshot must be re-checked there, see DEVICE_CHECKLIST);
   real WhatsApp screenshots; camera photos through the gate.
+- Tag `stable-d7-ocr-gate` on `day7` merge commit 4814953. Debug APK 57,587,391 bytes
+  (`builds/LoanGuard-stable-d7-ocr-gate.apk`), 161 JVM tests.
