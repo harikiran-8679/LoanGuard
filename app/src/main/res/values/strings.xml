@@ -99,4 +99,35 @@
     <string name="access_microphone">Microphone</string>
     <string name="access_location">Location</string>
     <string name="access_calendar">Calendar</string>
+
+    <!-- Reading text from a screenshot or photo (on this phone) -->
+    <string name="ocr_section_title">Got a screenshot or photo of the message?</string>
+    <string name="ocr_section_body">LoanGuard reads the text on this phone. The image is not kept.</string>
+    <string name="ocr_pick">Pick screenshot</string>
+    <string name="ocr_camera">Take photo</string>
+    <string name="ocr_camera_failed">Could not open the camera. Pick a screenshot instead.</string>
+    <string name="ocr_telugu_note">Telugu screenshots are not supported yet. Type or paste the text instead.</string>
+    <string name="ocr_title">Text from the image</string>
+    <string name="ocr_not_kept">The image is not kept. The text below is used only if you tap Analyse.</string>
+    <string name="ocr_language">Language of the message</string>
+    <string name="ocr_lang_auto">Auto</string>
+    <string name="ocr_lang_english">English</string>
+    <string name="ocr_lang_hindi">Hindi</string>
+    <string name="ocr_language_rescan">Changed the language? Tap Re-scan.</string>
+    <string name="ocr_language_retake">Changed the language? Take the photo again.</string>
+    <string name="ocr_reading">Reading the text on this phone…</string>
+    <string name="ocr_edit_hint">Check the text. Fix any mistakes before you analyse it.</string>
+    <string name="ocr_weak">The text looks empty, very short or unclear. Check the text before analysing.</string>
+    <plurals name="ocr_char_count">
+        <item quantity="one">%d character</item>
+        <item quantity="other">%d characters</item>
+    </plurals>
+    <string name="ocr_analyse">Analyse</string>
+    <string name="ocr_rescan">Re-scan</string>
+    <string name="ocr_retake">Take the photo again</string>
+    <string name="ocr_cancel">Cancel</string>
+    <string name="ocr_error_unreadable">This file could not be read as an image. Try another screenshot.</string>
+    <string name="ocr_error_too_large">This image is too large to read on this phone. Crop it or try a smaller screenshot.</string>
+    <string name="ocr_error_timeout">Reading took too long and was stopped. Try again, or crop the image.</string>
+    <string name="ocr_error_engine">The text could not be read. Try again.</string>
 </resources>

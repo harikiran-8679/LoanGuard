@@ -34,6 +34,12 @@ android {
     buildFeatures {
         compose = true
     }
+    // Team-written OCR sample images, used by the on-device OcrSamplesTest only (not in the app).
+    sourceSets {
+        getByName("androidTest") {
+            assets.directories.add("../tools/ocr_samples")
+        }
+    }
 }
 
 dependencies {

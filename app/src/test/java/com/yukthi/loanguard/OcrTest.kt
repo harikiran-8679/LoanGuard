@@ -79,6 +79,14 @@ class OcrTest {
     }
 
     @Test
+    fun rotatedPhotoIsDecodedWholeWithinLimits() {
+        val p = Ocr.plan(1080, 12000, allowTiles = false)
+        assertEquals(1, p.tiles.size)
+        assertTrue(12000 / p.sample <= Ocr.MAX_SIDE)
+        assertTrue((1080L / p.sample) * (12000L / p.sample) <= Ocr.MAX_PIXELS)
+    }
+
+    @Test
     fun phoneScreenshotIsOneTile() {
         assertEquals(listOf(0 until 2400), Ocr.plan(1080, 2400).tiles)
         assertEquals(listOf(0 until 1000), Ocr.plan(4000, 1000).tiles)

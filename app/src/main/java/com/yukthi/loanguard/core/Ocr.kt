@@ -42,11 +42,12 @@ object Ocr {
      * How to read an image of [width] x [height] (original pixels): the bands [top, bottom) to decode one at a time,
      * and the power-of-two inSampleSize for each. A normal image is one band, its longest side at most [MAX_SIDE].
      * A tall screenshot is cut into overlapping bands and keeps its width up to [MAX_SIDE], so the text stays sharp.
-     * Every decoded band stays within [MAX_PIXELS]. Empty for a zero or negative size.
+     * Every decoded band stays within [MAX_PIXELS]. Empty for a zero or negative size. With [allowTiles] false (a
+     * rotated photo, which is decoded whole) the image is always one band.
      */
-    fun plan(width: Int, height: Int): Plan {
+    fun plan(width: Int, height: Int, allowTiles: Boolean = true): Plan {
         if (width <= 0 || height <= 0) return Plan(1, emptyList())
-        val tiles = tiles(width, height)
+        val tiles = if (allowTiles) tiles(width, height) else listOf(0 until height)
         val tallest = tiles.maxOf { it.last - it.first + 1 }
         val tall = tiles.size > 1
         var sample = 1
