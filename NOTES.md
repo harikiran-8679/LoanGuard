@@ -1617,6 +1617,34 @@ plus one run whose dump was empty); after it, 4 of 4 showed "on and connected"; 
 **Not changed, recorded only:** `CaptureStatus.hasNotificationAccess` and the Evidence section's capture line still
 use the old check, so in that same moment the Evidence section may also say access is off until the next resume.
 
+**Release build (Day 9 candidate, NOT the submission candidate until the team lead says so):**
+- `builds/LoanGuard-day9-onboarding-release.apk`, 30,125,471 bytes, SHA-256
+  `b255da1590c8ea7409266210d5a082057d8374d4154b843b100d03576d42fd12` (a checksum of the APK file, not a Git commit;
+  in `builds/SHA256SUMS.txt`). Built from a clean tree at 9813952 (local tag `stable-d9-onboarding`) with
+  `./gradlew clean :app:assembleRelease` (same recipe as day8: ABI filter arm64-v8a + armeabi-v7a, R8 optimisation
+  off). Signed with the Android debug keystore, v2 only, one signer "C=US, O=Android, CN=Android Debug", certificate
+  SHA-256 720340a7...cc4c (same as day8). Production signing NOT CONFIRMED. minSdk 26, targetSdk 37, versionCode 1.
+- `aapt dump permissions`: identical to `LoanGuard-day8-te-release.apk` (QUERY_ALL_PACKAGES, USE_BIOMETRIC,
+  USE_FINGERPRINT, the dynamic-receiver permission); no INTERNET; `allowBackup` false.
+- Superseded first build `019a2758...3739` (from 7b6727e) failed the smoke test (see the fix above) and was replaced.
+- The fallback `builds/LoanGuard-day8-te-release.apk` (34309cc4...) is unchanged and remains the submission
+  candidate until the team lead approves Day 9.
+- **Emulator smoke test of that exact APK** (synthetic data only):
+
+  | Check | Result |
+  |---|---|
+  | Fresh install: step 1 appears | OK |
+  | Grant path: Open notification settings (Settings screen resumed), grant, Back at once | step 2 "on and connected", OK |
+  | Step 3 "no apps chosen" + "Open Evidence" | finished, Evidence tab, OK |
+  | Tick DemoLoan | chip "on for chosen apps", OK |
+  | DemoLoan English threat | saved (0 → 1 record), OK |
+  | Force-stop and relaunch | no guide, OK |
+  | Skip path | chip "off"; no guide after relaunch, OK |
+  | Upgrade: day8-te APK with Hindi, 1 synthetic record, DemoLoan ticked, then `install -r` | no guide; Hindi; 1 record; DemoLoan ticked; chip "धमकी शील्ड: बंद", OK |
+
+  Two scripted passes of the upgrade setup failed to add the record on the day8 build (my script, not the app); the
+  third pass was done step by step and is the one reported.
+
 **Known limits and not verified**
 - The restricted-settings case (greyed-out switch for an APK installed from a file manager or browser) cannot be
   reproduced with `adb install`. Only the wiring was checked: hint and "Open app info" appear only when access is
