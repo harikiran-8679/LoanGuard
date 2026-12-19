@@ -66,6 +66,8 @@ class DetectionDumpTest {
         File(res, "ocr").walk().onEnter { !it.name.contains("holdout", ignoreCase = true) }
             .filter { it.isFile && it.name.endsWith(".txt") && !it.path.contains("holdout", ignoreCase = true) }.sortedBy { it.path }
             .forEach { out += line("ocrpath", it.relativeTo(File(res, "ocr")).path, OcrText.forAnalysis(it.readText(Charsets.UTF_8))) }
+        // Day 8 Telugu threat fix (v5): appended after the v4 lines.
+        for ((id, t) in tsv("day8_telugu_threat_cases.tsv", 3, 0)) out += line("day8_te_threat", id, t)
         File("build/detection-outputs.txt").writeText(out.joinToString("\n") + "\n")
         println("detection dump: ${out.size} lines")
         assertTrue(out.size > 300)

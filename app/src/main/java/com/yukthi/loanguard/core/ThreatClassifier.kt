@@ -65,9 +65,12 @@ object ThreatClassifier {
             "\\bif (the )?(payment|money|amount|emi|loan) (is )?not\\b|" +
             "\\bif (not|no) (paid|payment)\\b|\\bunless\\b|\\bor else\\b|\\botherwise\\b|\\bor (we|i) (will|shall)\\b|" +
             "\\bor (we|i) (send|show|post|share|forward|circulate|expose|leak|tell|inform|call|message)\\b|" +
-            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|cheyaka|chellinchaka|lekapo)\\w*|\\blekunte\\b|" +
+            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|cheyaka|chellinchaka|lekapo|teerchaka|tirchaka|theerchaka)\\w*|\\blekunte\\b|" +
             "\\bnahi\\w* [^.!?\\n]{0,15}?\\b(toh|to)\\b|" +
             "नहीं [^.!?\u0964\\n]{0,15}?तो|वरना|కట్టకపోతే|చెల్లించకపోతే|ఇవ్వకపోతే|చేయకపోతే|లేకపోతే|" +
+            // Day 8 (vivo report): "if you don't repay" (తీర్చకపోతే), and any Telugu "if not ..." (-కపోతే) only
+            // after a debt word in the same clause, so "if it doesn't rain" is not a payment condition.
+            "తీర్చకపోతే|తీర్చకుంటే|(అప్పు|బాకీ|డబ్బు|లోన్|రుణం|ఈఎంఐ|వాయిదా|\\b(loan|emi)\\b)[^.!?\\n]{0,25}?\\S*కపోతే|" +
             // Payment demands
             "\\b(pay|repay|clear|settle|transfer)\\b[^.!?\\n]{0,20}?\\b(now|today|tonight|immediately|loan|dues?|balance|emi|amount|money|owe)\\b|" +
             "\\brepay(ment)?\\b|\\b(overdue|unpaid)\\b|\\bloan balance\\b|\\b(paisa|paise) (do|dedo|bharo|bhejo)\\b|" +
