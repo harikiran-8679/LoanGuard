@@ -160,8 +160,8 @@
     <string name="finding_short_link">लिंक छोटा करने वाली सेवा (%1$s) इस्तेमाल करता है, जो असली जगह छिपाती है।</string>
     <string name="finding_ip_host">लिंक वेबसाइट के नाम की जगह सीधे IP पते (%1$s) पर जाता है।</string>
     <string name="finding_odd_tld">लिंक .%1$s पर खत्म होता है, जो अक्सर थोड़े समय की धोखे वाली साइटों में होता है।</string>
-    <string name="finding_outside_store">भरोसेमंद ऐप स्टोर से इंस्टॉल नहीं हुआ (इंस्टॉलर: %1$s)। बाहर से इंस्टॉल हुए ऐप स्टोर की जांच से बच जाते हैं।</string>
-    <string name="finding_outside_store_unknown">भरोसेमंद ऐप स्टोर से इंस्टॉल नहीं हुआ (इंस्टॉलर: कोई अनजान स्रोत)। बाहर से इंस्टॉल हुए ऐप स्टोर की जांच से बच जाते हैं।</string>
+    <string name="finding_outside_store">ऐसे स्टोर से इंस्टॉल नहीं हुआ जिसे LoanGuard पहचानता है (इंस्टॉलर: %1$s)। स्टोर के बाहर से आए ऐप स्टोर की जांच से बच सकते हैं।</string>
+    <string name="finding_outside_store_unknown">ऐसे स्टोर से इंस्टॉल नहीं हुआ जिसे LoanGuard पहचानता है (इंस्टॉलर: कोई अनजान स्रोत)। स्टोर के बाहर से आए ऐप स्टोर की जांच से बच सकते हैं।</string>
     <string name="finding_loan_like">नाम से यह लोन या तुरंत पैसे वाला ऐप लगता है।</string>
     <string name="finding_combo_pattern">बाहर से इंस्टॉल हुआ लोन जैसा ऐप जो कॉन्टैक्ट या SMS पढ़ सकता है, लोन ऐप उत्पीड़न के मामलों के तरीके से मिलता है।</string>
     <string name="finding_not_in_directory">साथ दी गई RBI सूची की कॉपी में नहीं मिला। यह संकेत है, सबूत नहीं।</string>
@@ -364,4 +364,16 @@
     <string name="lg_ocr_not_enough_title">फ़ैसला करने के लिए पढ़ने लायक टेक्स्ट काफ़ी नहीं है</string>
     <string name="lg_ocr_not_enough_body">तस्वीर से पढ़ा गया टेक्स्ट साफ़ नहीं है। असली संदेश खुद जांचें, या उसे टाइप करके फिर से जांचें।</string>
     <string name="ocr_clear_text">टेक्स्ट हटाएं</string>
+    <string name="finding_permission_combo">संपर्क या SMS पढ़ सकता है और साथ में दूसरे ऐप्स के ऊपर दिख सकता है, सुलभता (accessibility) सेवा चला सकता है या ऐप इंस्टॉल कर सकता है। इस तरह की पहुंच का गलत इस्तेमाल हो सकता है। जांचें कि आपको यह ऐप चाहिए।</string>
+    <string name="exposure_special_accessibility">इसमें सुलभता (accessibility) सेवा है, जो चालू होने पर स्क्रीन पढ़ और चला सकती है। सेटिंग में देखें कि यह चालू है या नहीं।</string>
+    <string name="scan_source_store">फ़ोन के अनुसार स्टोर से इंस्टॉल हुआ: %1$s। यह पहचान का एक संकेत है, इस बात का सबूत नहीं कि ऐप सुरक्षित है।</string>
+    <string name="scan_source_other">किसी दूसरे ऐप ने इंस्टॉल किया: %1$s। यह ऐसा स्टोर नहीं है जिसे LoanGuard पहचानता है।</string>
+    <string name="scan_source_unknown">फ़ोन यह नहीं बताता कि यह ऐप कहां से आया।</string>
+    <string name="scan_source_preinstalled">फ़ोन के साथ आया।</string>
+    <string name="scan_limits_title">यह स्कैन क्या बता सकता है और क्या नहीं</string>
+    <string name="scan_limit_offline">स्कैन इसी फ़ोन पर ऑफ़लाइन चलता है। कुछ भी कहीं नहीं भेजा जाता।</string>
+    <string name="scan_limit_permissions">अनुमतियां बताती हैं कि ऐप क्या कर सकता है, यह नहीं कि वह क्या करता है।</string>
+    <string name="scan_limit_rbi">RBI की सूची एक तारीख वाली प्रति है। उसमें होना किसी तरह की मंज़ूरी नहीं है।</string>
+    <string name="scan_limit_identity">मिलता हुआ पैकेज ID और इंस्टॉल का स्रोत पहचान के संकेत हैं। ये साबित नहीं करते कि ऐप किसने बनाया या वह सुरक्षित है।</string>
+    <string name="scan_limit_behaviour">स्कैन नेटवर्क ट्रैफ़िक या ऐप के काम को नहीं देख सकता।</string>
 </resources>

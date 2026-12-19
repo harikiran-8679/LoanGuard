@@ -1,6 +1,7 @@
 package com.yukthi.loanguard
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -20,6 +21,14 @@ object InstalledAppsReader {
             names = { pm.getInstalledApplications(0).map { it.packageName } },
             one = { pm.getPackageInfo(it, PackageManager.GET_PERMISSIONS) }
         )
+        // Apps that declare an accessibility service (visible with QUERY_ALL_PACKAGES). Older or OEM builds that
+        // refuse the query just give an empty set.
+        val accessibility: Set<String> = try {
+            pm.queryIntentServices(Intent("android.accessibilityservice.AccessibilityService"), 0)
+                .mapNotNull { it.serviceInfo?.packageName }.toSet()
+        } catch (e: Exception) {
+            emptySet()
+        }
         val out = ArrayList<InstalledApp>()
         for (pi in packages) {
             val ai = pi.applicationInfo ?: continue
@@ -48,7 +57,8 @@ object InstalledAppsReader {
                     installer = installer,
                     isSystem = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
                     requested = requested,
-                    granted = granted
+                    granted = granted,
+                    accessibilityService = pi.packageName in accessibility
                 )
             )
         }

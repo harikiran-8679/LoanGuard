@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.AppRiskScorer
 import com.yukthi.loanguard.core.AppVerdict
+import com.yukthi.loanguard.core.InstallSource
 import com.yukthi.loanguard.core.LinkAnalyzer
 import com.yukthi.loanguard.core.OcrQualityLevel
 import com.yukthi.loanguard.core.OcrResult
@@ -499,10 +500,23 @@ fun DeviceScanScreen(rbi: DirectoryLoad, onEvidence: () -> Unit) {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     DirectoryNote(rbi)
+                    ScanLimits()
                 }
             }
             items(reports.orEmpty()) { r -> AppCard(r, rbi, onEvidence) }
         }
+    }
+}
+
+/** Honest limits of Device Scan, always shown above the results. */
+@Composable
+fun ScanLimits() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.scan_limits_title), style = MaterialTheme.typography.labelLarge)
+        for (line in listOf(
+            R.string.scan_limit_offline, R.string.scan_limit_permissions, R.string.scan_limit_rbi,
+            R.string.scan_limit_identity, R.string.scan_limit_behaviour
+        )) FindingRow(stringResource(line), MaterialTheme.colorScheme.outline, small = true)
     }
 }
 
@@ -637,6 +651,15 @@ fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
             }
         }
         Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            when (AppRiskScorer.installSource(r.app)) {
+                InstallSource.STORE -> stringResource(R.string.scan_source_store, r.app.installer.orEmpty())
+                InstallSource.OTHER_INSTALLER -> stringResource(R.string.scan_source_other, r.app.installer.orEmpty())
+                InstallSource.UNKNOWN -> stringResource(R.string.scan_source_unknown)
+                InstallSource.PREINSTALLED -> stringResource(R.string.scan_source_preinstalled)
+            },
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         if (r.indicators.isNotEmpty()) {
             CardHeading(stringResource(R.string.scan_warning_signs))
             for (f in r.indicators) {

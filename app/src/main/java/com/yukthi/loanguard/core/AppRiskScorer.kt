@@ -6,8 +6,13 @@ data class InstalledApp(
     val installer: String?,
     val isSystem: Boolean,
     val requested: Set<String>,
-    val granted: Set<String>
+    val granted: Set<String>,
+    /** True when the app declares an accessibility service (it can read and act on the screen if switched on). */
+    val accessibilityService: Boolean = false
 )
+
+/** Where the phone says an app came from. An identity signal, not proof of who made the app. */
+enum class InstallSource { STORE, OTHER_INSTALLER, UNKNOWN, PREINSTALLED }
 
 /** Whether the phone says a permission is allowed. SPECIAL access is a Settings switch that is not checked here. */
 enum class Access { ALLOWED, ASKED_ONLY, SPECIAL }
@@ -53,16 +58,38 @@ data class AppReport(
  * Never reads app contents. Regular store apps that are not loan-like are left alone to avoid false alarms.
  */
 object AppRiskScorer {
+    /**
+     * Store installers LoanGuard recognises. Only names found in documentation are listed (checked 19 Dec 2026):
+     * - com.android.vending: Google Play Store (Android developer documentation on install sources and Play).
+     * - com.sec.android.app.samsungapps: Samsung Galaxy Store (MDM vendor documentation: GoTo Resolve / LogMeIn
+     *   "How to disable Galaxy Store app on Samsung devices").
+     * - com.xiaomi.mipicks: Xiaomi GetApps (ManageEngine MDM documentation on blocking app installation).
+     * Removed on Day 7 because no documentation confirmed them: com.vivo.appstore (the MDM documentation names
+     * com.bbk.appstore for vivo instead, unconfirmed), com.heytap.market (sources disagree on the store name),
+     * com.amazon.venezia and com.huawei.appmarket (only third-party or community sources found).
+     * An app from another installer is "installed by another app", not proof of anything bad.
+     */
     val trustedInstallers = setOf(
-        "com.android.vending", "com.sec.android.app.samsungapps", "com.vivo.appstore",
-        "com.xiaomi.mipicks", "com.heytap.market", "com.amazon.venezia", "com.huawei.appmarket"
+        "com.android.vending", "com.sec.android.app.samsungapps", "com.xiaomi.mipicks"
     )
+
+    fun installSource(app: InstalledApp): InstallSource = when {
+        app.isSystem -> InstallSource.PREINSTALLED
+        app.installer == null -> InstallSource.UNKNOWN
+        app.installer in trustedInstallers -> InstallSource.STORE
+        else -> InstallSource.OTHER_INSTALLER
+    }
+
+    /** Shown as an access line (no points): an app that declares an accessibility service. */
+    const val ACCESSIBILITY = "android.accessibilityservice.AccessibilityService"
     private val loanSubstrings = listOf("loan", "cash", "credit", "lend", "borrow", "rupee", "payday", "kredit")
     private val loanTokens = setOf("emi")
     private val notLending = Regex("calendar|blend|splend|slend")
 
-    val indicatorCodes =
-        setOf("OUTSIDE_STORE", "LOAN_LIKE", "COMBO_PATTERN", "NOT_IN_DIRECTORY", "NAME_COPY_DIFFERENT_PACKAGE")
+    val indicatorCodes = setOf(
+        "OUTSIDE_STORE", "LOAN_LIKE", "COMBO_PATTERN", "NOT_IN_DIRECTORY", "NAME_COPY_DIFFERENT_PACKAGE",
+        "PERMISSION_COMBO"
+    )
 
     private const val P = "android.permission."
     private val runtimePerms: Map<String, Pair<Int, String>> = mapOf(
@@ -94,8 +121,29 @@ object AppRiskScorer {
                 Exposure(perm, info.second, Access.SPECIAL, if (scored) info.first else 0)
             } else null
         }
-        return runtime + special
+        // Information only, never points: the phone does not say whether the service is switched on.
+        val accessibility = if (app.accessibilityService) {
+            listOf(Exposure(ACCESSIBILITY, "use an accessibility service", Access.SPECIAL, 0))
+        } else emptyList()
+        return runtime + special + accessibility
     }
+
+    /**
+     * A combination of access that can be misused by any app, loan or not: reading contacts or SMS together with
+     * drawing over other apps, an accessibility service, or installing other apps. Describes permissions only.
+     */
+    fun riskyCombination(app: InstalledApp): Boolean {
+        val people = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted
+        val control = (P + "SYSTEM_ALERT_WINDOW") in app.requested || app.accessibilityService ||
+            (P + "REQUEST_INSTALL_PACKAGES") in app.requested
+        return people && control
+    }
+
+    private fun comboFinding() = Finding(
+        "PERMISSION_COMBO", 0,
+        "Can read contacts or SMS and can also draw over other apps, use an accessibility service or install apps. " +
+            "This mix of access can be misused. Check that you need this app."
+    )
 
     fun isLoanLike(label: String, packageName: String): Boolean {
         // "calendar", "blender" and "splendid" contain "lend" and have nothing to do with lending.
@@ -123,7 +171,9 @@ object AppRiskScorer {
         val readsPeople = (P + "READ_CONTACTS") in app.granted || (P + "READ_SMS") in app.granted ||
             (P + "READ_CALL_LOG") in app.granted
         if (!loanLike && !(outsideStore && readsPeople)) {
-            return AppReport(app, RiskResult.from(emptyList()), false, exposure(app, scored = false))
+            // Not about loans and from a store: only a risky mix of access is reported, as "Review permissions".
+            val findings = if (riskyCombination(app)) listOf(comboFinding()) else emptyList()
+            return AppReport(app, RiskResult.from(findings), false, exposure(app, scored = false))
         }
 
         // Evidence the phone can check, not a list of brands: the exact package ID and where it was installed from.
@@ -134,9 +184,10 @@ object AppRiskScorer {
         if (outsideStore) {
             val src = app.installer ?: "an unknown source"
             findings.add(Finding("OUTSIDE_STORE", 20,
-                "Not installed from a trusted app store (installer: $src). Sideloaded apps skip store review.",
+                "Not installed from a store LoanGuard recognises (installer: $src). Apps from outside a store may skip store review.",
                 listOfNotNull(app.installer)))
         }
+        if (!loanLike && riskyCombination(app)) findings.add(comboFinding())
         if (loanLike) findings.add(Finding("LOAN_LIKE", 0, "The name suggests a lending or cash-advance app."))
         for (e in exposure.filter { it.points > 0 }) {
             val name = e.permission.substringAfterLast('.')
@@ -207,6 +258,6 @@ object AppRiskScorer {
 
     fun scan(apps: List<InstalledApp>, directory: RbiDirectory?): List<AppReport> =
         apps.map { assess(it, directory) }
-            .filter { it.result.score > 0 || it.loanLike }
+            .filter { it.result.score > 0 || it.loanLike || it.result.findings.any { f -> f.code == "PERMISSION_COMBO" } }
             .sortedByDescending { it.result.score }
 }
