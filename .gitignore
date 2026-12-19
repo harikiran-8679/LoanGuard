@@ -22,3 +22,6 @@ local.properties
 # Team prompts (local only)
 DAY*_PROMPT.md
 claude-code/
+
+# Local APK copies of tagged builds
+builds/

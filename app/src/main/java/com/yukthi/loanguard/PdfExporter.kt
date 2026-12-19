@@ -17,6 +17,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceRecord
+import com.yukthi.loanguard.core.RbiDirectory
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -42,7 +43,7 @@ object PdfExporter {
     fun export(context: Context, records: List<EvidenceRecord>, chainIntact: Boolean): ExportResult {
         val document = PdfDocument()
         return try {
-            Writer(document).write(records, chainIntact)
+            Writer(document, DirectoryLoader.load(context).directory).write(records, chainIntact)
             val name = "LoanGuard-evidence-${LocalDate.now(ZoneId.of("Asia/Kolkata"))}.pdf"
             if (Build.VERSION.SDK_INT >= 29) saveToDownloads(context, document, name)
             else saveForSharing(context, document, name)
@@ -57,7 +58,7 @@ object PdfExporter {
     fun write(records: List<EvidenceRecord>, chainIntact: Boolean, out: OutputStream): Int {
         val document = PdfDocument()
         return try {
-            Writer(document).write(records, chainIntact)
+            Writer(document, null).write(records, chainIntact)
             document.writeTo(out)
             document.pages.size
         } finally {
@@ -104,7 +105,7 @@ object PdfExporter {
     }
 
     /** Lays text out line by line and starts a new page when the current one is full. */
-    private class Writer(private val document: PdfDocument) {
+    private class Writer(private val document: PdfDocument, private val directory: RbiDirectory?) {
         private val title = paint(18f, bold = true)
         private val heading = paint(13f, bold = true)
         private val body = paint(11.5f)
@@ -128,13 +129,20 @@ object PdfExporter {
             )
 
             records.forEachIndexed { i, record ->
-                val info = details(record)
+                val info = details(record, directory)
                 gap(16f)
                 keepTogether(70f)
                 text("Record ${i + 1}", heading)
                 text("${if (savedByUser(record.source)) "Saved on" else "Received"}: ${formatIst(record.timestampMillis)}", body)
-                text("Source: ${if (record.source == MANUAL_SOURCE) "added by hand" else record.source}", body)
-                text("Detected: ${info.categories.joinToString(", ").ifEmpty { "no threat wording detected" }}", body)
+                text(
+                    "Source: " + when (record.source) {
+                        MANUAL_SOURCE -> "added by hand"
+                        LINK_GUARD_SOURCE -> "Saved from Link Guard"
+                        else -> record.source
+                    },
+                    body
+                )
+                text("$REANALYSED: ${info.categories.joinToString(", ").ifEmpty { "no threat wording found" }}", body)
                 if (info.outsideHours) text("Arrived outside 08:00-19:00 IST.", body)
                 gap(4f)
                 text(record.text, body)

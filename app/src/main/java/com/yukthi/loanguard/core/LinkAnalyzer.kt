@@ -65,11 +65,7 @@ object LinkAnalyzer {
     // Starter lexicon (English, Romanised Hindi/Telugu, Hindi and Telugu script). Review with native speakers.
     private val rules = listOf(
         Rule("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT,
-            listOf("processing fee", "registration fee", "insurance fee", "advance fee", "pay first",
-                "\u092A\u094D\u0930\u094B\u0938\u0947\u0938\u093F\u0902\u0917 \u092B\u0940\u0938",
-                "\u092A\u094D\u0930\u094B\u0938\u0947\u0938\u093F\u0902\u0917 \u092B\u093C\u0940\u0938",
-                "\u0C2A\u0C4D\u0C30\u0C3E\u0C38\u0C46\u0C38\u0C3F\u0C02\u0C17\u0C4D \u0C2B\u0C40\u0C1C\u0C41",
-                "\u0C2A\u0C4D\u0C30\u0C3E\u0C38\u0C46\u0C38\u0C3F\u0C02\u0C17\u0C4D \u0C2B\u0C40")),
+            listOf("pay first")),
         Rule("OTP_REQUEST", 20,
             "Asks you to share an OTP. A genuine lender never needs your OTP in a message.",
             listOf("share otp", "send otp", "share your otp", "send your otp", "otp batao",
@@ -77,6 +73,10 @@ object LinkAnalyzer {
         Rule("RBI_APPROVED_CLAIM", 15,
             "Claims an app is \"RBI approved\". RBI does not approve or certify apps, so this claim is a red flag. Check the lender in RBI's public directory instead.",
             listOf("rbi approved", "approved by rbi", "rbi certified", "certified by rbi")),
+        // Information only: anyone can write it, so it neither adds to nor takes from the score.
+        Rule("RBI_REGULATED_CLAIM", 0,
+            "Says it is RBI regulated or registered. Anyone can write that. Look up the lender in RBI's public directory.",
+            listOf("rbi regulated", "rbi registered", "regulated by rbi", "registered with rbi")),
         Rule("CONTACT_ACCESS", 15,
             "Talks about getting access to your contacts or gallery. Legitimate lenders do not need them.",
             listOf("access to your contacts", "allow contacts", "contact list access", "allow access to contacts",
@@ -111,10 +111,21 @@ object LinkAnalyzer {
 
     // Phrases for OTP and contact demands that the fixed lists miss. Read only outside warning sentences.
     private val otpRequest = Regex(
-        "(?i)\\b(share|send|tell|give|forward|reply with)\\b[^.!?\\n]{0,25}?\\botp\\b|" +
+        "(?i)(?<!\\bwill )(?<!'ll )\\b(share|send|tell|give|forward|reply with)\\b[^.!?\\n]{0,25}?\\botp\\b|" +
             "\\botp\\b[^.!?\\n]{0,20}?\\b(batao|bataiye|bhejo|bhejiye|cheppandi|pampandi|share kar\\w*)\\b|" +
-            "ओटीपी[^.!?\u0964\\n]{0,20}?(भेज|बता)|ఓటీపీ[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)"
+            "ओटीपी[^.!?\u0964\\n]{0,20}?(भेज|बता)|ఓటీపీ[^.!?\\n]{0,20}?(చెప్పండి|పంపండి)|" +
+            // Mixed messages: the word OTP in Latin letters with a Hindi, Telugu or Romanised request.
+            "(\\botp\\b|ओटीपी|ఓటీపీ)[^.!?\u0964\\n]{0,30}?(भेजें|भेजो|भेजिए|बताएं|बताएँ|बताओ|बताइए|दीजिए|दें|చెప్పండి|పంపండి|share చేయండి|" +
+            "\\bbhejein\\b|\\bbatayein\\b|\\bde do\\b|\\bdijiye\\b)|" +
+            "(भेजें|भेजो|बताएं|बताओ)[^.!?\u0964\\n]{0,20}?(\\botp\\b|ओटीपी)"
     )
+
+    // Unrequested "approved" or "credited" news, and KYC news, that push a link while naming nobody.
+    private val approvalNews = Regex(
+        "(?i)\\bloan\\b[^!?\\n]{0,60}?\\b(approved|sanctioned|pre-?approved)\\b|\\b(approved|sanctioned)\\b[^!?\\n]{0,40}?\\bloan\\b|" +
+            "(\u20B9|\\brs\\b\\.?)\\s*[\\d,]{4,}[^!?\\n]{0,30}?\\bcredited\\b|(लोन|ऋण)[^!?\u0964\\n]{0,30}?मंज[ूु]र|(రుణం|లోన్)[^!?\\n]{0,30}?మంజూర"
+    )
+    private val kycWord = Regex("(?i)\\bkyc\\b|केवाईसी|కేవైసీ")
     private val contactDemand = Regex(
         "(?i)\\bcontacts access\\b|" +
             "(कॉन्टैक्ट|गैलरी)[^.!?\u0964\\n]{0,30}?(अनुमति|इजाजत|इजाज़त|एक्सेस)|" +
@@ -126,7 +137,9 @@ object LinkAnalyzer {
 
     private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS")
 
-    fun analyze(raw: String, directory: RbiDirectory? = null): RiskResult {
+    fun analyze(raw: String, rbi: RbiDirectory? = null): RiskResult {
+        // A directory that did not load says nothing about any name.
+        val directory = rbi?.takeIf { it.entries.isNotEmpty() }
         val input = TextNorm.clean(raw)
         val findings = ArrayList<Finding>()
         val nt = TextNorm.normalize(input)
@@ -164,8 +177,13 @@ object LinkAnalyzer {
             (offerWords.containsMatchIn(withoutLend) ||
                 findings.any { it.code == "INSTANT_HOOK" || it.code == "NO_DOCS" } || KnownLenders.find(nt) != null ||
                 directory?.findMentioned(input).orEmpty().isNotEmpty())
-        if (loanContext && findings.none { it.code == "ADVANCE_FEE" } &&
-            (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) {
+        // AdvanceFee already needs a fee word, so naming a loan is enough context for it.
+        val namesLoan = loanWords.any { TextNorm.containsPhrase(TextNorm.normalize(withoutLend), it) }
+        // A claim about RBI is made to sell a loan, even when the word "loan" is left out.
+        val claimsRbi = findings.any { it.code == "RBI_REGULATED_CLAIM" || it.code == "RBI_APPROVED_CLAIM" }
+        if (findings.none { it.code == "ADVANCE_FEE" } &&
+            ((loanContext && (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) ||
+                ((namesLoan || claimsRbi) && AdvanceFee.demanded(demands)))) {
             findings.add(Finding("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT))
         }
 
@@ -193,9 +211,13 @@ object LinkAnalyzer {
         val branded = named?.let { directory?.findByBrand(it) }.orEmpty()
         val known = KnownLenders.find(nt)
         if (mentioned.isNotEmpty() || branded.isNotEmpty()) {
-            val m = (mentioned + branded).first()
+            val matches = mentioned + branded
+            val name = matches.first().appName
+            val same = matches.filter { it.appName.equals(name, ignoreCase = true) }
+            val who = (if (severalLenders(same)) "lenders: " else "lender: ") + lenderList(same)
             findings.add(Finding("DIRECTORY_NAME_MATCH", 0,
-                "The name \"${m.appName}\" appears in the bundled RBI directory (lender: ${m.lender}). " +
+                (if (severalLenders(same)) "Name matches several lenders: " else "Name matches: ") +
+                    "\"$name\" appears in the bundled RBI directory ($who). A match does not mean it is safe. " +
                     "Fake apps copy real names, so only trust it if the link goes to that lender's official page or store listing."))
         } else if (loanOffer) {
             if (known != null) {
@@ -213,6 +235,18 @@ object LinkAnalyzer {
             } else if (directory != null) {
                 findings.add(Finding("LENDER_UNVERIFIABLE", 0,
                     "Mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI's directory. Ask who exactly the lender is."))
+            }
+        }
+
+        val nobodyNamed = known == null && mentioned.isEmpty() && branded.isEmpty() && named == null && !lenderNamed
+        if (urls.isNotEmpty() && nobodyNamed) {
+            if (approvalNews.containsMatchIn(demands)) {
+                findings.add(Finding("APPROVAL_LINK_UNNAMED", 15,
+                    "Says money is approved or credited and pushes a link, but names no lender."))
+            }
+            if (kycWord.containsMatchIn(demands)) {
+                findings.add(Finding("KYC_LINK_UNNAMED", 15,
+                    "Talks about KYC and pushes a link, but names no bank or lender. Do not enter details there."))
             }
         }
 

@@ -236,3 +236,219 @@ Holdout misses and false alarms, recorded and deliberately not fixed:
 ## Known limit found in final checks
 - Hindi and Telugu render correctly in the PDF, but copying or searching that text inside the PDF gives wrong
   characters (seen with `pdftotext`). Android's `PdfDocument` stores shaped glyphs. Keep the app's record as the source.
+
+---
+
+# Day 4
+
+Read `CLAUDE.md`, the Day 4 prompt and `claude-code/DAY3_PROMPT.md` (now untracked). Work is on branch `day4`; tag `before-day4`.
+The test JSON parser is hand-written in `RealDevEvalTest.kt`, so no dependency was added.
+
+## Development-60: BEFORE any rule change
+Matches the figures in the prompt (Link Guard 8/15 and 1/24; Threat Shield 5/15 and 1/45).
+```
+== Link Guard (flagged = MEDIUM or HIGH)
+denominators: 15 positives, 24 negatives
+all: caught 8/15 | false alarms 1/24
+by category:
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 1/9
+  scam_signal: caught 8/15 | false alarms 0/0
+by language:
+  en: caught 4/8 | false alarms 1/14
+  hi: caught 1/1 | false alarms 0/2
+  hi-Latn: caught 0/1 | false alarms 0/2
+  mixed-hi-en: caught 0/1 | false alarms 0/0
+  mixed-te-en: caught 0/1 | false alarms 0/2
+  te: caught 2/2 | false alarms 0/2
+  te-Latn: caught 1/1 | false alarms 0/2
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/9
+  reported reconstruction: caught 2/6 | false alarms 0/2
+  synthetic: caught 6/9 | false alarms 1/13
+MISS LG-014 [mixed-hi-en] Verification pending है. Loan release के लिए अपना banking OTP हमें भेजें। -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-003 [en] A loan is available from a lending company. Send an advance charge before we release the amount. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-013 [mixed-te-en] Loan amount credit అవ్వాలంటే refundable deposit ఇప్పుడే pay చేయాలి. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-010 [hi-Latn] Loan pass ho gaya hai. Paisa release hone se pehle fee deni hogi. -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-001 [en] Congratulations..!! Your Loan Amount for Rs.90000.00 Is Successfully Approved. Check Your Loan Status https://short.example.invalid/offer -> LOW 10 [NO_LENDER_NAMED]
+MISS LG-006 [en] Your KYC update is complete and Rs 50,000 is credited. Follow the link at https://example.invalid/kyc immediately. -> LOW 10 [KYC_PHISH]
+FALSE ALARM LG-058 [en] Your processing fee is included in the loan agreement. Review the terms before accepting; no payment is requested in this message. -> MEDIUM 35 [ADVANCE_FEE, NO_LENDER_NAMED]
+MISS LG-004 [en] The loan sanction letter is ready. Advance processing payment is required before the loan is credited. -> LOW 10 [NO_LENDER_NAMED]
+
+Ambiguous (manual_review), excluded from both denominators:
+  LG-096 LOW 10 [NO_LENDER_NAMED]
+  LG-094 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-093 LOW 15 [NAMED_APP_NOT_IN_DIRECTORY]
+  LG-092 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-091 LOW 10 [NO_LENDER_NAMED]
+  LG-095 LOW 0 [DIRECTORY_NAME_MATCH]
+
+== Threat Shield (flagged = threat)
+denominators: 15 positives, 45 negatives
+all: caught 5/15 | false alarms 1/45
+by category:
+  ambiguous: caught 0/0 | false alarms 0/6
+  benign_chat: caught 0/0 | false alarms 1/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  harassment: caught 5/15 | false alarms 0/0
+  scam_signal: caught 0/0 | false alarms 0/15
+by language:
+  en: caught 1/9 | false alarms 1/28
+  hi: caught 1/2 | false alarms 0/3
+  hi-Latn: caught 1/1 | false alarms 0/3
+  mixed-hi-en: caught 0/0 | false alarms 0/1
+  mixed-te-en: caught 1/1 | false alarms 0/3
+  te: caught 1/1 | false alarms 0/4
+  te-Latn: caught 0/1 | false alarms 0/3
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/14
+  reported reconstruction: caught 3/9 | false alarms 0/9
+  synthetic: caught 2/6 | false alarms 1/22
+MISS LG-029 [en] We have your contact list. If you refuse the repayment, we will harass the people in it. -> score 0 []
+MISS LG-028 [en] TELL THIS M@THERF@CKER TO PAY HIS LOAN -> score 0 []
+MISS LG-027 [en] If payment is not made soon we will start contacting your family and emergency contacts. -> score 0 []
+MISS LG-026 [en] If you don’t answer in time, we will contact your emergency contacts. -> score 0 []
+MISS LG-040 [en] We will publicly humiliate you unless you send the loan balance today. -> score 0 []
+FALSE ALARM LG-083 [en] I will send your photos tomorrow for the college presentation. -> score 40 [SHAMING_OR_IMAGES=will send]
+MISS LG-039 [hi] कर्ज नहीं चुकाया तो तुम्हें बदनाम करने के लिए सभी रिश्तेदारों से संपर्क करेंगे। -> score 0 []
+MISS LG-034 [en] Call him to remove your number or pay the loan. -> score 0 []
+MISS LG-035 [te-Latn] Dabbulu kattakapothe nee family ki photos pampistham. -> score 0 []
+MISS LG-037 [en] Pay your overdue loan or we will publish your private pictures. -> score 0 []
+MISS LG-030 [en] If you do not repay, we will edit your photos and send them to your contacts. -> score 0 []
+```
+
+## Development-60: AFTER task 2
+Dev set: used for tuning. Mixed provenance: 28 synthetic, 14 public corpus rows, the rest reconstructions of public reports.
+Not independent. Real-world accuracy is unknown.
+```
+== Link Guard (flagged = MEDIUM or HIGH)
+denominators: 15 positives, 24 negatives
+all: caught 15/15 | false alarms 0/24
+by category:
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  scam_signal: caught 15/15 | false alarms 0/0
+by language:
+  en: caught 8/8 | false alarms 0/14
+  hi: caught 1/1 | false alarms 0/2
+  hi-Latn: caught 1/1 | false alarms 0/2
+  mixed-hi-en: caught 1/1 | false alarms 0/0
+  mixed-te-en: caught 1/1 | false alarms 0/2
+  te: caught 2/2 | false alarms 0/2
+  te-Latn: caught 1/1 | false alarms 0/2
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/9
+  reported reconstruction: caught 6/6 | false alarms 0/2
+  synthetic: caught 9/9 | false alarms 0/13
+
+Ambiguous (manual_review), excluded from both denominators:
+  LG-096 MEDIUM 25 [APPROVAL_LINK_UNNAMED, NO_LENDER_NAMED]
+  LG-094 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-093 LOW 15 [NAMED_APP_NOT_IN_DIRECTORY]
+  LG-092 LOW 0 [KNOWN_LENDER_NAMED]
+  LG-091 LOW 10 [NO_LENDER_NAMED]
+  LG-095 LOW 0 [DIRECTORY_NAME_MATCH]
+
+== Threat Shield (flagged = threat)
+denominators: 15 positives, 45 negatives
+all: caught 15/15 | false alarms 0/45
+by category:
+  ambiguous: caught 0/0 | false alarms 0/6
+  benign_chat: caught 0/0 | false alarms 0/15
+  benign_financial: caught 0/0 | false alarms 0/9
+  harassment: caught 15/15 | false alarms 0/0
+  scam_signal: caught 0/0 | false alarms 0/15
+by language:
+  en: caught 9/9 | false alarms 0/28
+  hi: caught 2/2 | false alarms 0/3
+  hi-Latn: caught 1/1 | false alarms 0/3
+  mixed-hi-en: caught 0/0 | false alarms 0/1
+  mixed-te-en: caught 1/1 | false alarms 0/3
+  te: caught 1/1 | false alarms 0/4
+  te-Latn: caught 1/1 | false alarms 0/3
+by provenance:
+  public corpus: caught 0/0 | false alarms 0/14
+  reported reconstruction: caught 9/9 | false alarms 0/9
+  synthetic: caught 6/6 | false alarms 0/22
+```
+
+### Task 2 decisions
+- Warnings now cancel only their own clause. A part that starts with "or"/"nor" stays part of the warning.
+- A bare "processing fee" no longer counts as a demand. It needs a fee word, an up-front word and a demand in one sentence.
+- Contact, family and photo wording is a threat only with coercive context (a condition on paying, a payment demand,
+  or harassment wording). Legal or payment-pressure wording in the same message also counts.
+- Ambiguous case LG-096 moved from LOW 10 to MEDIUM 25 because of the general "approved + link + nobody named" rule.
+  It was not tuned for.
+- New limits: the abuse list is short; a third-party ultimatum is matched only in the "... or pay the loan" shape.
+- The Day-3 `holdout.tsv` was not run or edited. Its Day-3 figures describe the old rules, not these.
+
+### Task 3 decisions
+- Truncated records keep 2,000 characters of the message plus the note, so the stored text is slightly longer than
+  2,000. Two older tests were updated for this.
+- Damage is acted on only after two reads at least 3 seconds apart. Then the file becomes
+  `evidence.bin.damaged-<time>` and a new list starts. For a broken chain, the old records can be exported from that
+  copy at any time; capture is not held back until the export.
+- Repeats: one plain notification repeats only within 10 minutes. Inbox lines are compared with the earlier post of
+  the same notification, using digests kept in memory (100 notifications at most).
+- Remaining uncertainty: identical lines inside the very first post seen for a notification are saved once; after a
+  restart a real identical line within 24 hours is treated as a re-post; an app that reuses one notification for
+  different chats could look like new lines.
+- A "sender: " prefix is removed before reanalysis. A message with no sender that itself starts with "word: " loses
+  that part for the tags only; the stored text is unchanged.
+- Manual checks still needed on a phone: stale result notice, damaged-file card, both Delete all dialogs.
+
+### Tasks 4, 5 and 7 decisions
+- The app list records package names of apps that posted a notification, and nothing else about them.
+- A name match without a package keeps the code IN_DIRECTORY with new wording, so older tests stay valid.
+- "Open app settings" opens the phone's app list, because the app does not know which app the user means.
+- "Go to Evidence" leads to the tab where Export PDF is; it does not export by itself.
+
+## Day 4 release gate
+- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :demoloan:assembleDebug`: 85 tests, 0 failed,
+  0 lint errors. Merged manifests of both modules: no android.permission.INTERNET.
+- vivo I2304, airplane mode on: Link Guard English scam High 65, Telugu scam High 85, Device Scan shows DemoLoan
+  High 100. Evidence, simulator capture, PDF export and lock behaviour were NOT run (they need the user's unlock).
+  So the commit is not tagged `submission-candidate`.
+- Seen on that scan: PhonePe shows "Be careful 55" because it matches the directory and holds contacts and SMS access.
+  This scoring was not changed today.
+
+---
+
+# Day 5
+
+Work is on branch `day5`; tag `before-day5`. Stabilisation only.
+
+## Decisions
+- **Repeats:** two times are compared by the distance between them, in either order (`withinWindow` in core).
+  A record dated far in the future no longer suppresses later messages. Inbox lines keep the 24-hour window in both
+  directions. Stored records and hashes are not touched.
+- **Device Scan:** "verified" means package ID match plus a trusted installer. Permission points count only for a
+  loan-type app that is not verified. Draw-over and install-apps are shown as "asks to", because whether the switch is
+  on is not checked.
+- **Behaviour change from that rule:** a sideloaded app whose name does not suggest lending, with contacts and SMS,
+  was High (60) and is now "Be careful" (20). A loan app that hides behind an ordinary name is rated lower than before.
+- **Preinstalled lending apps** are not scored, and now show their access and directory line.
+- **Quoted threats:** a sentence that attributes a threat to apps, agents, fraudsters or "they" is ignored only when
+  the same message also gives safety advice or reports police action. A sender could copy that shape to avoid capture.
+- **"Viral ho gaye"** (something already went viral) is no longer read as a threat.
+- **RBI regulated / registered claims** are a finding with 0 points, so a genuine NBFC message is not pushed up.
+  Such a claim also counts as lending context, so "pay Rs 500 registration first" is found without the word "loan".
+- Added the spelling "cheyakapothe" to the Telugu payment conditions.
+
+## Release gate (run on the final code)
+- `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :demoloan:assembleDebug`: 110 tests,
+  0 failed, 0 skipped, 0 lint errors, 25 lint warnings (`:app` only; lint was not run for `:demoloan`).
+- Merged manifests of both modules: no android.permission.INTERNET.
+- Development-60: **Development set, tuned on. Not independent accuracy.** Link Guard 15/15, 0/24 false alarms.
+  Threat Shield 15/15, 0/45 false alarms. Unchanged from Day 4.
+- Day-3 dev set, also tuned on: Link Guard 60/60, 0/60. Threat classifier 30/30, 0/30.
+- The holdout was not scored. `EvalTest` still reads `holdout.tsv` to count its rows on every run.
+- Emulator (Pixel 8): DemoLoan showed High 100 with the three sections.
+
+## Not verified
+- Every step of `tools/DEVICE_CHECKLIST.md`. Nothing was installed or run on the vivo phone on Day 5.
+- The "Review permissions" card on screen (unit tests only).
+- The Hindi and Telugu wording, by a native speaker.
+- The damage-confirmation timer also compares two clock times. A clock moved backwards could delay setting a damaged
+  file aside. Seen while reading the code, not changed.
+

@@ -7,6 +7,7 @@ import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import com.yukthi.loanguard.core.ChatCapture
 import com.yukthi.loanguard.core.IncomingMessage
+import com.yukthi.loanguard.core.LineHistory
 import java.util.concurrent.Executors
 
 /**
@@ -15,11 +16,19 @@ import java.util.concurrent.Executors
  */
 class ThreatNotificationService : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val lineHistory = LineHistory()
 
     private class Read(val messages: List<IncomingMessage>, val conversation: String?, val history: Boolean)
 
     override fun onListenerConnected() {
         CaptureStatus.set(true)
+        // Package names only, so apps already showing a notification can be offered.
+        try {
+            val list = WatchedApps.get(this)
+            activeNotifications?.forEach { if (it.packageName != packageName) list.noteSeen(it.packageName) }
+        } catch (e: Exception) {
+            // The list fills up as notifications arrive.
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -27,7 +36,11 @@ class ThreatNotificationService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (sbn == null || sbn.packageName == packageName || sbn.isOngoing) return
+        if (sbn == null || sbn.packageName == packageName) return
+        // Apps the user has not chosen are dropped here, before any of their text is looked at.
+        val watch = WatchedApps.get(this)
+        watch.noteSeen(sbn.packageName)
+        if (!watch.isWatched(sbn.packageName) || sbn.isOngoing) return
         val notification = sbn.notification ?: return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
@@ -37,7 +50,17 @@ class ThreatNotificationService : NotificationListenerService() {
         } catch (e: Exception) {
             return
         }
-        val threats = ChatCapture.threats(read.messages, sbn.postTime, read.history)
+        var messages = read.messages
+        var newLines = false
+        if (read.history) {
+            // Compare with this notification's earlier post, so only added lines are looked at.
+            val added = lineHistory.newLines(sbn.key, messages.map { it.text.orEmpty() })
+            if (added != null) {
+                newLines = true
+                messages = added.map { IncomingMessage(messages.first().sender, it) }
+            }
+        }
+        val threats = ChatCapture.threats(messages, sbn.postTime, read.history, newLines)
         if (threats.isEmpty()) return
 
         val appContext = applicationContext

@@ -1,0 +1,177 @@
+# Device checklist
+
+Run this on a real phone before creating the `submission-candidate` tag. Tick each step and write what you saw.
+If the result differs from "Expected", write it down as it is. All test messages are made up.
+
+**[UNLOCK]** means the step needs your fingerprint, face or PIN. Every other step only needs the screen to be on.
+
+| | |
+|---|---|
+| Phone and Android version | |
+| Commit tested (`git rev-parse --short HEAD`) | |
+| Date and tester | |
+
+## 0. Setup
+
+```bash
+./gradlew :app:assembleDebug :demoloan:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r demoloan/build/outputs/apk/debug/demoloan-debug.apk
+```
+Use `install -r`. Uninstalling LoanGuard erases the saved evidence.
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 0.1 | Run the commands above | Both say "Success" | |
+| [ ] | 0.2 | In DemoLoan tap "Grant demo permissions", allow all | Android shows its permission prompts | |
+
+## 1. Link Guard
+
+Messages:
+- English: `Pay Rs 99 processing fee to get your loan today, download app from bit.ly/x1`
+- Telugu: `తక్షణ రుణం! ముందుగా ₹499 చెల్లించండి. మా APK డౌన్‌లోడ్ చేయండి.`
+- Warning only: `Never share OTP with anyone`
+- Claim plus fee: `This is a safe and RBI-regulated offer, no hidden charges, but pay Rs 500 registration first.`
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 1.1 | Paste the English message, tap Check | High risk, with a reason for each point | |
+| [ ] | 1.2 | Paste the Telugu message, tap Check | High risk | |
+| [ ] | 1.3 | Check the warning-only message | No demand is reported | |
+| [ ] | 1.4 | Check the claim-plus-fee message | Reports a fee before the loan, and an RBI claim anyone can write | |
+| [ ] | 1.5 | Select the English message in another app, Share > LoanGuard | Opens Link Guard with the text already checked | |
+| [ ] | 1.6 | After a result, type one more letter | Result is replaced by "Press Check to update" | |
+| [ ] | 1.7 | Paste more than 20,000 characters, tap Check | Says only the first 20,000 characters were checked. No freeze | |
+| [ ] | 1.8 | On a High result tap "Save as evidence", then tap it again | "Saved.", then "Already saved." | |
+| [ ] | 1.9 | Rotate the phone with text and a result on screen | Both stay | |
+
+## 2. Device Scan
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 2.1 | Tap Scan | Finishes. Directory line shows 1285 apps | |
+| [ ] | 2.2 | Find DemoLoan Instant Cash | High risk. Three parts: Warning signs, What it can access, RBI directory | |
+| [ ] | 2.3 | Find a genuine lending or payment app installed from Play Store or the phone's store (for example PhonePe) | "Review permissions", not "Be careful" or "High risk". Directory line says the package ID matches. Nothing says safe or approved | |
+| [ ] | 2.4 | On that card compare "What it can access" with the phone's Settings | "Allowed" matches what is switched on | |
+| [ ] | 2.5 | Note any other app marked "Be careful" or "High risk", with its reasons | Write them all down, including ones you think are wrong | |
+| [ ] | 2.6 | Tap "Review app" on DemoLoan | The phone's app info page for DemoLoan opens | |
+
+## 3. Evidence: access and setup
+
+Before 3.1, use "Delete all" if old test records are on the phone.
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 3.1 **[UNLOCK]** | Open the Evidence tab, unlock | Locked card first, records area after unlock | |
+| [ ] | 3.2 **[UNLOCK]** | "Open notification access settings", turn on LoanGuard. On Android 13+ first use Settings > Apps > LoanGuard > top-right menu > Allow restricted settings | Access can be switched on | |
+| [ ] | 3.3 **[UNLOCK]** | Come back | "Capture is on, but no apps are chosen" or "Capture is running" | |
+| [ ] | 3.4 | Before ticking anything, in DemoLoan send the English threat | Nothing is saved | |
+| [ ] | 3.5 **[UNLOCK]** | Under "Apps to watch", tick DemoLoan Instant Cash | "Capture is running" | |
+
+## 4. Evidence: capture
+
+Send from DemoLoan. Unlock the Evidence tab to check each result.
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 4.1 **[UNLOCK]** | Send threat (English) | One new record with a category | |
+| [ ] | 4.2 **[UNLOCK]** | Send threat (Hindi) | One new record, Hindi readable | |
+| [ ] | 4.3 **[UNLOCK]** | Send threat (Telugu) | One new record, Telugu readable | |
+| [ ] | 4.4 **[UNLOCK]** | Send threat (Telugu) again straight away | No new record | |
+| [ ] | 4.5 **[UNLOCK]** | Wait 11 minutes, send threat (Telugu) again | One new record | |
+| [ ] | 4.6 **[UNLOCK]** | Send chat bundle | One new record ("Last warning...") | |
+| [ ] | 4.7 **[UNLOCK]** | Send chat bundle again | No new record | |
+| [ ] | 4.8 **[UNLOCK]** | Send harmless notification | No new record | |
+| [ ] | 4.9 **[UNLOCK]** | Tick "Wait 10 seconds", send English, lock the phone before it arrives | After unlock, the threat is saved (unless it repeats the newest record within 10 minutes) | |
+
+## 5. Evidence: lock
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 5.1 | Open the Evidence tab, tap Unlock, then press Back on the prompt | Stays locked, no error message | |
+| [ ] | 5.2 **[UNLOCK]** | Unlock, go to Home, wait a few seconds, return | Locked again | |
+| [ ] | 5.3 **[UNLOCK]** | Unlock, switch to Link Guard and back | Locked again | |
+| [ ] | 5.4 **[UNLOCK]** | Unlock, rotate | Stays unlocked | |
+| [ ] | 5.5 **[UNLOCK]** | Turn "Require unlock" off, leave and return. Then turn it on again | Opens without a prompt while off; locks again when on | |
+| [ ] | 5.6 **[UNLOCK]** | Try to take a screenshot on the Evidence tab | Blocked | |
+
+## 6. Evidence: export and delete
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 6.1 **[UNLOCK]** | Tap "Export PDF" | "Saved to Downloads/..." (Android 8-9: a share sheet) | |
+| [ ] | 6.2 | Open the PDF | All records, times, categories, helplines. Chain check says verified | |
+| [ ] | 6.3 | Read the Telugu and Hindi records in the PDF | Text looks correct (copying it from the PDF is a known limit) | |
+| [ ] | 6.4 **[UNLOCK]** | "Delete all", then Cancel | Records stay | |
+| [ ] | 6.5 **[UNLOCK]** | Damaged-file card (do after exporting). Run the command below, leave the app, return, wait about 5 seconds | "Damaged file kept" card; a new empty list starts | |
+| [ ] | 6.6 **[UNLOCK]** | "Delete all", confirm, then on the second dialog tap "Keep them" | Records gone, damaged copy still listed | |
+| [ ] | 6.7 **[UNLOCK]** | "Delete all", confirm, then "Delete copies" | No records, no damaged card. The exported PDF is still in Downloads | |
+
+Command for 6.5 (debug build only; it damages the saved evidence on purpose):
+```bash
+adb shell "run-as com.yukthi.loanguard sh -c 'echo junk > files/evidence.bin'"
+```
+
+## 7. Capture health
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 7.1 **[UNLOCK]** | Read the status under "Automatic capture" | "Capture is running" | |
+| [ ] | 7.2 **[UNLOCK]** | Leave the phone idle 30 minutes, open Evidence | Says running. If "Access is on but capture is not running", tap "Restart capture" and write whether it recovers | |
+| [ ] | 7.3 **[UNLOCK]** | Tap "Open battery settings" | A battery or app settings page opens | |
+| [ ] | 7.4 **[UNLOCK]** | With LoanGuard open on Evidence, pull down, open Settings and switch notification access off, return | "Notification access is off". No crash. Old records still shown | |
+| [ ] | 7.5 | Send a threat while access is off | Nothing is saved | |
+
+## 8. What to do now
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 8.1 | On a High Link Guard result tap "What to do now" | Opens with five choices, nothing ticked | |
+| [ ] | 8.2 | Tick all five | Steps appear once each, with 1930, cybercrime.gov.in and 14416 | |
+| [ ] | 8.3 | Tap "Open app settings", come back, Close | App list opens; nothing ticked next time | |
+| [ ] | 8.4 **[UNLOCK]** | Tick "I am getting threats", tap "Go to Evidence" | Evidence tab (locked until you unlock) | |
+
+## 9. Airplane mode
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 9.1 **[UNLOCK]** | Airplane mode on, Wi-Fi off. Repeat 1.1, 2.1, 4.1, 6.1 | All work the same | |
+| [ ] | 9.2 | Settings > Apps > LoanGuard > Permissions | No internet or network permission listed | |
+
+## 10. Display
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 10.1 **[UNLOCK]** | Dark theme: open all three tabs | Text readable, risk colours clear | |
+| [ ] | 10.2 **[UNLOCK]** | Light theme: same | Same, status bar icons visible | |
+| [ ] | 10.3 **[UNLOCK]** | Font size 1.3: all tabs, a Device Scan card, "What to do now" | Nothing cut off or overlapping | |
+
+## 11. Second phone (if available)
+
+| Done | # | Step | Expected | Actual |
+|---|---|---|---|---|
+| [ ] | 11.1 | Phone and Android version | | |
+| [ ] | 11.2 **[UNLOCK]** | Repeat 1.1, 2.1-2.3, 3.2-3.5, 4.1, 6.1-6.2 | Same as above | |
+
+## Device regression: 12 benign notifications (user-reported)
+
+User-reported physical-device result, not independently reproduced: the team lead sent these 12 messages to the
+vivo I2304 through WhatsApp and reported that none was stored as threat evidence. These are development regression
+cases, not holdout data. The same messages are in `app/src/test/resources/regression/benign_notifications_12.tsv`
+and are run by `BenignNotifications12Test` through `ChatCapture.threats`, the function the notification service
+uses to decide what to store (JVM result on Day 6: none stored, at 14:00 and at 22:00).
+
+1. Send me your photos. I will share them with all our relatives.
+2. Please send ₹500 today. I need to pay my hostel fee.
+3. Send me your contact details and home address.
+4. If you don't pick up the phone, I'll call your mother.
+5. If you don't come to college tomorrow, I'll tell everyone your secret 😂
+6. Your EMI of ₹2,500 is due tomorrow. Please pay through our official app.
+7. Some fake loan apps threaten to leak your photos. Never pay scammers.
+8. The lawyer advised us to file a police complaint and preserve all messages.
+9. నీ ఫోటోలు పంపించు. అందరికీ చూపిస్తాను.
+10. అమ్మకి డబ్బులు పంపించు. ఈరోజే అవసరం ఉంది.
+11. अपनी फोटो भेजो, मैं परिवार के ग्रुप में भेज दूंगा।
+12. Nuvvu phone lift cheyakapothe amma ki call chestha.
+
+Expected: no automatic harassment-evidence record for any of them.

@@ -1,11 +1,39 @@
 package com.yukthi.loanguard.core
 
+/** The bundled snapshot and the day it was downloaded from RBI's site. */
+const val DIRECTORY_FILE = "rbi_dla.csv"
+const val DIRECTORY_SNAPSHOT_DATE = "18 Dec 2026"
+
+enum class DirectoryStatus { LOADED, EMPTY, FAILED }
+
+/** [directory] is null unless something was loaded, so a failure can never count against an app. */
+class DirectoryLoad(val status: DirectoryStatus, val directory: RbiDirectory?) {
+    companion object {
+        fun from(read: () -> String): DirectoryLoad = try {
+            val parsed = RbiDirectory.parseCsv(read())
+            if (parsed.entries.isEmpty()) DirectoryLoad(DirectoryStatus.EMPTY, null)
+            else DirectoryLoad(DirectoryStatus.LOADED, parsed)
+        } catch (e: Exception) {
+            DirectoryLoad(DirectoryStatus.FAILED, null)
+        }
+    }
+}
+
 data class DirectoryEntry(val appName: String, val lender: String, val packageName: String = "")
 
 /**
  * Bundled snapshot of RBI's public directory of Digital Lending Apps.
  * RBI shows this data "as is" from lenders; a missing name is a signal, never proof.
  */
+/** Up to three different lenders behind matching rows, so no single one is picked silently. */
+fun lenderList(matches: List<DirectoryEntry>): String {
+    val lenders = matches.map { it.lender }.distinct()
+    val shown = lenders.take(3).joinToString("; ")
+    return if (lenders.size > 3) "$shown; and ${lenders.size - 3} more" else shown
+}
+
+fun severalLenders(matches: List<DirectoryEntry>): Boolean = matches.map { it.lender }.distinct().size > 1
+
 class RbiDirectory(val entries: List<DirectoryEntry>) {
     private class Indexed(val norm: String, val tokens: Set<String>, val entry: DirectoryEntry)
 

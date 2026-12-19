@@ -44,14 +44,14 @@ class TimingTest {
 
     @Test
     fun linkAnalyzer1000Calls() {
-        val directory = DirectoryLoader.load(context)
+        val directory = DirectoryLoader.load(context).directory
         val message = "Pay Rs 99 processing fee to get your loan today, download app from bit.ly/x1"
         timed("link_analyze_x1000") { repeat(1000) { LinkAnalyzer.analyze(message, directory) } }
     }
 
     @Test
     fun deviceScan() {
-        val directory = DirectoryLoader.load(context)
+        val directory = DirectoryLoader.load(context).directory
         val count = timed("device_scan") {
             val apps = InstalledAppsReader.read(context)
             AppRiskScorer.scan(apps, directory)

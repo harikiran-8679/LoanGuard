@@ -59,8 +59,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.AppRiskScorer
+import com.yukthi.loanguard.core.Access
+import com.yukthi.loanguard.core.AppVerdict
+import com.yukthi.loanguard.core.Exposure
 import com.yukthi.loanguard.core.LinkAnalyzer
-import com.yukthi.loanguard.core.RbiDirectory
+import com.yukthi.loanguard.core.CheckView
+import com.yukthi.loanguard.core.DIRECTORY_SNAPSHOT_DATE
+import com.yukthi.loanguard.core.DirectoryLoad
+import com.yukthi.loanguard.core.checkView
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.RiskResult
 import com.yukthi.loanguard.ui.theme.LoanGuardTheme
@@ -115,7 +121,7 @@ class MainActivity : FragmentActivity() {
 @Composable
 fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
     val context = LocalContext.current
-    val directory = remember { DirectoryLoader.load(context) }
+    val rbi = remember { DirectoryLoader.load(context) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     // Link Guard state lives here so it survives tab changes, rotation and process death.
     var text by rememberSaveable { mutableStateOf("") }
@@ -147,13 +153,14 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
             Header()
             when (tab) {
                 0 -> LinkGuardScreen(
-                    directory, text, checked, truncated,
+                    rbi, text, checked, truncated,
                     onText = { setText(it) },
                     onCheck = { checked = text },
-                    onClear = { setText(""); checked = null }
+                    onClear = { setText(""); checked = null },
+                    onEvidence = { tab = 2 }
                 )
-                1 -> DeviceScanScreen(directory)
-                else -> EvidenceScreen()
+                1 -> DeviceScanScreen(rbi)
+                else -> EvidenceScreen(rbi.directory)
             }
         }
     }
@@ -213,15 +220,17 @@ fun TabPill(label: String, active: Boolean, onClick: () -> Unit, modifier: Modif
 
 @Composable
 fun LinkGuardScreen(
-    directory: RbiDirectory,
+    rbi: DirectoryLoad,
     text: String,
     checked: String?,
     truncated: Boolean,
     onText: (String) -> Unit,
     onCheck: () -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    onEvidence: () -> Unit
 ) {
-    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, directory) } }
+    val view = checkView(text, checked)
+    val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, rbi.directory) } }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -259,16 +268,18 @@ fun LinkGuardScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        // A verdict is shown only for the exact text it was made from.
         val r = result
-        if (r != null) {
+        if (view == CheckView.STALE) {
+            Text("Press Check to update", style = MaterialTheme.typography.bodyMedium)
+        } else if (r != null) {
             if (r.loanRelated) ResultCard(r) else NotLoanCard()
-            if (r.level == RiskLevel.HIGH && checked != null) SaveAsEvidence(checked)
+            if (r.level == RiskLevel.HIGH && checked != null) {
+                SaveAsEvidence(checked)
+                WhatToDoButton(onEvidence)
+            }
         }
-        Text(
-            "RBI directory snapshot: ${directory.entries.size} apps loaded",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        DirectoryNote(rbi)
     }
 }
 
@@ -298,7 +309,7 @@ fun SaveAsEvidence(message: String) {
 // ---------------------------------------------------------------- Device Scan
 
 @Composable
-fun DeviceScanScreen(directory: RbiDirectory) {
+fun DeviceScanScreen(rbi: DirectoryLoad) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reports by remember { mutableStateOf<List<AppReport>?>(null) }
@@ -328,7 +339,7 @@ fun DeviceScanScreen(directory: RbiDirectory) {
                             scope.launch {
                                 reports = withContext(Dispatchers.IO) {
                                     try {
-                                        AppRiskScorer.scan(InstalledAppsReader.read(context), directory)
+                                        AppRiskScorer.scan(InstalledAppsReader.read(context), rbi.directory)
                                     } catch (e: Exception) {
                                         null
                                     }
@@ -347,6 +358,7 @@ fun DeviceScanScreen(directory: RbiDirectory) {
                     message?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    DirectoryNote(rbi)
                 }
             }
             items(reports.orEmpty()) { r -> AppCard(r) }
@@ -355,6 +367,17 @@ fun DeviceScanScreen(directory: RbiDirectory) {
 }
 
 // ---------------------------------------------------------------- shared pieces
+
+@Composable
+fun DirectoryNote(rbi: DirectoryLoad) {
+    val count = rbi.directory?.entries?.size
+    Text(
+        if (count == null) "RBI directory could not be loaded"
+        else "RBI directory snapshot: $count apps (downloaded $DIRECTORY_SNAPSHOT_DATE)",
+        style = MaterialTheme.typography.bodySmall,
+        color = if (count == null) riskFg(RiskLevel.HIGH) else MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
 
 fun levelWord(level: RiskLevel): String = when (level) {
     RiskLevel.HIGH -> "High risk"
@@ -431,27 +454,50 @@ fun FindingRow(text: String, dot: Color, small: Boolean = false) {
 
 @Composable
 fun AppCard(r: AppReport) {
+    // "Review permissions" and a low result are information, so they carry no warning colour.
+    val warning = r.verdict == AppVerdict.HIGH || r.verdict == AppVerdict.CAREFUL
+    val accent = if (warning) riskFg(r.result.level) else MaterialTheme.colorScheme.outline
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(r.app.label, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).background(riskBg(r.result.level)).padding(horizontal = 10.dp, vertical = 4.dp)
-            ) {
+            val pill = when (r.verdict) {
+                AppVerdict.REVIEW_PERMISSIONS -> MaterialTheme.colorScheme.surfaceVariant
+                else -> riskBg(r.result.level)
+            }
+            Box(Modifier.clip(RoundedCornerShape(50)).background(pill).padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text(
-                    "${levelWord(r.result.level)} \u00B7 ${r.result.score}",
+                    if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) "Review permissions"
+                    else "${levelWord(r.result.level)} \u00B7 ${r.result.score}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = riskFg(r.result.level)
+                    color = if (r.verdict == AppVerdict.REVIEW_PERMISSIONS) MaterialTheme.colorScheme.onSurfaceVariant
+                    else riskFg(r.result.level)
                 )
             }
         }
         Text(r.app.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        for (f in r.result.findings) {
-            FindingRow(f.explanation, if (f.points > 0) riskFg(r.result.level) else MaterialTheme.colorScheme.outline, small = true)
+        if (r.indicators.isNotEmpty()) {
+            CardHeading("Warning signs")
+            for (f in r.indicators) {
+                FindingRow(
+                    if (f.points > 0) "${f.explanation} (+${f.points})" else f.explanation,
+                    if (f.points > 0) accent else MaterialTheme.colorScheme.outline, small = true
+                )
+            }
         }
-        if (r.result.score > 0) {
+        if (r.exposure.isNotEmpty()) {
+            CardHeading("What it can access")
+            for (e in r.exposure) {
+                FindingRow(exposureLine(e), if (e.points > 0) accent else MaterialTheme.colorScheme.outline, small = true)
+            }
+        }
+        r.identityNote?.let {
+            CardHeading("RBI directory")
+            FindingRow(it, MaterialTheme.colorScheme.outline, small = true)
+        }
+        if (r.result.score > 0 || r.verdict == AppVerdict.REVIEW_PERMISSIONS) {
             val context = LocalContext.current
             var message by remember { mutableStateOf<String?>(null) }
             TextButton(onClick = {
@@ -464,4 +510,23 @@ fun AppCard(r: AppReport) {
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+@Composable
+private fun CardHeading(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp)
+    )
+}
+
+private fun exposureLine(e: Exposure): String {
+    val line = when (e.access) {
+        Access.ALLOWED -> "Allowed: ${e.what}."
+        Access.ASKED_ONLY -> "Asked for, not allowed now: ${e.what}."
+        Access.SPECIAL -> "Asks to ${e.what}. Check in Settings if it is on."
+    }
+    return if (e.points > 0) "$line (+${e.points})" else line
 }

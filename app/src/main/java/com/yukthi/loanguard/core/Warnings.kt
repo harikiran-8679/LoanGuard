@@ -20,20 +20,47 @@ object Warnings {
         Regex("చెప్పకండి|పంపకండి|ఇవ్వకండి|కట్టకండి|చెల్లించకండి|అడగదు|జాగ్రత్త"),
         // Romanised Hindi and Telugu
         Regex("(?i)\\b(bhejo|batana|batao|share|do|dena) mat\\b|\\bmat (bhejo|batana|batao|share|dena|bharo)\\b"),
-        Regex("(?i)\\b(ivvakandi|ivvakundi|cheppakandi|pampakandi|kattakandi|savdhan|saavdhan)\\b")
+        Regex("(?i)\\b(ivvakandi|ivvakundi|cheppakandi|pampakandi|kattakandi|savdhan|saavdhan)\\b"),
+        // Statements that nothing is being asked for.
+        Regex("(?i)\\bno (upfront |advance |processing |registration )?(payment|fee|charge|deposit)s? (is |are |will be )?(requested|required|needed|charged|payable)\\b"),
+        Regex("(?i)\\bfree of (any )?(charge|cost)\\b|\\b(does not|do not|doesn't|don't|never) (ask|asks) for\\b"),
+        Regex("(?i)^\\s*(there (is|are) )?no (upfront |advance |processing |registration )?(fees?|charges?)\\s*$"),
+        Regex("कोई (भी )?(शुल्क|भुगतान|फीस|चार्ज) नहीं|(ఫీజు|రుసుము|చెల్లింపు) (అవసరం )?లేదు"),
+        Regex("(?i)\\bkoi (bhi )?(fee|charge|payment) nahi|\\b(fee|charge) (avasaram )?ledu\\b")
     )
 
     /** A sentence that talks about a scam, inside a message that also warns, is describing the demand. */
     private val aboutScams = Regex("(?i)\\b(fake|scam|scammers?|fraud)\\b|ठगी|फर्जी|మోస|నకిలీ")
 
+    // Commas inside numbers ("12,450") do not end a clause.
+    private val clauseBreak = Regex(
+        "(?i)(?<!\\d),|,(?!\\d)|[;\u2014]|\\s+(?=(?:but|however|and|lekin|magar|aur|kaani|mariyu)\\s)|\\s+(?=(?:लेकिन|मगर|और|కానీ|మరియు)\\s)"
+    )
+
+    /** "Never share your OTP, or your PIN": a part starting with "or" continues the warning before it. */
+    private val continuation = Regex("(?i)^\\s*(or|nor)\\b")
+
+    /** A warning only cancels the words in its own clause. */
+    private fun withoutWarnings(sentence: String): String {
+        var warned = false
+        return sentence.split(clauseBreak).filter { clause ->
+            warned = isWarning(clause) || (warned && continuation.containsMatchIn(clause))
+            !warned && clause.isNotBlank()
+        }.joinToString(", ") { it.trim() }
+    }
+
+    private val describing = Regex("(?i)\\b(ask|asks|asking|demand|demands|call|calls|promise|promises)\\b|मांग|माँग|అడుగు")
+
     fun isWarning(sentence: String): Boolean = warning.any { it.containsMatchIn(sentence) }
 
-    /** The text with warning sentences removed. */
+    /** The text with warning clauses removed. */
     fun demands(text: String): String {
         val sentences = text.split(splitter).filter { it.isNotBlank() }
         val anyWarning = sentences.any { isWarning(it) }
         return sentences
-            .filterNot { isWarning(it) || (anyWarning && aboutScams.containsMatchIn(it)) }
+            .filterNot { anyWarning && aboutScams.containsMatchIn(it) && describing.containsMatchIn(it) }
+            .map { withoutWarnings(it) }
+            .filter { it.isNotBlank() }
             .joinToString("\n")
     }
 }
