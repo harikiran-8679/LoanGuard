@@ -25,3 +25,6 @@ claude-code/
 
 # Local APK copies of tagged builds
 builds/
+
+# Phase 5 evaluation: Tesseract models are downloaded, not committed (see tools/ocr_samples/telugu/README.md)
+app/src/main/assets/tessdata/*.traineddata

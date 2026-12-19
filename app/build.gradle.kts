@@ -65,6 +65,8 @@ dependencies {
     // Offline OCR with models bundled in the APK (not the play-services variants, which download models).
     implementation(libs.mlkit.text.latin)
     implementation(libs.mlkit.text.devanagari)
+    // Telugu OCR evaluation (Phase 5): Tesseract with the bundled tessdata_fast tel model, no download.
+    implementation(libs.tesseract4android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
