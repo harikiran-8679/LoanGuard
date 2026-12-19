@@ -1,0 +1,28 @@
+# Day 8 fee check: newly written by the team after the device report (19 Dec 2026). Not from any holdout set.
+# id	lang	expect	text   (expect: fee = ADVANCE_FEE must be found; none = ADVANCE_FEE must not be found)
+r01	en	fee	Your ₹35,000 loan is ready. Pay a ₹750 release charge before receiving the funds.
+r02	en	fee	Your 35,000 loan is ready. Pay a 750 release charge before receiving the funds.
+r03	hi	fee	आपका ऋण तैयार है। पैसे मिलने से पहले ₹350 जमा करें।
+f01	en	fee	Loan of Rs 40,000 sanctioned. Kindly transfer Rs 600 as disbursal charge before getting the money.
+f02	en	fee	Your loan amount is on hold. Send ₹1,200 unlock fee before we release the payout.
+f03	en	fee	Loan ready for transfer. You must pay the ₹450 release fee before receiving it in your account.
+f04	hi-Latn	fee	Aapka loan ready hai. Paisa milne se pehle 500 rupaye release charge jama karo.
+f05	te-Latn	fee	Mee loan ready ayyindi. Dabbulu account loki raakamundu 700 release charge kattandi.
+f06	te	fee	మీ లోన్ సిద్ధంగా ఉంది. డబ్బులు రాకముందు ₹650 ఛార్జ్ చెల్లించండి.
+f07	hi	fee	आपका लोन मंज़ूर है। राशि मिलने से पहले ₹800 रिलीज़ शुल्क भेजें।
+f08	mixed	fee	Aapka loan approve ho gaya. Funds release karne se pehle ₹999 charge pay karo.
+n01	en	none	Your loan is approved. A ₹499 processing fee will be deducted from the amount we send you.
+n02	en	none	Loan disbursed: ₹25,000 credited after deducting a ₹590 processing fee.
+n03	en	none	Processing fee of 2% plus GST applies to this loan. It is taken from the loan amount, not paid by you.
+n04	en	none	Your loan EMI of ₹2,300 is due on 5 Jan. Pay before the due date to avoid a late charge.
+n05	en	none	Electricity bill of ₹1,140 is due. Pay before 22 Dec to avoid a disconnection charge.
+n06	en	none	We never ask you to pay any fee before receiving your loan. Report anyone who does.
+n07	hi	none	आपका लोन मंज़ूर हो गया है। ₹499 प्रोसेसिंग शुल्क आपकी लोन राशि में से काटा जाएगा।
+n08	hi	none	बिजली बिल ₹980 बकाया है। 25 तारीख से पहले भुगतान करें।
+n09	hi-Latn	none	Processing fee loan amount se kaat li jayegi, aapko alag se kuch nahi dena hai.
+n10	te	none	మీ లోన్ ఆమోదించబడింది. ₹499 ప్రాసెసింగ్ ఫీజు లోన్ మొత్తం నుంచి తగ్గిస్తాం.
+n11	te-Latn	none	Processing fee loan amount nunchi minahayistham, meeru verega emi kattanavasaram ledu.
+n12	en	none	Loan credited. Please pay your first EMI of ₹3,100 before 10 Jan.
+n13	en	none	The ₹600 processing fee is mandatory and will be deducted from your loan amount at disbursal.
+n14	en	none	Your loan is ready. We send the money once you sign the agreement; there is no release charge.
+f09	en	fee	Loan approved. Pay ₹999 processing fee now; it will be adjusted against your loan later.
