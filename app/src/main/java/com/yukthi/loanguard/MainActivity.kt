@@ -76,15 +76,24 @@ import com.yukthi.loanguard.ui.theme.riskFg
 class MainActivity : FragmentActivity() {
     // Text shared from WhatsApp, SMS or a browser, waiting to be put into Link Guard.
     private var shared by mutableStateOf<String?>(null)
+    // An image shared from the gallery or a chat app, waiting to be read. Only its address is held.
+    private var sharedImage by mutableStateOf<Uri?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // After a rotation or process death the screen restores its own text; do not apply the share again.
-        if (savedInstanceState == null) shared = sharedText(intent)
+        if (savedInstanceState == null) {
+            shared = sharedText(intent)
+            sharedImage = sharedImage(intent)
+            OcrEngine.clearLeftovers(this)
+        }
         setContent {
             LoanGuardTheme {
-                LoanGuardApp(shared = shared, onSharedUsed = { shared = null })
+                LoanGuardApp(
+                    shared = shared, onSharedUsed = { shared = null },
+                    sharedImage = sharedImage, onSharedImageUsed = { sharedImage = null }
+                )
             }
         }
     }
@@ -93,6 +102,18 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         sharedText(intent)?.let { shared = it }
+        sharedImage(intent)?.let { sharedImage = it }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun sharedImage(intent: Intent?): Uri? {
+        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("image/") != true) return null
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+        return try {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun sharedText(intent: Intent?): String? {
@@ -119,7 +140,7 @@ class MainActivity : FragmentActivity() {
 // ---------------------------------------------------------------- shell
 
 @Composable
-fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
+fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit, sharedImage: Uri?, onSharedImageUsed: () -> Unit) {
     val context = LocalContext.current
     val rbi = remember { DirectoryLoader.load(context) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -130,6 +151,34 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
     fun setText(value: String) {
         truncated = value.length > LinkAnalyzer.MAX_INPUT
         text = value.take(LinkAnalyzer.MAX_INPUT)
+    }
+    // The image being read. Held in memory only, never in saved state.
+    var ocr by remember { mutableStateOf<OcrSession?>(null) }
+    var retake by remember { mutableIntStateOf(0) }
+    LaunchedEffect(sharedImage) {
+        if (sharedImage != null) {
+            ocr = OcrSession(sharedImage, null)
+            EvidenceLock.lock()
+            tab = 0
+            onSharedImageUsed()
+        }
+    }
+    ocr?.let { session ->
+        OcrDialog(
+            session,
+            onAnalyse = {
+                setText(it)
+                checked = text
+                tab = 0
+                ocr = null
+            },
+            onClose = { ocr = null },
+            onRetake = {
+                ocr = null
+                tab = 0
+                retake++
+            }
+        )
     }
     LaunchedEffect(shared) {
         if (shared != null) {
@@ -157,7 +206,9 @@ fun LoanGuardApp(shared: String?, onSharedUsed: () -> Unit) {
                     onText = { setText(it) },
                     onCheck = { checked = text },
                     onClear = { setText(""); checked = null },
-                    onEvidence = { tab = 2 }
+                    onEvidence = { tab = 2 },
+                    onImage = { ocr = it },
+                    retake = retake
                 )
                 1 -> DeviceScanScreen(rbi, onEvidence = { tab = 2 })
                 else -> EvidenceScreen(rbi.directory)
@@ -227,7 +278,9 @@ fun LinkGuardScreen(
     onText: (String) -> Unit,
     onCheck: () -> Unit,
     onClear: () -> Unit,
-    onEvidence: () -> Unit
+    onEvidence: () -> Unit,
+    onImage: (OcrSession) -> Unit,
+    retake: Int
 ) {
     val view = checkView(text, checked)
     val result = remember(checked) { checked?.let { LinkAnalyzer.analyze(it, rbi.directory) } }
@@ -280,6 +333,7 @@ fun LinkGuardScreen(
                 ProtectionModeButton(rbi.directory, onEvidence)
             }
         }
+        ReadImageCard(onImage, retake)
         ProtectionCard(rbi.directory, onEvidence)
         DirectoryNote(rbi)
     }
