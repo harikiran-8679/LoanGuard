@@ -57,7 +57,7 @@ object ThreatClassifier {
         // Conditions
         "(?i)\\bif (you|u) (do not|don'?t|dont|fail|refuse)\\b|\\bif (the )?(payment|money|amount|emi|loan) (is )?not\\b|" +
             "\\bif (not|no) (paid|payment)\\b|\\bunless\\b|\\bor else\\b|\\botherwise\\b|\\bor (we|i) (will|shall)\\b|" +
-            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|chellinchaka)\\w*|\\bnahi\\w* [^.!?\\n]{0,15}?\\b(toh|to)\\b|" +
+            "\\b(warna|verna|varna)\\b|\\b(kattaka|ivvaka|cheyyaka|cheyaka|chellinchaka)\\w*|\\bnahi\\w* [^.!?\\n]{0,15}?\\b(toh|to)\\b|" +
             "नहीं [^.!?\u0964\\n]{0,15}?तो|वरना|కట్టకపోతే|చెల్లించకపోతే|ఇవ్వకపోతే|చేయకపోతే|" +
             // Payment demands
             "\\b(pay|repay)\\b[^.!?\\n]{0,20}?\\b(now|today|immediately|loan|dues?|balance|emi|amount|money)\\b|\\brepay(ment)?\\b|" +
@@ -128,6 +128,30 @@ object ThreatClassifier {
     )
     private val debtTalk = Regex("(?i)\\b(pay|repay|loan|emi|dues?|paisa|paise|dabbu\\w*|karz)\\b|पैस|कर्ज|లోన్|డబ్బు|రుణ")
 
+    // Someone else's threat, passed on as news or a warning: a sentence that says who threatens, in a message
+    // that also tells the reader how to stay out of trouble. A sender does not advise you not to pay them.
+    private val attribution = Regex(
+        "(?i)\\b(apps?|agents?|fraudsters?|scammers?|gangs?|anyone|someone|they)\\b[^.!?\\n]{0,20}?\\b(say|says|saying|threaten|threatens|threatened|claims?)\\b|" +
+            "\\b(apps?|agents?)\\b[^.!?\\n]{0,25}?\\b(bolte|bolta|kehte|dhamki dete)\\b|\\bani bedirist\\w*|" +
+            "धमकी (देते|देता|देती|देने|दी)|బెదిరిస్తాయి|బెదిరిస్తారు|బెదిరించిన"
+    )
+    private val protective = Regex(
+        "(?i)\\b(do not|don't|don’t|dont|never) (pay|believe|reply|share|click|trust)\\b|" +
+            "\\b(beware|be careful|stay alert|scam alert|report (it|them|this)|1930)\\b|" +
+            "\\bmat (maano|mano)\\b|\\b(savdhan|saavdhan|jagratha)\\b|सावधान|शिकायत करें|జాగ్రత్త|" +
+            "\\bpolice\\b[^.!?\\n]{0,30}?\\b(arrested|caught|busted|warn\\w*)\\b|पुलिस[^.!?\u0964\\n]{0,20}?पकड़|పోలీసులు పట్టుకున్నారు"
+    )
+
+    // "The photos went viral" reports something that happened; it threatens nothing.
+    private val wentViral = Regex("(?i)\\bviral (ho )?(gaye|gayi|gaya|gai|hua|hui|hue)\\b|वायरल हो (गई|गयी|गया|गए|चुक)")
+
+    /** The words the sender says for themselves. */
+    private fun ownWords(text: String): String {
+        val said = wentViral.replace(text, " ")
+        if (!protective.containsMatchIn(said)) return said
+        return said.split(sentenceEnd).filterNot { attribution.containsMatchIn(it) }.joinToString("\n")
+    }
+
     /** Undoes "m@therf@cker" style spelling, only for the abuse check. */
     private fun plainSpelling(text: String): String = text.split(' ').joinToString(" ") { word ->
         if (word.count { it.isLetter() } < 2) word
@@ -135,7 +159,7 @@ object ThreatClassifier {
     }
 
     fun classify(text: String, timestampMillis: Long? = null, zone: ZoneId = IST): ThreatResult {
-        val clean = TextNorm.clean(text)
+        val clean = ownWords(TextNorm.clean(text))
         val nt = TextNorm.normalize(clean)
         val sentences = clean.split(sentenceEnd)
         val moneyTalk = money.containsMatchIn(clean)
