@@ -13,8 +13,17 @@ Written from the documented format (app/src/main/java/com/yukthi/loanguard/core/
 Tamper-evident, not tamper-proof: someone who rewrites the whole file can recompute every hash. Removing the newest
 records is detected only with --head and a head hash noted down at export time.
 
-Output never contains record text or sources: only record numbers, hash prefixes and the result.
-Exit codes: 0 OK, 1 the chain does not verify, 2 the file cannot be checked (one-line error).
+Output never contains record text, sources or any other value from the file: only record numbers, known key names,
+counts, hash prefixes and the result.
+
+Exit codes:
+  0 OK: every record verified.
+  1 FAIL: the chain does not verify.
+  2 ERROR: the file cannot be checked (one-line error), including duplicate keys at any level, NaN or Infinity,
+    a byte-order mark, trailing data and nesting too deep to read.
+  3 CHAIN CONSISTENT, BUT NOT FULLY VERIFIED: the hashes match, but some record text contains unpaired surrogate
+    characters. Those are hashed as "?" (as the app does, so stored hashes stay valid), which means their exact text
+    cannot be established from the hashes.
 """
 import hashlib
 import json
@@ -28,6 +37,7 @@ GENESIS = "0" * 64
 MAX_BYTES = 200 * 1024 * 1024
 TOP_KEYS = {"format", "version", "appVersion", "exportedAt", "genesis", "hashing", "records", "headHash"}
 RECORD_KEYS = {"index", "timestampMillis", "source", "text", "prevHash", "hash"}
+KNOWN_KEYS = TOP_KEYS | RECORD_KEYS
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -45,6 +55,25 @@ def record_hash(index, ts, source, text, prev):
     return hashlib.sha256(payload.encode("utf-8", "replace")).hexdigest()
 
 
+def unique_keys(pairs):
+    """object_pairs_hook: a repeated key at any level makes the file unusable. Unknown key names are not echoed."""
+    seen = set()
+    for k, _ in pairs:
+        if k in seen:
+            name = f"'{k}'" if k in KNOWN_KEYS else "(not a LoanGuard field)"
+            raise Unusable(f"duplicate key {name} in the file; a valid export never repeats a key")
+        seen.add(k)
+    return dict(pairs)
+
+
+def no_constants(name):
+    raise Unusable("file contains NaN or Infinity, which a LoanGuard export never has")
+
+
+def has_unpaired_surrogate(s):
+    return any(0xD800 <= ord(c) <= 0xDFFF for c in s)
+
+
 def is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
@@ -59,11 +88,15 @@ def load(path):
     try:
         with open(path, "rb") as f:
             raw = f.read()
-        data = json.loads(raw.decode("utf-8"))
+        if raw.startswith(b"\xef\xbb\xbf"):
+            raise Unusable("file starts with a byte-order mark; a LoanGuard export has none (was it re-saved by an editor?)")
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_keys, parse_constant=no_constants)
     except UnicodeDecodeError:
         raise Unusable("file is not UTF-8 text")
-    except (json.JSONDecodeError, RecursionError, ValueError):
-        raise Unusable("file is not valid JSON")
+    except RecursionError:
+        raise Unusable("file is nested too deeply to be a LoanGuard export")
+    except (json.JSONDecodeError, ValueError):
+        raise Unusable("file is not valid JSON (or has extra data after the end)")
     if not isinstance(data, dict):
         raise Unusable("top level is not a JSON object")
     if data.get("format") != FORMAT:
@@ -115,6 +148,11 @@ def verify(data):
             return False, f"FAIL at record #{n}: content does not match its hash (stored {r['hash'][:12]}..., computed {h[:12]}...)"
     if data["headHash"] != records[-1]["hash"]:
         return False, f"FAIL: headHash {data['headHash'][:12]}... is not the last record's hash {records[-1]['hash'][:12]}..."
+    odd = [n for n, r in enumerate(records) if has_unpaired_surrogate(r["text"]) or has_unpaired_surrogate(r["source"])]
+    if odd:
+        shown = ", ".join(f"#{n}" for n in odd[:20]) + (", ..." if len(odd) > 20 else "")
+        return None, (f"CHAIN CONSISTENT, BUT NOT FULLY VERIFIED: {len(odd)} record(s) contain unpaired surrogate characters; "
+                      f"their exact text cannot be established from the hashes ({shown}). Head hash: {records[-1]['hash']}")
     return True, f"OK: {len(records)} records verified. Head hash: {records[-1]['hash']}"
 
 
@@ -144,7 +182,7 @@ def main(argv):
         print(f"ERROR: could not check the file ({type(e).__name__})", file=sys.stderr)
         return 2
     print(message)
-    if not ok:
+    if ok is False:
         return 1
     if head is not None:
         actual = data["records"][-1]["hash"]
@@ -153,7 +191,7 @@ def main(argv):
                   "Records may have been removed from the end, or this is a different export.")
             return 1
         print("Head hash matches the value you noted.")
-    return 0
+    return 3 if ok is None else 0
 
 
 if __name__ == "__main__":
