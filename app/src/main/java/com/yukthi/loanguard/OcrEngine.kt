@@ -22,6 +22,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.yukthi.loanguard.core.Ocr
 import com.yukthi.loanguard.core.OcrChoice
 import com.yukthi.loanguard.core.OcrLanguage
+import com.yukthi.loanguard.core.OcrSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -36,7 +37,14 @@ import kotlin.coroutines.resumeWithException
 enum class OcrError { UNREADABLE, TOO_LARGE, TIMEOUT, ENGINE }
 
 sealed interface OcrOutcome {
-    data class Read(val choice: OcrChoice, val bands: Int, val millis: Long) : OcrOutcome
+    /**
+     * [latin] and [devanagari] are each recognizer's own text (null when it was not run). [confidences] are ML Kit's
+     * per-line confidence values of the recognizer whose text was chosen (empty when none). In memory only.
+     */
+    data class Read(
+        val choice: OcrChoice, val bands: Int, val millis: Long,
+        val latin: String? = null, val devanagari: String? = null, val confidences: List<Float> = emptyList()
+    ) : OcrOutcome
     data class Failed(val error: OcrError) : OcrOutcome
 }
 
@@ -92,6 +100,8 @@ object OcrEngine {
         val deva = if (useDeva) TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build()) else null
         val latinParts = ArrayList<String>()
         val devaParts = ArrayList<String>()
+        val latinConf = ArrayList<Float>()
+        val devaConf = ArrayList<Float>()
         try {
             val region = if (plan.tiles.size > 1) withContext(Dispatchers.IO) { regionDecoder(context, uri) } else null
             try {
@@ -102,8 +112,16 @@ object OcrEngine {
                     } ?: return OcrOutcome.Failed(OcrError.UNREADABLE)
                     try {
                         val image = InputImage.fromBitmap(bitmap, 0)
-                        latin?.let { latinParts += it.process(image).await().text }
-                        deva?.let { devaParts += it.process(image).await().text }
+                        latin?.let { r ->
+                            val t = r.process(image).await()
+                            latinParts += t.text
+                            t.textBlocks.forEach { b -> b.lines.forEach { latinConf += it.confidence } }
+                        }
+                        deva?.let { r ->
+                            val t = r.process(image).await()
+                            devaParts += t.text
+                            t.textBlocks.forEach { b -> b.lines.forEach { devaConf += it.confidence } }
+                        }
                     } finally {
                         bitmap.recycle()
                     }
@@ -125,13 +143,16 @@ object OcrEngine {
             latin?.close()
             deva?.close()
         }
-        val choice = Ocr.choose(
-            if (useLatin) Ocr.joinTiles(latinParts) else null,
-            if (useDeva) Ocr.joinTiles(devaParts) else null,
-            language
-        )
+        val latinText = if (useLatin) Ocr.clean(Ocr.joinTiles(latinParts)) else null
+        val devaText = if (useDeva) Ocr.clean(Ocr.joinTiles(devaParts)) else null
+        val choice = Ocr.choose(latinText, devaText, language)
+        val confidences = when (choice.source) {
+            OcrSource.LATIN -> latinConf
+            OcrSource.DEVANAGARI -> devaConf
+            OcrSource.NONE -> emptyList()
+        }
         return OcrOutcome.Read(
-            choice.copy(text = Ocr.clean(choice.text)), plan.tiles.size, SystemClock.elapsedRealtime() - start
+            choice, plan.tiles.size, SystemClock.elapsedRealtime() - start, latinText, devaText, confidences
         )
     }
 

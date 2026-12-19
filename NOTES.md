@@ -699,3 +699,58 @@ Work is on branch `day6`, created from `main` after `day5` was merged. Prompt fi
 - Already tracked and matching `*holdout*`: `app/src/test/resources/eval/holdout.tsv`, the older team-written set named
   in DAY6_PROMPT. It is not the sealed Holdout_40, so it was left as is (not opened, not used for tuning).
 - `origin/day6` exists at afd94dc, but `origin/main` (1d6ff47) does NOT contain day6. The user merges main.
+
+## M1: OCR trust gate (branch `day7-ocr-gate`)
+- Why: a real Telugu loan-scam screenshot on the user's vivo was read by the Latin recognizer as noise and numbers,
+  and Analyse stayed enabled, so a garbled read could give a calm result (false-negative risk).
+- `core/OcrQuality.kt` (pure Kotlin) rates text as GOOD, DOUBTFUL or UNREADABLE, with reason codes TOO_SHORT,
+  MOSTLY_SYMBOLS, NUMBERS_AND_UI_ONLY, GIBBERISH_LATIN, UNKNOWN_SCRIPT, LOW_CONFIDENCE, NO_SENTENCES. Signals: share
+  of noisy word tokens (capitals inside a word, letters mixed with digits, accented Latin, a script other than
+  Latin/Devanagari/Telugu, 4+ letters with no vowel), letters of other scripts (the Devanagari model turns Telugu into
+  Bengali-looking letters), letter share, real-looking word count (a small documented list of common English, loan,
+  romanised Hindi and Telugu words; a plausibility check, not a detector), chat-app labels ("Message", "PM") not
+  counted as content, and ML Kit's own line confidence. ML Kit 16.0.1 exposes `Text.Line.getConfidence()` (checked with
+  `javap` on `play-services-mlkit-text-recognition-common-19.1.0`); `OcrEngine` now returns both recognizers' texts
+  and the chosen recognizer's line confidences (in memory only).
+- **Thresholds are tuned on a small team-made set; real-world reliability is unknown.** Confidence: Telugu images read
+  by either recognizer averaged 0.29 to 0.70, clean and degraded English/Hindi 0.76 to 0.90, so DOUBTFUL below 0.72
+  average or when 20% or more of the lines are below 0.6.
+- Fixtures (`app/src/test/resources/ocr/`): raw ML Kit output from the emulator (Pixel 8, API 37) via
+  `OcrFixtureDumpTest` (runs only with `-e dumpFixtures true`, emulator only, writes to the app's external files folder,
+  pulled and deleted). 12 Telugu renders from Day 6, 10 clean English/Hindi renders (the Day 6 samples plus six new
+  team-written ones in `tools/ocr_samples/gate/`), 45 degraded copies of the clean ones and 60 of the Telugu ones
+  (`tools/ocr_samples/gate/degrade.py`: JPEG q40, 50% down/up, blur, 3 degree rotation, WhatsApp-like 1600 px q70).
+- User-device regression: `user_device_telugu_ocr_output.txt` (the user's own redacted copy, scanned: no phone,
+  account or e-mail patterns). Result: UNREADABLE (GIBBERISH_LATIN, NO_SENTENCES); Analyse is not offered as a normal
+  button; even if its text reached Link Guard, the result is "Not enough readable text to judge".
+- Results (JVM, `OcrQualityTest`):
+
+  | Set | Total | GOOD | DOUBTFUL | UNREADABLE | Note |
+  |---|---|---|---|---|---|
+  | User-device Telugu read | 1 | 0 | 0 | 1 | required NOT GOOD: met |
+  | Telugu renders, Auto choice | 12 | 0 | 1 (te_11, mixed Telugu+English) | 11 | 12/12 NOT GOOD; also 0 GOOD when forced to Latin only or Devanagari only |
+  | Telugu degraded copies | 60 | 0 | rest | rest | 0 GOOD (Auto and Latin only) |
+  | Clean English/Hindi | 10 | 10 | 0 | 0 | all GOOD as required |
+  | Degraded English/Hindi | 45 | 45 | 0 | 0 | 0 garbled (CER > 0.2 against the clean read), so 0 "garbled classified GOOD"; these degradations were too mild to garble the text, so this count does not test the dangerous case much |
+  | Typed Day-3 dev messages | 180 | 179 | 1 | 0 | typed text is never UNREADABLE |
+
+- App: GOOD as before. DOUBTFUL: banner with reasons, "Analyse anyway" (secondary) and one confirmation tap.
+  UNREADABLE: the required message, Analyse disabled, the box stays editable, plus "Clear the text". Text typed into an
+  empty box (emptied by the user, or nothing was read) counts as typed. The language choice now includes
+  "Telugu (not supported yet)": no OCR, the type-or-paste message and a box. Any language change or Re-scan runs a fresh
+  read and replaces the whole preview state (`core/OcrPreview.kt`); editing OCR text keeps OCR origin and takes the
+  worse of the original and current quality. A camera photo is read once; another language asks for a new photo.
+- Result honesty (display only, no score or threshold changed): OCR-derived HIGH/MEDIUM show "Read from a picture.
+  Check the text."; OCR LOW or not-loan with GOOD text shows "No warning signs found in the text that was read. A
+  picture can be read wrongly, so check the original message yourself." in a neutral card; with DOUBTFUL or worse text,
+  "Not enough readable text to judge". The origin is saved with the checked text, so a rotation keeps the wording.
+  OCR results are never saved to Evidence automatically.
+- Checks: gate on the branch: 161 JVM tests, 0 failed; lint 0 errors, 25 warnings; `check_strings`: OK; merged
+  manifests clean; detection hash identical to `detection-frozen` (2e3a60b0...). `OcrSamplesTest` (8) passed on the
+  emulator. Emulator UI (Pixel 8, API 37), via the photo picker: Telugu render te_03 -> UNREADABLE screen, Analyse
+  disabled, in English, Hindi and Telugu UI; English option for it -> UNREADABLE (nothing read); "Clear the text" then
+  typing a sentence enabled Analyse; Telugu option -> type box, no OCR, only Cancel; mixed te_11 -> DOUBTFUL, "Analyse
+  anyway" -> confirmation -> "Not enough readable text to judge" with the picture line; English sample -> Analyse as
+  before -> High 100 with "Read from a picture. Check the text.", still there after rotating to landscape.
+- NOT RUN: anything on the vivo (the user's real Telugu screenshot must be re-checked there, see DEVICE_CHECKLIST);
+  real WhatsApp screenshots; camera photos through the gate.

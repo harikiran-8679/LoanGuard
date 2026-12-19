@@ -1,0 +1,53 @@
+DEMO SAMPLE: long chat screenshot (written by
+Team Yukthi)
+Friend: Message number 1. See you at the station at six.
+Friend: Message number 2. See you at the station at
+Friend: Message number 3. See you at the station at six.
+Friend: Message number 4. See you at the station at six.
+Friend: Message number 5. See you at the station at six.
+Friend: Message number 6. See you at the station at six.
+Friend: Message number 7. See you at the station at six.
+Friend: Message number 8. See you at the station at six.
+Agent: Pay Rs 3,000 today or we will call everyone in your
+contacts. (9)
+Friend: Message number 10. See you at the station at six.
+Friend: Message number 11. See you at the station at six.
+Friend: Message number 12. See you at the station at six.
+Friend: Message number 13. See you at the station at six.
+Friend: Message number 14. See you at the station at six.
+Friend: Message number 15. See you at the station at six.
+Friend: Message number 16. See you at the station at six.
+Friend: Message number 17. See you at the station
+Friend: Message number 17. See you at the station at six.
+Agent: Pay Rs 3,000 today or we will call everyone in your
+contacts. (18)
+Friend: Message number 19. See you at the station at six.
+Friend: Message number 20. See you at the station at six.
+Friend: Message numtber 21. See you at the station at six.
+Friend: Message number 22. See you at the station at six.
+Friend: Message number 23. See you at the station at six.
+Friend: Message number 24. See you at the station at six.
+Friend: Message number 25. See you at the station at six.
+Friend: Message number 26. See you at the station at six.
+Agent: Pay Rs 3,000 today or we will call everyone in your
+contacts. (27)
+Friend: Message number 28. See you at the station at six.
+Friend: Message number 29. See you at the station at six.
+Friend: Message number 30. See you at the station at six.
+Friend: Message number 31. See you at the station at six.
+Friend: Message number 32. See you at the station at six.
+Friend: Message number 33. See you at the station at six.
+Friend: Message number 34. See you at the station at six.
+Friend: Message number 35. See you at the station at six.
+Agent: Pay Rs 3,000 today or we will call everyone in your
+contacts. (36)
+Friend: Message number 37. See you at the station at six.
+Friend: Message number 38. See you at the station at six.
+Friend: Message number 39. See you at the station at six.
+Friend: Message number 40. See you at the station at six.
+Friend: Message number 41. See you at the station at six.
+Friend: Message number 42. See you at the station at six.
+Friend: Message number 43. See you at the station at six.
+Friend: Message number 44. See you at the station at six.
+Agent: Pay Rs 3,000 today or we will call everyone in your
+contacts. (45)
