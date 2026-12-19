@@ -82,6 +82,11 @@ keystore exists). R8 optimizes only library packages (template setting); whole-a
 | Release with the ABI filter (signed) | arm64-v8a, armeabi-v7a | 23,181,069 |
 | Release with the ABI filter + whole-app minify + resource shrinking (trial, not kept) | arm64-v8a, armeabi-v7a | 22,517,203 |
 | Release with the ABI filter, after removing the unused `ui-tooling-preview` dependency | arm64-v8a, armeabi-v7a | 23,180,876 |
+| Release with the ABI filter and R8 optimisation OFF (Day 7 final fix; the only release build that launches) | arm64-v8a, armeabi-v7a | 30,031,631 |
+
+The 23 MB builds above used the template R8 setting (optimise only androidx/kotlin/kotlinx) and crash at launch
+(IllegalAccessError), found in the Day 7 final smoke test; those sizes are not of a working APK. Uncompressed dex in
+the working build: 25,002,396 bytes.
 
 ABI filter saving: 23,215,088 bytes. Largest parts of the release APK (compressed): `libmlkit_google_ocr_pipeline.so`
 arm64 11,064,544 and armeabi-v7a 6,781,940; dex 2,290,259; ML Kit OCR models in assets 1,908,759 (the Devanagari
