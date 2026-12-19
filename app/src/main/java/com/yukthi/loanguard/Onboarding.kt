@@ -1,9 +1,12 @@
 package com.yukthi.loanguard
 
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -106,7 +109,7 @@ object OnboardingStore {
             languageSaved = AppLanguage.saved(context) != null,
             watchedAppsChosen = WatchedApps.get(context).watched.isNotEmpty(),
             evidenceDataExists = evidenceFiles || prefsFile("capture") || prefsFile("lock"),
-            notificationAccessGranted = hasNotificationAccess(context),
+            notificationAccessGranted = accessGranted(context),
             protectionTicksExist = prefsFile("protection")
         )
     }
@@ -116,6 +119,22 @@ private tailrec fun Context.componentActivity(): ComponentActivity? = when (this
     is ComponentActivity -> this
     is ContextWrapper -> baseContext.componentActivity()
     else -> null
+}
+
+/**
+ * Whether notification access is granted, asked of the system service directly where it can be (API 27+). The settings
+ * list that [hasNotificationAccess] reads was seen to stay stale for some seconds after returning from Settings on the
+ * emulator, which left the status on "off" while the listener was already connected. API 26 uses [hasNotificationAccess].
+ */
+private fun accessGranted(context: Context): Boolean = try {
+    if (Build.VERSION.SDK_INT >= 27) {
+        context.getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(ComponentName(context, ThreatNotificationService::class.java))
+    } else {
+        hasNotificationAccess(context)
+    }
+} catch (e: Exception) {
+    hasNotificationAccess(context)
 }
 
 private fun notificationSettings() = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
@@ -134,18 +153,21 @@ private fun appInfo(context: Context) =
 fun rememberShieldState(refreshKey: Any?, restartOnResume: Boolean = false): ShieldState {
     val context = LocalContext.current
     val running by CaptureStatus.running.collectAsState()
-    var access by remember { mutableStateOf(hasNotificationAccess(context)) }
+    var access by remember { mutableStateOf(accessGranted(context)) }
     var apps by remember { mutableIntStateOf(WatchedApps.get(context).watched.size) }
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(refreshKey) {
-        access = hasNotificationAccess(context)
+        access = accessGranted(context)
         apps = WatchedApps.get(context).watched.size
     }
+    // The system can store the access change a moment after the screen resumes; when the listener connects or
+    // disconnects, read access again so the line never stays on "off" while the listener is connected.
+    LaunchedEffect(running) { access = accessGranted(context) }
     val activity = context.componentActivity()
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                access = hasNotificationAccess(context)
+                access = accessGranted(context)
                 apps = WatchedApps.get(context).watched.size
                 if (restartOnResume) restartCaptureIfStopped(context)
             }
