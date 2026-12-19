@@ -1504,3 +1504,113 @@ clause. "వర్షం రాకపోతే" ("if it doesn't rain") stays har
 - **Cleanup:** the emulator's synthetic vault was deleted and the test notifications cancelled afterwards.
 - **NOT RUN:** anything on the vivo; the PDF's Telugu text was not read back (the PDF's Indic text cannot be copied
   reliably, a known limit); "Unable to assess" in the UI.
+
+## Day 9: first-run setup guide and Threat Shield status (20 Dec 2026, branch `day9-onboarding`)
+A usability change only. Detection stays at `detection-frozen-v5`; no detection tag.
+
+**Phase 0 baseline (on `df9d78d`, before any code):** detection hash `39e63447...9161` (v5); `git diff
+detection-frozen-v5..HEAD` on the 10 files empty; dump 1,004 lines, identical to `builds/detection-outputs-v5.txt`;
+fallback `builds/LoanGuard-day8-te-release.apk` SHA-256 `34309cc4e4add72150a049c0843f6fc13b8c83b9e3c7eb251779dabf21169f80`
+(unchanged); lint 0 errors / 25 warnings; check_strings OK; four merged manifests without INTERNET or network state.
+
+**EvalTest is excluded from every Day 9 gate (team lead's decision, Option A).** `EvalTest.evaluate()` calls
+`load("holdout")` on every run (to count rows, even without `EVAL_HOLDOUT=1`), so running it reads
+`app/src/test/resources/eval/holdout.tsv`. The Day 9 rule is never to read a path containing "holdout". So the Day 9
+totals below are **not the complete suite**: 228 tests at baseline (229 minus EvalTest's 1). EvalTest was not modified.
+The Day 3 dev numbers (60/60, 0/60; 30/30, 0/30) are **NOT RE-RUN**: only EvalTest scores them. The Day 3 dev lines in
+the detection dump are byte-identical to v5, which shows unchanged outputs but is not a re-run of the scores.
+Note: `CoreSelfTest` is in package `com.yukthi.loanguard.core`; a `--tests com.yukthi.loanguard.*` list misses it, so
+the gate lists it explicitly.
+
+**What was added**
+- `core/ShieldStatus.kt` (pure): OFF / CONNECTING / NOT_CONNECTED / NO_APPS / ACTIVE from access, listener connected,
+  number of chosen apps, and "waited 8 s". Never ACTIVE without a chosen app; connected-but-not-granted is OFF.
+- `core/OnboardingGate.kt` (pure): decision order done > in progress > existing-user signals > show.
+  `OnboardingFlow` writes the flags. **In-progress precedence (team lead's addition):** `MainActivity.onCreate`
+  runs the gate before any screen can change a setting; when it decides SHOW it writes `in_progress=true` (commit)
+  first. The guide repeats that write before saving a language or opening notification settings. So a new user who
+  picks a language or turns on access and then closes the app sees the guide again (from step 1 after a full close,
+  or the same step after process death), instead of being taken for an existing user. "Start using LoanGuard" writes
+  `done=true, in_progress=false, version=1`.
+- Existing-user signals (existence checks only; no evidence is read or decrypted, the key is not touched):
+  `lastUpdateTime > firstInstallTime`; a saved language; any chosen app; `files/evidence.bin*`, or the `capture` or
+  `lock` preference files; notification access granted; the `protection` preference file. Any one: skip and mark done.
+- **Setup guide** (language menu in the header) reopens the same three steps as a "revisit". It calls no flag write:
+  `done` stays true and `in_progress` stays false, so an existing user never becomes a first-time user. A language
+  change inside it uses the normal language setting. Back on its step 1 closes it.
+- `Onboarding.kt`: the guide (Step N of 3; language buttons with fixed native names; Threat Shield step with "Open
+  notification settings", "Skip for now", a live status line, and the restricted-settings hint plus "Open app info"
+  only when access is still off after Settings was opened; getting-started step with "Open Evidence" for NO_APPS),
+  the header status chip and its dialog, and `rememberShieldState` (re-read on resume and on tab or watch-list change,
+  one 8 s grace timer). Step and guide mode are `rememberSaveable`.
+- Share launch during first run: option (b). If the first launch is a share (text or image), the guide is not shown
+  this time and not marked done (`in_progress` stays true), the share goes to Link Guard as before, and the guide
+  appears on the next normal launch. A share arriving while the guide is open closes the guide the same way.
+- `EvidenceScreen` gained only an `onWatchChanged` callback, so the chip updates when an app is ticked.
+- 38 new strings in en/hi/te (machine-drafted, in `docs/TRANSLATION_REVIEW.md`). Tests: `ShieldStatusTest` (4, all 24
+  input combinations), `OnboardingGateTest` (9, all 256 decision rows plus interrupted-after-language,
+  interrupted-after-access, interrupted-then-updated, finish, existing user, revisit), `Day9StringsTest` (2).
+
+**Gates on `day9-onboarding` (EvalTest excluded):** 243 tests, 0 failed, 2 skipped (the same two benchmarks:
+`ScalabilityBenchmark.evidenceLog`, `.notificationPath`); lint 0 errors / 25 warnings (same issues as before, none in
+new files); check_strings OK (436 English entries); four merged manifests: no INTERNET, no ACCESS_NETWORK_STATE,
+`allowBackup="false"`, app permissions unchanged (QUERY_ALL_PACKAGES, USE_BIOMETRIC, USE_FINGERPRINT, the
+dynamic-receiver permission). **Freeze:** hash `39e63447...9161` = v5; diff on the 10 files empty; dump identical to
+v5; EvidenceChain, EvidenceCodec, Digest, OCR files, ThreatNotificationService, SecureStorage, EvidenceRepository and
+assets unchanged. **Dev sets (tuned on; not independent accuracy):** real_dev60 Link Guard 15/15 caught, 0/24 false
+alarms; Threat Shield 15/15, 0/45; Day 7 new 18/18 and 18/18, 0/32 and 0/32; Day 8 pairs 40/40, 0/40; Day 3 NOT
+RE-RUN (see above). Holdout_40 was not opened, listed, searched or scored.
+
+**Emulator checks (Pixel 8 AVD, API 37, `emulator-5580`, debug build, synthetic data only; screenshots in
+`builds/d9-shots/`, git-ignored, emulator images):**
+- Fresh install: step 1 appears; `in_progress=true` was on disk before any tap.
+- Telugu chosen on step 1: same step in Telugu; `language=te` saved after `in_progress`.
+- Step 2 "Open notification settings": `NotificationAccessSettingsActivity` resumed. Process killed (`am kill`) while
+  in Settings, Back: step 2 restored, in Telugu. Access still off: restricted hint and "Open app info" shown; "Open
+  app info" opened the app's settings page.
+- Access granted (`cmd notification allow_listener`): status "on and connected" (the connecting phase passed before
+  the first UI dump).
+- **Interrupted onboarding:** with language saved and access on but setup not finished, force-stop and relaunch:
+  the guide came back at step 1 (Telugu).
+- Back on step 3 went to step 2. "Open Evidence" finished setup and selected the Evidence tab; flags `done=true`,
+  `in_progress=false`, `version=1`. Chip "no apps chosen", matching the Evidence section.
+- Ticking DemoLoan: chip "on for chosen apps" at once. DemoLoan "Send threat (English)": saved (0 → 1 record). The
+  README Shell recipe also saved a record on the final debug build. A free-form English sentence I posted from Shell
+  ("Pay your loan today or we will send your photos to all your contacts and call your family.") was not saved; that
+  is the frozen classifier's decision, recorded here and not changed.
+- Revoke (`disallow_listener`), bring app to front: chip "off" without restart.
+- Granted but not connected: after `am force-stop` with access on, the listener was connected again before the first
+  UI dump (about 2 s), so CONNECTING and NOT_CONNECTED could **not** be observed on the emulator. Unit tests cover
+  them; no debug-only code was added.
+- Setup guide reopened as an existing user (with a Hindi switch inside it): onboarding, language, watch prefs and the
+  evidence file size identical before and after.
+- Font scale 2.0 (Telugu, portrait and landscape), 1.5 (Hindi, portrait), 1.0 (English): no clipped text; all
+  buttons reachable by scrolling; rotation kept the step. In landscape at 2.0 the header (name, offline pill, status
+  line) takes about half the screen height; the tab content still scrolls. Cramped, recorded as a limit. Font scale
+  and rotation settings restored (1.0, auto-rotate on).
+- Share launch on a fresh install: text went to Link Guard, no guide, `in_progress` true; next normal launch showed
+  step 1. Skip path: chip "off"; its dialog offered "Open notification settings"; Link Guard typed text gave High risk;
+  Device Scan flagged DemoLoan; no guide after force-stop and relaunch.
+- **Upgrade:** clean emulator, `LoanGuard-day8-te-release.apk` (34309cc4...), Hindi, one synthetic manual record,
+  DemoLoan ticked; then `adb install -r` of the Day 9 debug build: no guide; Hindi kept; 1 record; DemoLoan still
+  ticked; chip "धमकी शील्ड: बंद"; the gate wrote `done=true`. JSON export verified with `tools/verify_evidence.py`
+  ("OK: 1 records verified", head hash equal to the one on screen); PDF export written (48,351 bytes). OCR through
+  "Pick screenshot" (an older synthetic Hindi fee screenshot already on the emulator): Be careful, fee asked before
+  the loan.
+- One observation not reproduced: once, a UI dump right after a force-stop and relaunch showed the chip dialog's
+  title. Three retries did not show it. To be safe the dialog's open state is no longer saved, so it cannot reappear
+  on its own.
+- The emulator's image share from `adb shell am start ... EXTRA_STREAM content://media/...` reported "could not be
+  read" (the shell's URI grant does not reach the app); the photo picker path worked. Not a Day 9 change.
+
+**Known limits and not verified**
+- The restricted-settings case (greyed-out switch for an APK installed from a file manager or browser) cannot be
+  reproduced with `adb install`. Only the wiring was checked: hint and "Open app info" appear only when access is
+  still off after returning from Settings. Real-phone check is in `tools/DEVICE_CHECKLIST.md`.
+- NOT_CONNECTED was never seen on the emulator. On the vivo, `force-stop` restarts the listener within ~2 s (Day 8),
+  so it may be rare there too.
+- For the first 8 s after access is granted, the chip says "connecting…" while the Evidence section (unchanged) says
+  "Access is on but capture is not running". Both are true; the wording differs on purpose and was not changed.
+- The chip re-reads the chosen-app count on resume, tab change and ticking in Evidence; there is no preference
+  listener.
+- Nothing on the vivo was run. The Day 9 APK was not installed on any phone.

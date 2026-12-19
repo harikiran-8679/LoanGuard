@@ -322,3 +322,24 @@ These steps only read battery statistics. They do not clear app data, uninstall 
 - [ ] Repeat the English and Hindi test threats. Both are still saved.
 - [ ] Repeat the fee checks above (the v5 APK contains the fee fix).
 - [ ] Your real evidence is still there after the update. Notification access is still on.
+
+## Day 9 setup guide and Threat Shield status (only after the team lead approves installing `LoanGuard-day9-onboarding-release.apk` with install -r)
+
+Do not uninstall or clear data on the vivo. Compare the APK's checksum with `builds/SHA256SUMS.txt`, and its package and
+signing certificate with the installed app, before installing.
+
+- [ ] Install over the current app (`adb install -r`). Open it: no setup screen appears. Your language, evidence count
+      and chosen apps are unchanged.
+- [ ] Under the header, the Threat Shield line matches reality: "on for chosen apps" if access is on and at least one
+      app is ticked in Evidence > Apps to watch; "no apps chosen" if none is ticked; "off" if access is off.
+- [ ] Tap the line: one short dialog with one action. Close it. It does not come back on its own.
+- [ ] Language menu > **Setup guide**: the three steps open. Go through them and tap "Start using LoanGuard".
+      Nothing changed (language, evidence count, chosen apps, notification access).
+- [ ] Turn notification access off in Android settings, come back: the line says "off" without restarting the app.
+      Turn it back on, come back: "connecting…" briefly, then the earlier state.
+- [ ] Restart the phone. Open LoanGuard: the line shows the right state again. Note whether it ever says
+      "not connected" (the emulator could not show it; vivo may).
+- [ ] Spare phone, or only after an approved reinstall: install the APK from a file manager or browser download.
+      The setup guide appears. On step 2, open notification settings; if the LoanGuard switch is greyed out, come
+      back: the "Allow restricted settings" hint and "Open app info" appear. Follow them and turn access on.
+- [ ] Re-run the still-pending v5 checks ("Day 8 fee fix" and "Day 8 Telugu threat fix" above).

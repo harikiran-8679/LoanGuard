@@ -64,6 +64,12 @@ Nothing is watched until you choose. Under **Evidence > Apps to watch**, tick ea
 the default SMS app and WhatsApp, unticked. Notifications from other apps are dropped before their text is read.
 If you already had notification access, nothing is captured until you pick apps.
 
+### First-run guide and Threat Shield status
+On a new install, three short steps: language, optional notification access ("Skip for now" is always there), and what
+each tab does. Existing installs updated in place skip it. A line under the header always shows the Threat Shield
+state (off, connecting, not connected, no apps chosen, on for chosen apps); tap it for one sentence and one action.
+**Setup guide** in the language menu reopens the steps without changing any setting or data.
+
 ### What to do now
 Short offline steps for someone who paid a fee, shared an OTP, installed an app, gave permissions or is getting
 threats. Reachable from a High result and from Evidence. Nothing you tick is saved. Guidance, not legal advice.

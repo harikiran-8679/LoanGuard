@@ -398,3 +398,51 @@ Not translated on purpose: evidence text, hashes, message content, RBI directory
 | `scan_details` | Details | विवरण | వివరాలు | NOT native-reviewed |
 | `scan_about` | About this scan | इस स्कैन के बारे में | ఈ స్కాన్ గురించి | NOT native-reviewed |
 | `scan_review_group` | Apps whose permissions to review: %1$d | जिन ऐप की अनुमतियां देखनी हैं: %1$d | అనుమతులు సమీక్షించాల్సిన యాప్‌లు: %1$d | NOT native-reviewed |
+
+## Day 9: setup guide and Threat Shield status (20 Dec 2026)
+
+Drafted by the team's coding assistant on 20 Dec 2026. **Machine-drafted, NOT native-reviewed.** "Threat Shield" is drafted as
+धमकी शील्ड / బెదిరింపు షీల్డ్; feature names in the guide follow the existing tab names (लिंक जांच, फ़ोन स्कैन, सबूत / లింక్ తనిఖీ,
+ఫోన్ స్కాన్, సాక్ష్యం). The restricted-settings hint and the settings-failure message reuse the existing `ev_restricted` and
+`ev_access_failed` strings. The three language buttons reuse `language_*` (not translatable).
+
+| Key | English | Hindi | Telugu | Status |
+|---|---|---|---|---|
+| `ob_step` | Step %1$d of 3 | चरण %1$d / 3 | దశ %1$d / 3 | NOT native-reviewed |
+| `ob_welcome_title` | Welcome to LoanGuard | LoanGuard में आपका स्वागत है | LoanGuardకు స్వాగతం | NOT native-reviewed |
+| `ob_welcome_body` | LoanGuard checks loan messages, links and apps. It spots threatening messages and keeps proof. Everything stays on this phone. | LoanGuard लोन के मैसेज, लिंक और ऐप जांचता है। यह धमकी वाले मैसेज पहचानता है और सबूत रखता है। सब कुछ इसी फ़ोन पर रहता है। | LoanGuard లోన్ మెసేజ్‌లు, లింక్‌లు, యాప్‌లను తనిఖీ చేస్తుంది. బెదిరింపు మెసేజ్‌లను గుర్తించి సాక్ష్యం ఉంచుతుంది. అంతా ఈ ఫోన్‌లోనే ఉంటుంది. | NOT native-reviewed |
+| `ob_language` | Choose your language | अपनी भाषा चुनें | మీ భాషను ఎంచుకోండి | NOT native-reviewed |
+| `ob_next` | Next | आगे | తర్వాత | NOT native-reviewed |
+| `ob_back` | Back | पीछे | వెనక్కి | NOT native-reviewed |
+| `ob_shield_title` | Threat Shield (optional) | धमकी शील्ड (वैकल्पिक) | బెదిరింపు షీల్డ్ (ఐచ్ఛికం) | NOT native-reviewed |
+| `ob_shield_body` | Threat Shield reads notifications on this phone to find threatening messages. It saves only those, as evidence. | धमकी शील्ड धमकी वाले मैसेज ढूंढने के लिए इसी फ़ोन पर नोटिफ़िकेशन पढ़ता है। सिर्फ़ वही मैसेज सबूत के रूप में सेव होते हैं। | బెదిరింపు మెసేజ్‌లను కనుగొనడానికి బెదిరింపు షీల్డ్ ఈ ఫోన్‌లోనే నోటిఫికేషన్లు చదువుతుంది. అవి మాత్రమే సాక్ష్యంగా సేవ్ అవుతాయి. | NOT native-reviewed |
+| `ob_shield_apps` | It looks only at apps you choose. No apps are chosen at first. | यह सिर्फ़ आपके चुने हुए ऐप देखता है। शुरू में कोई ऐप नहीं चुना होता। | మీరు ఎంచుకున్న యాప్‌లను మాత్రమే చూస్తుంది. మొదట్లో ఏ యాప్ ఎంచుకోబడదు. | NOT native-reviewed |
+| `ob_shield_private` | Nothing leaves this phone. You can turn it off in Android settings at any time. | कुछ भी फ़ोन से बाहर नहीं जाता। आप इसे कभी भी Android सेटिंग में बंद कर सकते हैं। | ఏదీ ఫోన్ నుంచి బయటకు వెళ్లదు. Android సెట్టింగ్‌లలో ఎప్పుడైనా దీన్ని ఆఫ్ చేయవచ్చు. | NOT native-reviewed |
+| `ob_open_settings` | Open notification settings | नोटिफ़िकेशन सेटिंग खोलें | నోటిఫికేషన్ సెట్టింగ్‌లు తెరవండి | NOT native-reviewed |
+| `ob_skip` | Skip for now | अभी छोड़ें | ప్రస్తుతానికి దాటవేయండి | NOT native-reviewed |
+| `ob_access_off` | Notification access: off | नोटिफ़िकेशन की अनुमति: बंद | నోటిఫికేషన్ యాక్సెస్: ఆఫ్ | NOT native-reviewed |
+| `ob_access_connecting` | Notification access: on. Connecting… | नोटिफ़िकेशन की अनुमति: चालू। जुड़ रहा है… | నోటిఫికేషన్ యాక్సెస్: ఆన్. కనెక్ట్ అవుతోంది… | NOT native-reviewed |
+| `ob_access_not_connected` | Notification access: on, but not connected yet | नोटिफ़िकेशन की अनुमति: चालू, पर अभी जुड़ा नहीं | నోటిఫికేషన్ యాక్సెస్: ఆన్, కానీ ఇంకా కనెక్ట్ కాలేదు | NOT native-reviewed |
+| `ob_access_connected` | Notification access: on and connected | नोटिफ़िकेशन की अनुमति: चालू और जुड़ा हुआ | నోటిఫికేషన్ యాక్సెస్: ఆన్, కనెక్ట్ అయింది | NOT native-reviewed |
+| `ob_open_app_info` | Open app info | ऐप की जानकारी खोलें | యాప్ సమాచారం తెరవండి | NOT native-reviewed |
+| `ob_start_title` | Getting started | शुरुआत | ప్రారంభం | NOT native-reviewed |
+| `ob_row_link` | Link Guard: paste or share a message or link to check it. | लिंक जांच: जांचने के लिए मैसेज या लिंक पेस्ट या शेयर करें। | లింక్ తనిఖీ: తనిఖీ కోసం మెసేజ్ లేదా లింక్‌ను పేస్ట్ లేదా షేర్ చేయండి. | NOT native-reviewed |
+| `ob_row_scan` | Device Scan: see which installed apps need attention. | फ़ोन स्कैन: देखें कि किन इंस्टॉल ऐप पर ध्यान देना है। | ఫోన్ స్కాన్: ఇన్‌స్టాల్ చేసిన ఏ యాప్‌లను గమనించాలో చూడండి. | NOT native-reviewed |
+| `ob_row_evidence` | Evidence: saved threats and exports, kept behind your screen lock. | सबूत: सेव हुई धमकियां और एक्सपोर्ट, आपके स्क्रीन लॉक के पीछे। | సాక్ష్యం: సేవ్ చేసిన బెదిరింపులు, ఎక్స్‌పోర్ట్‌లు, మీ స్క్రీన్ లాక్ వెనుక. | NOT native-reviewed |
+| `ob_choose_apps` | Choose apps in the Evidence tab. | सबूत टैब में ऐप चुनें। | సాక్ష్యం ట్యాబ్‌లో యాప్‌లు ఎంచుకోండి. | NOT native-reviewed |
+| `ob_open_evidence` | Open Evidence | सबूत खोलें | సాక్ష్యం తెరవండి | NOT native-reviewed |
+| `ob_start` | Start using LoanGuard | LoanGuard इस्तेमाल करना शुरू करें | LoanGuard వాడటం ప్రారంభించండి | NOT native-reviewed |
+| `ob_close` | Close | बंद करें | మూసివేయండి | NOT native-reviewed |
+| `setup_guide` | Setup guide | सेटअप गाइड | సెటప్ గైడ్ | NOT native-reviewed |
+| `shield_active` | Threat Shield: on for chosen apps | धमकी शील्ड: चुने हुए ऐप के लिए चालू | బెదిరింపు షీల్డ్: ఎంచుకున్న యాప్‌లకు ఆన్ | NOT native-reviewed |
+| `shield_no_apps` | Threat Shield: no apps chosen | धमकी शील्ड: कोई ऐप नहीं चुना | బెదిరింపు షీల్డ్: యాప్‌లు ఎంచుకోలేదు | NOT native-reviewed |
+| `shield_connecting` | Threat Shield: connecting… | धमकी शील्ड: जुड़ रहा है… | బెదిరింపు షీల్డ్: కనెక్ట్ అవుతోంది… | NOT native-reviewed |
+| `shield_not_connected` | Threat Shield: not connected | धमकी शील्ड: जुड़ा नहीं | బెదిరింపు షీల్డ్: కనెక్ట్ కాలేదు | NOT native-reviewed |
+| `shield_off` | Threat Shield: off | धमकी शील्ड: बंद | బెదిరింపు షీల్డ్: ఆఫ్ | NOT native-reviewed |
+| `shield_info_off` | Threat Shield needs notification access. It is optional. Link Guard and Device Scan work without it. | धमकी शील्ड को नोटिफ़िकेशन की अनुमति चाहिए। यह वैकल्पिक है। लिंक गार्ड और डिवाइस स्कैन इसके बिना भी काम करते हैं। | బెదిరింపు షీల్డ్‌కు నోటిఫికేషన్ యాక్సెస్ కావాలి. ఇది ఐచ్ఛికం. లింక్ గార్డ్, డివైస్ స్కాన్ ఇది లేకుండానే పనిచేస్తాయి. | NOT native-reviewed |
+| `shield_info_connecting` | Notification access is on. The phone is connecting Threat Shield. | नोटिफ़िकेशन की अनुमति चालू है। फ़ोन धमकी शील्ड को जोड़ रहा है। | నోటిఫికేషన్ యాక్సెస్ ఆన్‌లో ఉంది. ఫోన్ బెదిరింపు షీల్డ్‌ను కనెక్ట్ చేస్తోంది. | NOT native-reviewed |
+| `shield_info_not_connected` | Notification access is on, but the phone has not connected Threat Shield. Try again, or turn access off and on in settings. | नोटिफ़िकेशन की अनुमति चालू है, पर फ़ोन ने धमकी शील्ड को नहीं जोड़ा। फिर कोशिश करें, या सेटिंग में अनुमति बंद करके फिर चालू करें। | నోటిఫికేషన్ యాక్సెస్ ఆన్‌లో ఉంది, కానీ ఫోన్ బెదిరింపు షీల్డ్‌ను కనెక్ట్ చేయలేదు. మళ్లీ ప్రయత్నించండి, లేదా సెట్టింగ్‌లలో యాక్సెస్ ఆఫ్ చేసి మళ్లీ ఆన్ చేయండి. | NOT native-reviewed |
+| `shield_info_no_apps` | Notification access is on, but no apps are chosen. No messages are checked until you choose apps. | नोटिफ़िकेशन की अनुमति चालू है, पर कोई ऐप नहीं चुना गया। ऐप चुनने तक कोई मैसेज नहीं जांचा जाता। | నోటిఫికేషన్ యాక్సెస్ ఆన్‌లో ఉంది, కానీ యాప్‌లు ఎంచుకోలేదు. యాప్‌లు ఎంచుకునే వరకు ఏ మెసేజ్ తనిఖీ కాదు. | NOT native-reviewed |
+| `shield_info_active` | Only apps you chose are checked. It does not catch every threat. | सिर्फ़ आपके चुने हुए ऐप जांचे जाते हैं। यह हर धमकी नहीं पकड़ता। | మీరు ఎంచుకున్న యాప్‌లు మాత్రమే తనిఖీ అవుతాయి. ఇది ప్రతి బెదిరింపునూ పట్టుకోదు. | NOT native-reviewed |
+| `shield_try_again` | Try again | फिर कोशिश करें | మళ్లీ ప్రయత్నించండి | NOT native-reviewed |
+| `shield_choose_apps` | Choose apps | ऐप चुनें | యాప్‌లు ఎంచుకోండి | NOT native-reviewed |
