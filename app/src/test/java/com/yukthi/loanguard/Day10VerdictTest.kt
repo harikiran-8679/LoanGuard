@@ -78,7 +78,8 @@ class Day10VerdictTest {
 
     private fun placeholders(s: String) = Regex("%(?:\\d+\\$)?[sd]").findAll(s).map { it.value }.sorted().toList()
 
-    private val keys = listOf("verdict_weak", "explain_weak", "explain_weak_link", "ocr_url_suggest", "ocr_url_use")
+    private val keys = listOf("verdict_weak", "explain_weak", "explain_weak_plain", "explain_weak_link", "weak_link_hidden",
+        "weak_link_odd", "weak_link_http", "ocr_url_suggest", "ocr_url_use")
 
     @Test
     fun newStringsInAllLanguages() {

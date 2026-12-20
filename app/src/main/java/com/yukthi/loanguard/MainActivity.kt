@@ -671,6 +671,10 @@ fun ResultCard(result: RiskResult, view: ResultView, directory: RbiDirectory?, o
         Verdict.HIGH_RISK -> reason?.let { stringResource(R.string.explain_high, it) } ?: stringResource(R.string.explain_high_plain)
         Verdict.BE_CAREFUL -> reason?.let { stringResource(R.string.explain_careful, it) } ?: stringResource(R.string.explain_careful_plain)
         Verdict.UNABLE_TO_ASSESS -> stringResource(R.string.explain_unable)
+        // Day 10 (F): a link sign is named in plain words; otherwise the main kind of sign. Never "no obvious".
+        Verdict.WEAK_SIGNALS -> ResultSummary.weakLinkSign(result, verdict)?.let {
+            stringResource(R.string.explain_weak_link, stringResource(weakLinkRes(it)))
+        } ?: reason?.let { stringResource(R.string.explain_weak, it) } ?: stringResource(R.string.explain_weak_plain)
         Verdict.NO_OBVIOUS_SIGNS -> stringResource(
             when {
                 view == ResultView.OCR_NO_SIGNS -> R.string.explain_no_signs_ocr
@@ -727,7 +731,16 @@ fun verdictRes(v: Verdict): Int = when (v) {
     Verdict.HIGH_RISK -> R.string.level_high
     Verdict.BE_CAREFUL -> R.string.level_medium
     Verdict.NO_OBVIOUS_SIGNS -> R.string.verdict_no_signs
+    Verdict.WEAK_SIGNALS -> R.string.verdict_weak
     Verdict.UNABLE_TO_ASSESS -> R.string.verdict_unable
+}
+
+/** Day 10 (F): what is wrong with the link, in plain words, for the weak heading. */
+@StringRes
+fun weakLinkRes(code: String): Int = when (code) {
+    "PLAIN_HTTP" -> R.string.weak_link_http
+    "ODD_TLD" -> R.string.weak_link_odd
+    else -> R.string.weak_link_hidden
 }
 
 @StringRes
@@ -752,6 +765,7 @@ fun VerdictMark(verdict: Verdict, color: Color) {
         } to "!"
         Verdict.BE_CAREFUL -> CircleShape to "!"
         Verdict.NO_OBVIOUS_SIGNS -> RoundedCornerShape(8.dp) to "i"
+        Verdict.WEAK_SIGNALS -> RoundedCornerShape(8.dp) to "!"
         Verdict.UNABLE_TO_ASSESS -> RoundedCornerShape(8.dp) to "?"
     }
     Box(

@@ -7,6 +7,12 @@ package com.yukthi.loanguard.core
 enum class Verdict {
     /** Replaces "Low risk" in the headline. Never a safety guarantee; the line below says so. */
     NO_OBVIOUS_SIGNS,
+
+    /**
+     * Day 10 (F): LOW, but with at least one finding that has points and is not only about the lender's identity.
+     * "Some minor warning signs": neither reassurance nor an alarm, and no main action.
+     */
+    WEAK_SIGNALS,
     BE_CAREFUL,
     HIGH_RISK,
 
@@ -20,14 +26,36 @@ enum class ReasonCategory { FEE_FIRST, APP_FILE, CODE_OR_PIN, REMOTE_CONTROL, CO
 object ResultSummary {
     fun verdict(result: RiskResult, view: ResultView): Verdict = when (view) {
         ResultView.OCR_NOT_ENOUGH -> Verdict.UNABLE_TO_ASSESS
-        ResultView.OCR_NO_SIGNS -> Verdict.NO_OBVIOUS_SIGNS
+        ResultView.OCR_NO_SIGNS -> lowVerdict(result)
         ResultView.NORMAL, ResultView.OCR_WITH_NOTE -> when {
             !result.loanRelated -> Verdict.NO_OBVIOUS_SIGNS
             result.level == RiskLevel.HIGH -> Verdict.HIGH_RISK
             result.level == RiskLevel.MEDIUM -> Verdict.BE_CAREFUL
-            else -> Verdict.NO_OBVIOUS_SIGNS
+            else -> lowVerdict(result)
         }
     }
+
+    /**
+     * Findings that only say the lender could not be identified. Alone they do not make the weak heading: on the
+     * development sets 90 of 308 LOW results have one, which would make the heading meaningless.
+     */
+    private val LENDER_ONLY = setOf("NO_LENDER_NAMED", "LENDER_UNVERIFIABLE", "NAMED_APP_NOT_IN_DIRECTORY")
+
+    /** Link findings: when one of these makes the weak heading, the explanation names the link sign. */
+    val LINK_SIGNS = setOf("SHORT_LINK", "USERINFO_LINK", "IP_HOST", "ODD_TLD", "PUNYCODE_HOST", "LOOKALIKE_HOST", "PLAIN_HTTP")
+
+    private fun weakSigns(result: RiskResult) = result.findings.filter { it.points > 0 && it.code !in LENDER_ONLY }
+
+    private fun lowVerdict(result: RiskResult) =
+        if (weakSigns(result).isEmpty()) Verdict.NO_OBVIOUS_SIGNS else Verdict.WEAK_SIGNALS
+
+    /**
+     * For [Verdict.WEAK_SIGNALS] caused by a link sign: that sign's code (the strongest one), so the explanation can
+     * say in plain words what is wrong with the link. Null otherwise.
+     */
+    fun weakLinkSign(result: RiskResult, verdict: Verdict): String? =
+        if (verdict != Verdict.WEAK_SIGNALS) null
+        else weakSigns(result).filter { it.code in LINK_SIGNS }.maxByOrNull { it.points }?.code
 
     private val categories: Map<String, ReasonCategory> = mapOf(
         "ADVANCE_FEE" to ReasonCategory.FEE_FIRST, "COMBO_FEE_APK" to ReasonCategory.FEE_FIRST,
@@ -49,12 +77,14 @@ object ResultSummary {
     )
 
     /**
-     * The single most important reason category for HIGH and MEDIUM: the finding with the most points that has a
-     * category (the first one on a tie, in the analyser's order). Null for other verdicts or when none applies.
+     * The single most important reason category for HIGH, MEDIUM and (Day 10) the weak heading: the finding with the
+     * most points that has a category (the first one on a tie, in the analyser's order). Null for other verdicts or
+     * when none applies.
      */
     fun mainReason(result: RiskResult, verdict: Verdict): ReasonCategory? {
-        if (verdict != Verdict.HIGH_RISK && verdict != Verdict.BE_CAREFUL) return null
-        return result.findings.filter { it.points > 0 && it.code in categories }
+        if (verdict != Verdict.HIGH_RISK && verdict != Verdict.BE_CAREFUL && verdict != Verdict.WEAK_SIGNALS) return null
+        val pool = if (verdict == Verdict.WEAK_SIGNALS) weakSigns(result) else result.findings
+        return pool.filter { it.points > 0 && it.code in categories }
             .maxByOrNull { it.points }?.let { categories.getValue(it.code) }
     }
 
