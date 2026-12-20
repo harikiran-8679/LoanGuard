@@ -1904,3 +1904,82 @@ Corrections to existing docs (documentation only, no code change):
   with a link to the new document.
 - README limitation "The hash chain does not detect removal of the newest records" was incomplete: with a head hash
   noted elsewhere and `--head`, it does. Now says so.
+
+## Phase 2 (A): secondary button visibility
+Cause: in this Material 3 version a default `OutlinedButton` draws its text in `onSurfaceVariant` (grey) with an
+`outlineVariant` border (1.17:1 on the light background), so enabled buttons looked disabled. Fix: one shared
+`ui/theme/SecondaryButton.kt` (`SecondaryButton`, `secondaryButtonColorsFor`) from existing theme tokens only:
+enabled = `primaryContainer` fill, `onPrimaryContainer` text, 1dp `primary` border; disabled = no fill, `onSurface`
+at 38% text, `onSurface` at 12% border; at least 48dp tall; text wraps (no maxLines). Theme tokens, primary buttons
+and the dark scheme unchanged. Measured (`Day11ButtonContrastTest`, WCAG 2, `build/d11-button-contrast.txt`):
+
+| | light | dark |
+|---|---|---|
+| enabled text on fill (min 4.5) | 8.02 | 10.65 |
+| enabled border on background / surface / surfaceVariant (min 3.0) | 5.15 / 5.47 / 4.83 | 10.16 / 9.29 / 8.19 |
+| enabled border on risk LOW / MEDIUM / HIGH card | 5.19 / 5.25 / 5.03 | 7.68 / 7.28 / 8.34 |
+| disabled text on background (no fill) | 2.38 | 3.21 |
+| disabled border on background | 1.28 | 1.35 |
+| old default border (`outlineVariant`) on background, for comparison | 1.17 | 1.46 |
+
+Changed (23 call sites, `OutlinedButton` → `SecondaryButton`): Link Guard Save as evidence; Device Scan Review app;
+OCR Pick screenshot, Take photo, Cancel while reading, Use this link, Analyse anyway, Yes analyse, Re-scan/Retake;
+Protection Mode open button and its actions; What to do now (secondary); Listen (loading and ready); Evidence
+Open notification access, Battery settings, Export for checking (JSON), Copy this export's hash, Copy current vault
+hash. Left on purpose: primary `Button`s (filled teal); `TextButton`s (teal text, 4.5:1+ in `Day8ContrastTest`);
+chips; and the outlined buttons in `LockGate.kt` (1, "Open security settings") and `Onboarding.kt` (3: unselected
+language, Open app info, Open Evidence), because Section 0 freezes authentication and onboarding files: they keep
+the old style (limitation). Icons: not added (optional; dropped to avoid layout risk). The default shape of buttons
+that had none (pill) is now the 14dp rounded shape the other buttons already use.
+
+## Phase 3 (B): Evidence export section
+`EvidenceScreen.kt` only (plus `core/ChainCheck.kt`). New "Export and check" section: chain-check status; Export PDF
+with a one-line description; Export for checking (JSON) with a one-line description (confirm dialog unchanged); an
+always-visible privacy line (not encrypted, contains message text, outside the vault, not removed by Delete all);
+"Technical integrity details" collapsed by default (`rememberSaveable`, survives rotation) holding the hash
+explanation, the vault hash and its copy button, and the export facts and their copy button; Delete all. Status:
+`ChainCheck.of(records, readable)` runs `EvidenceChain.verify` (read-only) on exactly the shown records, recomputed
+for every new record list (load, save, Delete all, reload) and on every composition after a lock (the content leaves
+composition when locked), so a pass is never carried to other records. Passed / failed / no records / file not read;
+never a default pass. The top badge now says "Chain intact" only after a passing check; an empty vault shows a
+neutral "No records yet" (before Day 11 an empty vault showed "Chain intact" in green). Export, confirm, copy, busy
+state, stop messages, Delete all, damaged-file handling, relock and `FLAG_SECURE` unchanged; PDF/JSON bytes
+unchanged (exporters untouched). Tests: `Day11ChainCheckTest` (3), `Day11StringsTest`.
+
+## Phase 4 (E): neutral lender wording
+Presentation only: `ResultSummary.neutralFindingWording` and `Localized.findingRes(f, verdict)`; the result card
+passes its verdict. For NO_LENDER_NAMED and LENDER_UNVERIFIABLE under "No obvious warning signs" and "Some minor
+warning signs" the card shows "This message mentions a loan but names no bank, NBFC or app, so it cannot be checked
+against RBI's directory. If you did not expect it, check with the lender directly." (and the matching
+LENDER_UNVERIFIABLE text). Be careful and High risk keep the original. NAMED_APP_NOT_IN_DIRECTORY already says "a
+signal, not proof" and is unchanged. The Evidence record chips and Device Scan keep the original wording (not result
+headings). `LinkAnalyzer.kt` untouched. `Day11FindingWordingTest`: 428 development messages (no holdout): findings,
+points, explanations, levels and scores identical before and after; only the shown resource differs, for 97 of them.
+Note: the Day 10 repayment equivalent "Your pending repayment of ₹3,000 is due by tomorrow." has no lender finding at
+all (it is not loan-related); the test uses "Your loan repayment of Rs 3,000 is due tomorrow. ..." instead.
+
+## Phase 5 (C): split link with several spaces
+Reproduced first (`Day11OcrUrlTest`): "https://bit . ly/ demo1 23" → gate UNREADABLE (GIBBERISH_LATIN,
+NO_SENTENCES), Analyse disabled, Day 10 `suggest` null. The Day 10 mechanism is `core/OcrUrlRepair.kt` (not a
+detection file; it reads `LinkAnalyzer.siteEndings`, `shorteners`, `isWellFormedUrl`, `UrlParts`, none edited).
+Added `OcrUrlRepair.suggestJoined`: only when the whole read is one link candidate (exactly one http(s):// or www.,
+at the start; 2-8 fragments; at most 200 characters; URL-safe characters only; no letters-only fragment that is not
+right after ".", "/" or a similar connector, and no capitalised word), all whitespace removed, `isWellFormedUrl`,
+host ending in LoanGuard's known endings. The preview shows "Possible correction. Check it matches the link on the
+screenshot. / Spaces removed: <link> / Removing a space inside a link can change where it goes." and a "Use this in
+the text box" button; the text changes only on the tap and stays editable; then the unchanged gate decides
+(`https://bit.ly/demo123` → GOOD, Analyse enabled, SHORT_LINK). Day 10 `suggest` and its tests unchanged; it is tried
+first. Not offered for prose around a link, two links, no scheme/www, unknown endings, non-link characters, >8
+fragments, >200 characters. Upper-case links are offered as read (case kept). Fixture gate table
+(`build/d11-ocr-gate.txt`, 269 rows) is identical to the Day 10 baseline; no fixture gets a suggestion. The prompt
+names `OcrSamplesTest`; no such class exists; `OcrQualityTest`, `OcrPreviewTest`, `Day8OcrPreviewTest`, `OcrTest` and
+`Day10OcrUrlTest` pass unchanged. Case table: `build/d11-url-cases.txt` (12 offered, 14 not).
+
+## Phase 6 (D): rupee OCR limitation (documentation only)
+ML Kit sometimes omits ₹; on the vivo it once read ₹800 as 7800. Exact amounts from screenshots are an OCR limitation.
+No conversion of 7 to ₹, no inserted symbol, no amount guessing. The review step exists and is unchanged: the preview
+says "Check the text. Fix any mistakes before you analyse it." (`ocr_edit_hint`) and the box is editable before
+Analyse. Detection copes with a missing ₹ only in the tested lending-and-payment contexts. `Day11RupeeOcrTest` pins
+(no new rule): "Pay 7800 / 800 / ₹800 before receiving the loan" and "Loan approved. Pay 7800 processing fee before
+disbursal." → Be careful (MEDIUM 35, ADVANCE_FEE + NO_LENDER_NAMED), typed and after `OcrText.forAnalysis`; "Your
+EMI of 7800 is due on 5 January." stays LOW 10. README limitation and DEVICE_CHECKLIST updated.

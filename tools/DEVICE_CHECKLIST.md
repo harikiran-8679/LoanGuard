@@ -370,3 +370,26 @@ Nothing below has been run on the vivo. Do not uninstall or clear data. Compare 
 - [ ] Device Scan: DemoLoan Be careful, High risk with Contacts and SMS; ordinary apps under "Review permissions".
 - [ ] Evidence: save, PDF export, JSON export checked with `tools/verify_evidence.py --head`, copy hash.
 - [ ] Telugu UI at the largest font size: the "Some minor warning signs" result and the link suggestion are readable.
+
+## Day 11 polish (team lead, on the vivo, only after approving an install)
+
+Nothing below has been run on the phone. Use synthetic messages only.
+
+- [ ] Buttons at normal and largest font, in English, Hindi and Telugu: Pick screenshot, Take photo, Re-scan, Review
+      app, Open Protection Mode, What to do now, Listen, Save as evidence, Export for checking (JSON), Copy hash
+      buttons. Each enabled one has a light teal fill and a teal border and is clearly tappable; Analyse with an empty
+      box, Analyse blocked by the picture check, and Export with no records still look disabled.
+- [ ] Evidence: the "Export and check" section shows "Chain check passed just now..." with records, "Chain check not
+      run yet: there are no saved records." when empty; the privacy line is visible without expanding; "Technical
+      integrity details" starts closed and stays open after rotation; PDF and JSON export (JSON checked with
+      `tools/verify_evidence.py --head`); both copy buttons; Delete all; the tab locks again after leaving it.
+- [ ] "Your loan repayment of Rs 3,000 is due tomorrow. Please pay on time to avoid late charges." and "Never pay an
+      advance fee to receive a loan. Do not share your OTP with anyone.": "No obvious warning signs", and "Why this
+      result?" says "This message mentions a loan but names no bank, NBFC or app..." (not "Offers a loan...").
+- [ ] Screenshot of `https://bit.ly/demo123` read as `https://bit . ly/ demo1 23` (or similar): the preview shows
+      "Possible correction..." with `https://bit.ly/demo123`; the text is not changed until "Use this in the text box"
+      is tapped; then Analyse works and gives "Some minor warning signs" naming the link.
+- [ ] Rupee: a screenshot of "Pay ₹800 before receiving the loan." Note exactly what the preview shows (₹ missing,
+      "7800", or correct). Either way the result is "Be careful"; correct the amount by hand in the box if it is wrong.
+- [ ] Threat Shield 4 of 4 saved and 5 of 5 ignored (en, hi, te); Device Scan DemoLoan; in-place install over the Day 10
+      build keeps language, evidence and chain.

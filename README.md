@@ -306,6 +306,10 @@ learning (not started; no model exists in the app).
   is treated as an amount without it. A link read with a missing letter ("htps://") is not repaired; correct it by
   hand. The split-link offer covers only link endings LoanGuard already knows. A fee demand that says only "loans"
   (plural), never "loan", can still be missed.
+- Day 11: exact amounts read from screenshots are an OCR limitation. ML Kit sometimes omits "₹" and on the vivo once
+  read "₹800" as "7800". LoanGuard does not insert a ₹, change a digit or guess an amount. The preview says "Check the
+  text. Fix any mistakes before you analyse it." and the text can be edited before analysis. Detection copes with a
+  missing ₹ only in the tested lending-and-payment wording ("pay 800 before receiving the loan").
 - Known gap: a harmless Hindi sentence of the form "if there's no time today (नहीं ... तो), we'll send the
   wedding photos to relatives" is flagged as a threat; this older Hindi condition rule does not require a money word.
 
