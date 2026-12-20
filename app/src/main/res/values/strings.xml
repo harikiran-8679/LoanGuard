@@ -514,4 +514,16 @@
     <string name="shield_info_active">Only apps you chose are checked. It does not catch every threat.</string>
     <string name="shield_try_again">Try again</string>
     <string name="shield_choose_apps">Choose apps</string>
+    <!-- Day 11: Evidence export layout and chain-check status (B) -->
+    <string name="ev_export_section">Export and check</string>
+    <string name="ev_check_passed">Chain check passed just now: no change to the saved records was detected.</string>
+    <string name="ev_check_failed">Chain check failed: the saved records were changed after they were saved.</string>
+    <string name="ev_check_no_records">Chain check not run yet: there are no saved records.</string>
+    <string name="ev_check_not_run">Chain check not run yet: the evidence file could not be read.</string>
+    <string name="ev_badge_empty">No records yet</string>
+    <string name="ev_export_pdf_line">Report (PDF): a readable report of the saved messages, to read or show someone.</string>
+    <string name="ev_export_json_line">Data (JSON): a structured file that the separate tool verify_evidence.py can check for internal consistency.</string>
+    <string name="ev_export_privacy">Exported files are not encrypted and contain the saved message text. They are saved outside the vault, in Downloads or wherever you send them, and Delete all does not remove them. Share them carefully.</string>
+    <string name="ev_tech_details">Technical integrity details</string>
+    <string name="ev_hash_explain">The vault hash and the export hash are the head hash of the chain (the newest record\'s hash): of the live vault, and of the snapshot taken at export time. They are not a checksum of the PDF or JSON file. To show later that nothing was removed, you must have noted the hash somewhere else earlier.</string>
 </resources>

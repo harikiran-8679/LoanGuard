@@ -462,4 +462,16 @@
     <string name="shield_info_active">మీరు ఎంచుకున్న యాప్‌లు మాత్రమే తనిఖీ అవుతాయి. ఇది ప్రతి బెదిరింపునూ పట్టుకోదు.</string>
     <string name="shield_try_again">మళ్లీ ప్రయత్నించండి</string>
     <string name="shield_choose_apps">యాప్‌లు ఎంచుకోండి</string>
+    <!-- Day 11: Evidence export layout and chain-check status (B) -->
+    <string name="ev_export_section">ఎగుమతి మరియు తనిఖీ</string>
+    <string name="ev_check_passed">గొలుసు తనిఖీ ఇప్పుడే సఫలమైంది: సేవ్ చేసిన రికార్డుల్లో ఏ మార్పూ కనిపించలేదు.</string>
+    <string name="ev_check_failed">గొలుసు తనిఖీ విఫలమైంది: సేవ్ చేసిన తర్వాత రికార్డులు మార్చబడ్డాయి.</string>
+    <string name="ev_check_no_records">గొలుసు తనిఖీ ఇంకా జరగలేదు: సేవ్ చేసిన రికార్డులు లేవు.</string>
+    <string name="ev_check_not_run">గొలుసు తనిఖీ ఇంకా జరగలేదు: సాక్ష్యం ఫైల్‌ను చదవలేకపోయాం.</string>
+    <string name="ev_badge_empty">ఇంకా రికార్డులు లేవు</string>
+    <string name="ev_export_pdf_line">నివేదిక (PDF): సేవ్ చేసిన సందేశాల చదవగలిగే నివేదిక, మీరు చదవడానికి లేదా ఎవరికైనా చూపడానికి.</string>
+    <string name="ev_export_json_line">డేటా (JSON): వేరే సాధనం verify_evidence.py దీని అంతర్గత పొందికను తనిఖీ చేయగల నిర్మాణాత్మక ఫైల్.</string>
+    <string name="ev_export_privacy">ఎగుమతి చేసిన ఫైళ్లు ఎన్‌క్రిప్ట్ కావు, వాటిలో సేవ్ చేసిన సందేశాల టెక్స్ట్ ఉంటుంది. అవి వాల్ట్ బయట, Downloads లో లేదా మీరు పంపిన చోట ఉంటాయి, \"అన్నీ తొలగించండి\" వాటిని తొలగించదు. జాగ్రత్తగా పంచుకోండి.</string>
+    <string name="ev_tech_details">సాంకేతిక తనిఖీ వివరాలు</string>
+    <string name="ev_hash_explain">వాల్ట్ హాష్, ఎగుమతి హాష్ గొలుసు యొక్క హెడ్ హాష్ (తాజా రికార్డ్ హాష్): ప్రస్తుత వాల్ట్‌ది, ఎగుమతి సమయంలో తీసిన స్నాప్‌షాట్‌ది. ఇవి PDF లేదా JSON ఫైల్ చెక్‌సమ్ కాదు. ఏదీ తీసివేయలేదని తర్వాత చూపడానికి, ఈ హాష్‌ను ముందే వేరే చోట రాసి ఉంచాలి.</string>
 </resources>

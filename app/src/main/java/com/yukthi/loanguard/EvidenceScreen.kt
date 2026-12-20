@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.yukthi.loanguard.core.ChainCheck
 import com.yukthi.loanguard.core.EvidenceChain
 import com.yukthi.loanguard.core.EvidenceRecord
 import com.yukthi.loanguard.core.RbiDirectory
@@ -139,6 +141,11 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
     var confirmDamaged by remember { mutableStateOf(false) }
     var confirmJson by remember { mutableStateOf(false) }
     val dropped by remember { EvidenceRepository.dropped(context) }.collectAsState()
+    // Day 11 (B): the chain is checked again for every new record list (load, save, delete) and whenever this screen
+    // is composed again after a lock, so a pass is never carried over to other records. Read-only.
+    val readable = state.status == RepoStatus.Ok || state.status == RepoStatus.Empty
+    val check = remember(state.records, readable) { ChainCheck.of(state.records, readable) }
+    var details by rememberSaveable { mutableStateOf(false) }
 
     // Damage is acted on only after it is seen twice, a few seconds apart.
     fun reload() {
@@ -240,7 +247,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { IntegrityCard(state, onRetry = { reload() }) }
+        item { IntegrityCard(state, check, onRetry = { reload() }) }
 
         if (state.damaged.isNotEmpty()) {
             item {
@@ -387,7 +394,25 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
         }
 
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Section(stringResource(R.string.ev_export_section)) {
+                // Integrity status: only what EvidenceChain.verify returned for these records, never a default pass.
+                Text(
+                    stringResource(
+                        when (check) {
+                            ChainCheck.PASSED -> R.string.ev_check_passed
+                            ChainCheck.FAILED -> R.string.ev_check_failed
+                            ChainCheck.NO_RECORDS -> R.string.ev_check_no_records
+                            ChainCheck.NOT_RUN -> R.string.ev_check_not_run
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = when (check) {
+                        ChainCheck.PASSED -> riskFg(RiskLevel.LOW)
+                        ChainCheck.FAILED -> riskFg(RiskLevel.HIGH)
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                )
                 Button(
                     onClick = { export() },
                     enabled = state.records.isNotEmpty() && !exporting,
@@ -396,18 +421,34 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                 ) {
                     Text(stringResource(if (exporting) R.string.ev_creating_pdf else R.string.ev_export_pdf), fontWeight = FontWeight.SemiBold)
                 }
+                Muted(stringResource(R.string.ev_export_pdf_line))
                 SecondaryButton(
                     onClick = { confirmJson = true },
                     enabled = state.records.isNotEmpty() && !exporting,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text(stringResource(R.string.ev_export_json)) }
+                Muted(stringResource(R.string.ev_export_json_line))
+                // Always visible, next to the export buttons.
+                Text(stringResource(R.string.ev_export_privacy), style = MaterialTheme.typography.bodyMedium)
                 exportMessage?.let { Muted(it) }
                 // "This export": facts of the snapshot that was exported, not of the live vault.
                 val mine = outcome?.takeIf { it.owner == screenId || it.facts != null }
-                mine?.let { o ->
-                    if (o.owner == screenId) Muted(o.message)
-                    o.facts?.let { f ->
+                if (mine?.owner == screenId) Muted(mine.message)
+                if (exporting) Muted(stringResource(R.string.ev_export_busy))
+
+                Expander(stringResource(R.string.ev_tech_details), details) { details = !details }
+                if (details) {
+                    Muted(stringResource(R.string.ev_hash_explain))
+                    state.records.lastOrNull()?.let { last ->
+                        Muted(stringResource(R.string.ev_head_hash, last.hash))
+                        SecondaryButton(
+                            onClick = { copyHash(last.hash) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) { Text(stringResource(R.string.ev_copy_vault_hash)) }
+                    }
+                    mine?.facts?.let { f ->
                         Muted(stringResource(R.string.ev_export_facts, f.recordCount, formatIst(f.exportedAtMillis), f.headHash))
                         SecondaryButton(
                             onClick = { copyHash(f.headHash) },
@@ -415,14 +456,6 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                             shape = RoundedCornerShape(14.dp)
                         ) { Text(stringResource(R.string.ev_copy_export_hash)) }
                     }
-                }
-                state.records.lastOrNull()?.let { last ->
-                    Muted(stringResource(R.string.ev_head_hash, last.hash))
-                    SecondaryButton(
-                        onClick = { copyHash(last.hash) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(14.dp)
-                    ) { Text(stringResource(R.string.ev_copy_vault_hash)) }
                 }
                 copied?.let { Text(stringResource(R.string.ev_hash_copied), fontWeight = FontWeight.SemiBold) }
                 // Day 8: Delete All is disabled while an export or delete runs (and EvidenceExports refuses it too).
@@ -432,7 +465,6 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                         (state.records.isNotEmpty() || state.status == RepoStatus.Corrupted || state.damaged.isNotEmpty()),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.ev_delete_all)) }
-                if (exporting) Muted(stringResource(R.string.ev_export_busy))
             }
         }
 
@@ -521,27 +553,35 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun IntegrityCard(state: RepoState, onRetry: () -> Unit) {
+private fun IntegrityCard(state: RepoState, check: ChainCheck, onRetry: () -> Unit) {
     val unreadable = state.status == RepoStatus.Corrupted
     val unavailable = state.status == RepoStatus.Unavailable
+    val broken = !state.chainIntact || check == ChainCheck.FAILED
+    // Day 11 (B): "Chain intact" only after a check that passed on these records; an empty vault is neutral.
     val level = when {
-        unreadable || !state.chainIntact -> RiskLevel.HIGH
+        unreadable || broken -> RiskLevel.HIGH
         unavailable -> RiskLevel.MEDIUM
-        else -> RiskLevel.LOW
+        check == ChainCheck.PASSED -> RiskLevel.LOW
+        else -> null
     }
     val badge = stringResource(
         when {
             unavailable -> R.string.ev_badge_unavailable
             unreadable -> R.string.ev_badge_unreadable
-            !state.chainIntact -> R.string.ev_badge_broken
-            else -> R.string.ev_badge_intact
+            broken -> R.string.ev_badge_broken
+            check == ChainCheck.PASSED -> R.string.ev_badge_intact
+            else -> R.string.ev_badge_empty
         }
     )
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(riskBg(level)).padding(20.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(level?.let { riskBg(it) } ?: MaterialTheme.colorScheme.surface).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = riskFg(level))
+        Text(
+            badge, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+            color = level?.let { riskFg(it) } ?: MaterialTheme.colorScheme.onSurface
+        )
         if (unavailable) {
             Text(stringResource(R.string.ev_unavailable), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = onRetry) { Text(stringResource(R.string.ev_try_again)) }

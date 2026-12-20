@@ -462,3 +462,23 @@ Drafted by the team's coding assistant on 20 Dec 2026. **Machine-drafted, NOT na
 | `ocr_url_use` | Use this link | यह लिंक इस्तेमाल करें | ఈ లింక్ వాడండి | NOT native-reviewed |
 
 Reviewer notes: `explain_weak*` must not read as reassurance or as an alarm, and must keep "not confirmed safe" (hi: "सुरक्षित साबित नहीं हुआ है", te: "సురక్షితమని నిర్ధారణ కాలేదు"). `ocr_url_suggest` must stay a question.
+
+## Day 11 strings (machine-drafted, NOT native-reviewed)
+
+### Evidence export layout and chain-check status (B)
+
+| Key | English | Hindi | Telugu | Status |
+|---|---|---|---|---|
+| `ev_export_section` | Export and check | निर्यात और जांच | ఎగుమతి మరియు తనిఖీ | NOT native-reviewed |
+| `ev_check_passed` | Chain check passed just now: no change to the saved records was detected. | कड़ी की जांच अभी सफल रही: सहेजे गए रिकॉर्ड में कोई बदलाव नहीं मिला। | గొలుసు తనిఖీ ఇప్పుడే సఫలమైంది: సేవ్ చేసిన రికార్డుల్లో ఏ మార్పూ కనిపించలేదు. | NOT native-reviewed |
+| `ev_check_failed` | Chain check failed: the saved records were changed after they were saved. | कड़ी की जांच विफल: सहेजे गए रिकॉर्ड सहेजने के बाद बदले गए। | గొలుసు తనిఖీ విఫలమైంది: సేవ్ చేసిన తర్వాత రికార్డులు మార్చబడ్డాయి. | NOT native-reviewed |
+| `ev_check_no_records` | Chain check not run yet: there are no saved records. | कड़ी की जांच अभी नहीं हुई: कोई सहेजा गया रिकॉर्ड नहीं है। | గొలుసు తనిఖీ ఇంకా జరగలేదు: సేవ్ చేసిన రికార్డులు లేవు. | NOT native-reviewed |
+| `ev_check_not_run` | Chain check not run yet: the evidence file could not be read. | कड़ी की जांच अभी नहीं हुई: सबूत की फ़ाइल पढ़ी नहीं जा सकी। | గొలుసు తనిఖీ ఇంకా జరగలేదు: సాక్ష్యం ఫైల్‌ను చదవలేకపోయాం. | NOT native-reviewed |
+| `ev_badge_empty` | No records yet | अभी कोई रिकॉर्ड नहीं | ఇంకా రికార్డులు లేవు | NOT native-reviewed |
+| `ev_export_pdf_line` | Report (PDF): a readable report of the saved messages, to read or show someone. | रिपोर्ट (PDF): सहेजे गए संदेशों की पढ़ने लायक रिपोर्ट, खुद पढ़ने या किसी को दिखाने के लिए। | నివేదిక (PDF): సేవ్ చేసిన సందేశాల చదవగలిగే నివేదిక, మీరు చదవడానికి లేదా ఎవరికైనా చూపడానికి. | NOT native-reviewed |
+| `ev_export_json_line` | Data (JSON): a structured file that the separate tool verify_evidence.py can check for internal consistency. | डेटा (JSON): एक व्यवस्थित फ़ाइल, जिसकी अंदरूनी एकरूपता अलग टूल verify_evidence.py जांच सकता है। | డేటా (JSON): వేరే సాధనం verify_evidence.py దీని అంతర్గత పొందికను తనిఖీ చేయగల నిర్మాణాత్మక ఫైల్. | NOT native-reviewed |
+| `ev_export_privacy` | Exported files are not encrypted and contain the saved message text. They are saved outside the vault, in Downloads or wherever you send them, and Delete all does not remove them. Share them carefully. | निर्यात की गई फ़ाइलें एन्क्रिप्ट नहीं होतीं और उनमें सहेजे गए संदेशों का टेक्स्ट होता है। वे वॉल्ट के बाहर, Downloads में या जहां आप भेजें वहां रहती हैं, और "सब मिटाएं" उन्हें नहीं हटाता। इन्हें सोच-समझकर साझा करें। | ఎగుమతి చేసిన ఫైళ్లు ఎన్‌క్రిప్ట్ కావు, వాటిలో సేవ్ చేసిన సందేశాల టెక్స్ట్ ఉంటుంది. అవి వాల్ట్ బయట, Downloads లో లేదా మీరు పంపిన చోట ఉంటాయి, "అన్నీ తొలగించండి" వాటిని తొలగించదు. జాగ్రత్తగా పంచుకోండి. | NOT native-reviewed |
+| `ev_tech_details` | Technical integrity details | तकनीकी जांच का विवरण | సాంకేతిక తనిఖీ వివరాలు | NOT native-reviewed |
+| `ev_hash_explain` | The vault hash and the export hash are the head hash of the chain (the newest record's hash): of the live vault, and of the snapshot taken at export time. They are not a checksum of the PDF or JSON file. To show later that nothing was removed, you must have noted the hash somewhere else earlier. | वॉल्ट हैश और निर्यात हैश कड़ी का हेड हैश हैं (सबसे नए रिकॉर्ड का हैश): मौजूदा वॉल्ट का, और निर्यात के समय लिए गए स्नैपशॉट का। ये PDF या JSON फ़ाइल का चेकसम नहीं हैं। बाद में यह दिखाने के लिए कि कुछ हटाया नहीं गया, आपको यह हैश पहले ही कहीं और लिखकर रखना होगा। | వాల్ట్ హాష్, ఎగుమతి హాష్ గొలుసు యొక్క హెడ్ హాష్ (తాజా రికార్డ్ హాష్): ప్రస్తుత వాల్ట్‌ది, ఎగుమతి సమయంలో తీసిన స్నాప్‌షాట్‌ది. ఇవి PDF లేదా JSON ఫైల్ చెక్‌సమ్ కాదు. ఏదీ తీసివేయలేదని తర్వాత చూపడానికి, ఈ హాష్‌ను ముందే వేరే చోట రాసి ఉంచాలి. | NOT native-reviewed |
+
+Reviewer notes: ev_check_passed is shown only right after EvidenceChain.verify passed on the shown records; it must not read as a permanent guarantee. ev_export_privacy must keep all four facts: not encrypted, contains message text, outside the vault, not removed by Delete all (hi: "सब मिटाएं", te: "అన్నీ తొలగించండి" are the button labels). ev_hash_explain must keep "not a checksum of the file".
