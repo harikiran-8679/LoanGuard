@@ -29,7 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -169,7 +169,7 @@ fun ProtectionCard(directory: RbiDirectory?, onEvidence: () -> Unit) {
 @Composable
 fun ProtectionModeButton(directory: RbiDirectory?, onEvidence: () -> Unit, app: InstalledApp? = null) {
     var open by remember { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+    SecondaryButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
         Text(stringResource(R.string.protect_open))
     }
     if (open) {
@@ -367,7 +367,7 @@ private fun StepCard(step: ProtectStep, done: Boolean, onTick: () -> Unit, actio
 
 @Composable
 private fun Action(@StringRes label: Int, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    SecondaryButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         Text(stringResource(label))
     }
 }

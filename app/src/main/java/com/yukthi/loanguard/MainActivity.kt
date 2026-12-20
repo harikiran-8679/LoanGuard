@@ -50,7 +50,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.FlowRow
 import com.yukthi.loanguard.core.ShieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -511,7 +511,7 @@ fun SaveAsEvidence(message: String) {
     val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var status by remember(message) { mutableStateOf<String?>(null) }
-    OutlinedButton(
+    SecondaryButton(
         onClick = {
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
@@ -857,7 +857,7 @@ fun AppCard(r: AppReport, rbi: DirectoryLoad, onEvidence: () -> Unit) {
         if (r.result.score > 0 || r.verdict == AppVerdict.REVIEW_PERMISSIONS) {
             val context = LocalContext.current
             var failed by remember { mutableStateOf(false) }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = {
                     failed = !openFirstScreen(
                         context,

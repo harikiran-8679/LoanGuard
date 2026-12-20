@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -177,10 +177,10 @@ fun ListenButton(lines: List<String>) {
         onDispose { speaker.stop() }
     }
     when (speaker.state) {
-        VoiceState.LOADING -> OutlinedButton(onClick = {}, enabled = false, shape = RoundedCornerShape(14.dp)) {
+        VoiceState.LOADING -> SecondaryButton(onClick = {}, enabled = false, shape = RoundedCornerShape(14.dp)) {
             Text(stringResource(R.string.voice_listen))
         }
-        VoiceState.READY -> OutlinedButton(
+        VoiceState.READY -> SecondaryButton(
             onClick = {
                 when {
                     speaker.speaking -> speaker.stop()

@@ -18,7 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,7 +49,7 @@ fun WhatToDoButton(onEvidence: () -> Unit, primary: Boolean = false) {
             Text(stringResource(R.string.wtd_button), fontWeight = FontWeight.SemiBold)
         }
     } else {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        SecondaryButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(stringResource(R.string.wtd_button))
         }
     }

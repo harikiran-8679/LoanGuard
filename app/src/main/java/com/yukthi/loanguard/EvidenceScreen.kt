@@ -31,7 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -309,7 +309,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                         Text(stringResource(R.string.ev_restart))
                     }
                 }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = {
                         settingsMessage = if (openFirstScreen(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))) null
                         else res.getString(R.string.ev_access_failed)
@@ -337,7 +337,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
             Section(stringResource(R.string.ev_alive_title)) {
                 Muted(stringResource(R.string.ev_alive_body))
                 var batteryMessage by remember { mutableStateOf<String?>(null) }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = {
                         val opened = openFirstScreen(
                             context,
@@ -396,7 +396,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                 ) {
                     Text(stringResource(if (exporting) R.string.ev_creating_pdf else R.string.ev_export_pdf), fontWeight = FontWeight.SemiBold)
                 }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { confirmJson = true },
                     enabled = state.records.isNotEmpty() && !exporting,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -409,7 +409,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                     if (o.owner == screenId) Muted(o.message)
                     o.facts?.let { f ->
                         Muted(stringResource(R.string.ev_export_facts, f.recordCount, formatIst(f.exportedAtMillis), f.headHash))
-                        OutlinedButton(
+                        SecondaryButton(
                             onClick = { copyHash(f.headHash) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             shape = RoundedCornerShape(14.dp)
@@ -418,7 +418,7 @@ private fun EvidenceContent(lock: LockState, directory: RbiDirectory?, onWatchCh
                 }
                 state.records.lastOrNull()?.let { last ->
                     Muted(stringResource(R.string.ev_head_hash, last.hash))
-                    OutlinedButton(
+                    SecondaryButton(
                         onClick = { copyHash(last.hash) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         shape = RoundedCornerShape(14.dp)

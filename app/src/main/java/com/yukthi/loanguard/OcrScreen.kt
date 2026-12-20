@@ -21,7 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.yukthi.loanguard.ui.theme.SecondaryButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -107,11 +107,11 @@ fun ReadImageCard(onImage: (OcrSession) -> Unit, retake: Int) {
         Text(stringResource(R.string.ocr_section_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.ocr_section_body), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp)
             ) { Text(stringResource(R.string.ocr_pick)) }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { takePhoto() },
                 modifier = Modifier.weight(1f).heightIn(min = 52.dp)
             ) { Text(stringResource(R.string.ocr_camera)) }
@@ -224,7 +224,7 @@ fun OcrDialog(
                     OcrState.Reading -> {
                         Text(stringResource(R.string.ocr_reading))
                         LinearProgressIndicator(Modifier.fillMaxWidth())
-                        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                        SecondaryButton(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                             Text(stringResource(R.string.ocr_cancel))
                         }
                     }
@@ -308,7 +308,7 @@ private fun PreviewBody(preview: OcrPreview, onEdit: (String) -> Unit, onAnalyse
     val urlFix = if (preview.origin == TextOrigin.OCR) OcrUrlRepair.suggest(preview.text) else null
     if (urlFix != null) {
         Text(stringResource(R.string.ocr_url_suggest, urlFix), style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = { onEdit(urlFix) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        SecondaryButton(onClick = { onEdit(urlFix) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.ocr_url_use))
         }
     }
@@ -322,12 +322,12 @@ private fun PreviewBody(preview: OcrPreview, onEdit: (String) -> Unit, onAnalyse
         ) { Text(stringResource(R.string.ocr_analyse), fontWeight = FontWeight.SemiBold) }
 
         AnalyseAction.ANALYSE_ANYWAY -> if (!confirming) {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { confirming = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             ) { Text(stringResource(R.string.ocr_analyse_anyway)) }
         } else {
             Text(stringResource(R.string.ocr_anyway_confirm), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(
+            SecondaryButton(
                 onClick = onAnalyse, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
             ) { Text(stringResource(R.string.ocr_anyway_yes)) }
         }
@@ -345,7 +345,7 @@ private fun Buttons(
     canReRead: Boolean, onRescan: () -> Unit, onRetake: () -> Unit, onClose: () -> Unit, showReRead: Boolean = true
 ) {
     if (showReRead) {
-        OutlinedButton(
+        SecondaryButton(
             onClick = if (canReRead) onRescan else onRetake,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
         ) { Text(stringResource(if (canReRead) R.string.ocr_rescan else R.string.ocr_retake)) }
