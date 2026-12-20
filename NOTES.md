@@ -1656,3 +1656,71 @@ use the old check, so in that same moment the Evidence section may also say acce
 - The chip re-reads the chosen-app count on resume, tab change and ticking in Evidence; there is no preference
   listener.
 - Nothing on the vivo was run. The Day 9 APK was not installed on any phone.
+
+# Day 10: stabilisation of six vivo findings (20 Dec 2026, branch `day10-stabilization`)
+Stabilisation only: no new feature, permission, dependency, model or network code. Holdout_40 not opened, listed,
+searched or scored. EvalTest excluded as on Day 9 (it reads `holdout.tsv`), so every JVM total below is **partial**.
+
+## Phase 0: baseline (no code change)
+- `day9-onboarding` tip `c58d398` (docs) over `9813952` (release source, tag `stable-d9-onboarding`);
+  `detection-frozen-v5` (2ef3ac3) and `stable-d9-onboarding` are ancestors. Tree clean (only ignored files).
+- `day10-stabilization` created from `c58d398`; local tag `d10-cp0`.
+- APKs match `builds/SHA256SUMS.txt`: day8-te `34309cc4...9f80`, day9-onboarding `b255da15...fd12`.
+- 10-file detection hash `39e63447...9161` = v5. Dump 1,004 lines, byte-identical to `builds/detection-outputs-v5.txt`;
+  copied to `builds/detection-outputs-d10-base.txt` (git-ignored).
+- Baseline JVM: 243 tests, 0 failed, 2 skipped (`ScalabilityBenchmark.evidenceLog`, `.notificationPath`).
+  Command: `./gradlew :app:testDebugUnitTest $(sh /tmp/lg_tests.sh .)`, where the script emits one
+  `--tests <package>.<Class>` for every top-level `class` declared under `app/src/test` except `EvalTest`
+  (class names, not file names: `Day4FeatureTest.kt` and `Day4StateTest.kt` declare differently named classes;
+  `CoreSelfTest` is in package `...core`). A first attempt that used file names ran 217 tests and was discarded.
+
+## Phase 1: tests first (team-written after seeing the failures; NOT independent evaluation data)
+New files: `Day10FindingsTest` (A, B, C, E, typed/picture parity), `Day10CounterexamplesTest` (benign, deducted,
+negations, adverts, household, non-money numbers, URLs, after-payment non-fees, Threat Shield equivalents),
+`Day10OcrUrlTest` (D, plus a gate table of every OCR fixture), `Day10VerdictTest` (F, strings).
+`core/OcrUrlRepair.kt` was added as a stub returning null so the D tests compile for the red run.
+**Threat Shield set:** the exact 4 threats and 5 harmless messages used on the vivo are not recorded in NOTES,
+`tools/DEVICE_CHECKLIST.md`, `tools/demo` or the tests. The test uses EQUIVALENTS (DemoLoan's English, Hindi and Telugu
+threats, the Day 8 Telugu repayment threat, five harmless en/hi/te messages). This is **not an exact replay** of the
+physical-device messages. The five "vivo benign" Link Guard inputs are also equivalents written from the descriptions
+in DAY10_PROMPT.md, except the two quoted exactly there.
+
+Exact outputs on the v5 code (reproduction):
+| Input | Score | Findings | Heading |
+|---|---|---|---|
+| A "Your 45000 loan is ready. Deposit 650 before the amount is released." | 10 LOW | NO_LENDER_NAMED | No obvious |
+| B "The approved credit amount will be transferred after you pay the activation charge of ₹450." | 0 LOW, not loan | none | No obvious (not a loan offer) |
+| C "Pay 800 before receiving the loan." | 10 LOW | NO_LENDER_NAMED | No obvious |
+| C with ₹ "Pay ₹800 before receiving the loan." | 35 MEDIUM | ADVANCE_FEE, NO_LENDER_NAMED | Be careful |
+| E "Personal loans available up to ₹2 lakh. ..." | 0 LOW, not loan | none | "does not look like a loan offer" |
+| "https://bit.ly/demo123" | 15 LOW | SHORT_LINK | No obvious |
+| Gate: "https://bit. ly/demo123" | UNREADABLE | GIBBERISH_LATIN, NO_SENTENCES | |
+| Gate: "https://bit.ly/demo123" (corrected) | UNREADABLE | NUMBERS_AND_UI_ONLY | |
+
+## Phase 2: root causes (confirmed in code before any production edit)
+- **A, confirmed.** `AdvanceFee.demanded`: noun (deposit, amount), demand (`deposit (?=\d)`) and the loan named all hold;
+  `upfront` has no "before the amount/money/funds is released/credited/transferred/disbursed/sent" form.
+- **B, confirmed (both gaps).** `loanContext` IS already true ("credit" + "approved"), but it only feeds the older
+  `advanceRegex` path, which has no trigger here; `AdvanceFee.demanded` is gated by `namesLoan || claimsRbi`. And
+  `upfront` has no "after / once / until you pay" form. "activation charge": `charge` is already a noun; no new word.
+- **C, corrected.** With ₹ the sentence is already caught (35). Without it, `noun` fails: no fee word and no currency
+  (also `\brs\b` misses "Rs800", no word boundary between "s" and "8"). "prior to receiving" is not an ordering word.
+  The recogniser side is examined on the emulator in Phase 7.
+- **D, confirmed, plus a third flaw.** (1) `ly/demo123` is not URL-like (no dot), so it is NOISE, and with 0 words
+  GIBBERISH_LATIN and NO_SENTENCES fire. (2) The corrected lone URL is one NEUTRAL token, so content = 0 and the
+  early branch returns UNREADABLE / NUMBERS_AND_UI_ONLY. (3) Not in the prompt: `OcrPreview.edit` keeps the original
+  read's quality (effective = worse of original and current), so even a perfect hand correction of the broken read
+  stays blocked. There is no general TLD list; the only one is inside `LinkAnalyzer.urlRegex`'s bare-site part (com,
+  in, net, ...); `ly` is covered only by the shortener hosts.
+- **E, corrected.** Root cause is the whole-word match (`" loan "` misses "loans"), as analysed. But making
+  `loanOffer` match "loans" would also run the lender-identity branch and add NO_LENDER_NAMED (+10). So the fix counts
+  "loans" for `loanRelated` only (the explanation), not for `loanOffer`, `namesLoan` or `loanContext`. Users of
+  `loanRelated`: `ResultSummary.verdict` (only `!loanRelated` → No obvious), `MainActivity` (OCR view level,
+  `explain_no_signs_not_loan`, the score block). The dump does not record `loanRelated`; 2 dev texts flip
+  (day3_dev #62, #72), no score change. **Found, not fixed (no reported finding):** a fee demand that says only
+  "loans" (plural) gets no ADVANCE_FEE, because `namesLoan` has the same whole-word match.
+- **F, confirmed.** `ResultSummary.verdict` maps every LOW to NO_OBVIOUS_SIGNS. Dev-set count (414 inputs, 308 LOW):
+  90 LOW results have a finding with points; only 2 have one that is not lender identity (day3_dev #76, #120,
+  URGENCY 8). Excluding lender-identity findings keeps the weak heading rare, as asked.
+- **Threat Shield:** `ChatCapture` and `ThreatClassifier` do not call `LinkAnalyzer` or `AdvanceFee`; the A/B/C/E
+  rules cannot change capture. Their tests are still run.
