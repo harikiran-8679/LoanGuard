@@ -391,6 +391,16 @@
     <string name="explain_no_signs">స్పష్టమైన హెచ్చరిక సంకేతాలు కనిపించలేదు, కానీ అంటే సందేశం సురక్షితమని కాదు.</string>
     <string name="explain_no_signs_not_loan">ఇది లోన్ ఆఫర్ లేదా డిమాండ్ లాగా లేదు, కానీ అంటే సందేశం సురక్షితమని కాదు.</string>
     <string name="explain_no_signs_ocr">చిత్రం నుంచి చదివిన టెక్స్ట్‌లో స్పష్టమైన హెచ్చరిక సంకేతాలు లేవు, కానీ చిత్రం తప్పుగా చదవబడవచ్చు, అంటే సందేశం సురక్షితమని కాదు.</string>
+    <!-- Day 10: weak-signal heading (F) and split-link suggestion (D). -->
+    <string name="verdict_weak">కొన్ని చిన్న హెచ్చరిక సంకేతాలు</string>
+    <string name="explain_weak">ఒక చిన్న హెచ్చరిక సంకేతం కనిపించింది: %1$s. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు.</string>
+    <string name="explain_weak_plain">ఒక చిన్న హెచ్చరిక సంకేతం కనిపించింది. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు.</string>
+    <string name="explain_weak_link">లింక్ గురించి ఒక హెచ్చరిక సంకేతం కనిపించింది: %1$s. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు.</string>
+    <string name="weak_link_hidden">లింక్ అసలు ఎక్కడికి వెళ్తుందో దాచిపెడుతుంది</string>
+    <string name="weak_link_odd">కొద్ది రోజులే ఉండే సైట్లు తరచుగా వాడే వెబ్‌సైట్ ముగింపు ఈ లింక్‌కు ఉంది</string>
+    <string name="weak_link_http">లింక్ ఎన్‌క్రిప్ట్ చేయబడలేదు</string>
+    <string name="ocr_url_suggest">ఈ లింక్ మధ్యలో ఖాళీతో చదవబడి ఉండవచ్చు. ఇది %1$s కావచ్చా?</string>
+    <string name="ocr_url_use">ఈ లింక్ వాడండి</string>
     <string name="explain_unable">అంచనా వేయడానికి స్పష్టమైన టెక్స్ట్ సరిపోదు, కాబట్టి అసలు సందేశాన్ని చూడండి లేదా టైప్ చేసి మళ్లీ తనిఖీ చేయండి.</string>
     <string name="explain_high">బలమైన హెచ్చరిక సంకేతాలు, ముఖ్యంగా: %1$s.</string>
     <string name="explain_high_plain">లోన్ మోసం లేదా బెదిరింపు యొక్క బలమైన హెచ్చరిక సంకేతాలు.</string>

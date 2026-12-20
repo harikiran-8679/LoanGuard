@@ -443,6 +443,16 @@
     <string name="explain_no_signs">No obvious warning signs were found, but this does not mean the message is safe.</string>
     <string name="explain_no_signs_not_loan">This does not look like a loan offer or demand, but that does not mean the message is safe.</string>
     <string name="explain_no_signs_ocr">No obvious warning signs in the text read from the picture, but a picture can be read wrongly and this does not mean the message is safe.</string>
+    <!-- Day 10: weak-signal heading (F) and split-link suggestion (D). -->
+    <string name="verdict_weak">Some minor warning signs</string>
+    <string name="explain_weak">A minor warning sign was found: %1$s. It is not strong on its own, and the message is not confirmed safe.</string>
+    <string name="explain_weak_plain">A minor warning sign was found. It is not strong on its own, and the message is not confirmed safe.</string>
+    <string name="explain_weak_link">A warning sign about the link was found: %1$s. It is not strong on its own, and the message is not confirmed safe.</string>
+    <string name="weak_link_hidden">the link hides or disguises where it goes</string>
+    <string name="weak_link_odd">the link uses a website ending often used by throwaway sites</string>
+    <string name="weak_link_http">the link is not encrypted</string>
+    <string name="ocr_url_suggest">This link may have been read with a space in it. Did you mean %1$s?</string>
+    <string name="ocr_url_use">Use this link</string>
     <string name="explain_unable">There is not enough clear text to judge, so check the original message or type it in and check again.</string>
     <string name="explain_high">Strong warning signs, mainly: %1$s.</string>
     <string name="explain_high_plain">Strong warning signs of a loan scam or threat.</string>

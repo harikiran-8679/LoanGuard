@@ -391,6 +391,16 @@
     <string name="explain_no_signs">कोई साफ़ चेतावनी संकेत नहीं मिला, पर इसका मतलब यह नहीं कि संदेश सुरक्षित है।</string>
     <string name="explain_no_signs_not_loan">यह लोन ऑफ़र या मांग जैसा नहीं लगता, पर इसका मतलब यह नहीं कि संदेश सुरक्षित है।</string>
     <string name="explain_no_signs_ocr">तस्वीर से पढ़े गए टेक्स्ट में कोई साफ़ चेतावनी संकेत नहीं, पर तस्वीर गलत पढ़ी जा सकती है और इसका मतलब यह नहीं कि संदेश सुरक्षित है।</string>
+    <!-- Day 10: weak-signal heading (F) and split-link suggestion (D). -->
+    <string name="verdict_weak">कुछ छोटे चेतावनी संकेत</string>
+    <string name="explain_weak">एक छोटा चेतावनी संकेत मिला: %1$s। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है।</string>
+    <string name="explain_weak_plain">एक छोटा चेतावनी संकेत मिला। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है।</string>
+    <string name="explain_weak_link">लिंक के बारे में एक चेतावनी संकेत मिला: %1$s। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है।</string>
+    <string name="weak_link_hidden">लिंक छिपाता है कि वह असल में कहां ले जाता है</string>
+    <string name="weak_link_odd">लिंक का वेबसाइट अंत ऐसा है जो अक्सर कुछ दिन चलने वाली साइटें इस्तेमाल करती हैं</string>
+    <string name="weak_link_http">लिंक एन्क्रिप्टेड नहीं है</string>
+    <string name="ocr_url_suggest">हो सकता है यह लिंक बीच में खाली जगह के साथ पढ़ा गया हो। क्या आपका मतलब %1$s था?</string>
+    <string name="ocr_url_use">यह लिंक इस्तेमाल करें</string>
     <string name="explain_unable">जांचने के लिए साफ़ टेक्स्ट काफ़ी नहीं है, इसलिए असली संदेश खुद देखें या उसे टाइप करके फिर जांचें।</string>
     <string name="explain_high">मज़बूत चेतावनी संकेत, मुख्य रूप से: %1$s।</string>
     <string name="explain_high_plain">लोन धोखे या धमकी के मज़बूत चेतावनी संकेत।</string>
