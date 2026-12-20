@@ -12,7 +12,8 @@ class Day11StringsTest {
     private val keys = listOf(
         "ev_export_section", "ev_check_passed", "ev_check_failed", "ev_check_no_records", "ev_check_not_run",
         "ev_badge_empty", "ev_export_pdf_line", "ev_export_json_line", "ev_export_privacy", "ev_tech_details",
-        "ev_hash_explain", "finding_no_lender_named_neutral", "finding_lender_unverifiable_neutral"
+        "ev_hash_explain", "finding_no_lender_named_neutral", "finding_lender_unverifiable_neutral",
+        "ocr_url_joined", "ocr_url_use_joined"
     )
 
     private fun load(dir: String): Map<String, String> {
@@ -54,5 +55,8 @@ class Day11StringsTest {
             assertTrue("privacy warning lacks '$part'", privacy.contains(part))
         }
         assertTrue(en.getValue("ev_hash_explain").contains("not a checksum of the PDF or JSON file"))
+        val joined = en.getValue("ocr_url_joined")
+        assertTrue(joined.startsWith("Possible correction. Check it matches the link on the screenshot."))
+        assertTrue(joined.contains("Spaces removed"))
     }
 }

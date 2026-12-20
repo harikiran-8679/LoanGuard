@@ -477,4 +477,7 @@
     <!-- Day 11: neutral lender wording on the lowest two headings (E) -->
     <string name="finding_no_lender_named_neutral">यह संदेश लोन का ज़िक्र करता है, पर किसी बैंक, NBFC या ऐप का नाम नहीं लेता, इसलिए इसे RBI की सूची से जांचा नहीं जा सकता। अगर आपको इसकी उम्मीद नहीं थी, तो सीधे लोन देने वाले से पूछें।</string>
     <string name="finding_lender_unverifiable_neutral">यह संदेश किसी बैंक या लोन देने वाले का ज़िक्र करता है, पर किसी खास ऐप या लोन देने वाले का नाम नहीं लेता, इसलिए इसे RBI की सूची से जांचा नहीं जा सकता। अगर आपको इसकी उम्मीद नहीं थी, तो सीधे लोन देने वाले से पूछें।</string>
+    <!-- Day 11: split-link suggestion with several spaces (C) -->
+    <string name="ocr_url_joined">संभावित सुधार। जांचें कि यह स्क्रीनशॉट वाले लिंक से मेल खाता है।\nखाली जगह हटाई गई: %1$s\nलिंक के बीच की खाली जगह हटाने से वह किसी और जगह ले जा सकता है।</string>
+    <string name="ocr_url_use_joined">इसे टेक्स्ट बॉक्स में डालें</string>
 </resources>

@@ -306,10 +306,18 @@ private fun PreviewBody(preview: OcrPreview, onEdit: (String) -> Unit, onAnalyse
     // Day 10 (D): a link read with a space inside it is joined only when the user taps this; the result stays editable
     // and is what gets analysed. Nothing is opened.
     val urlFix = if (preview.origin == TextOrigin.OCR) OcrUrlRepair.suggest(preview.text) else null
+    // Day 11 (C): when the whole text is one link read with several spaces, a labelled possible correction with all
+    // spaces removed. Shown only; the text changes only on the tap and stays editable, and the gate still decides.
+    val joinedFix = if (preview.origin == TextOrigin.OCR && urlFix == null) OcrUrlRepair.suggestJoined(preview.text) else null
     if (urlFix != null) {
         Text(stringResource(R.string.ocr_url_suggest, urlFix), style = MaterialTheme.typography.bodyMedium)
         SecondaryButton(onClick = { onEdit(urlFix) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(stringResource(R.string.ocr_url_use))
+        }
+    } else if (joinedFix != null) {
+        Text(stringResource(R.string.ocr_url_joined, joinedFix), style = MaterialTheme.typography.bodyMedium)
+        SecondaryButton(onClick = { onEdit(joinedFix) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.ocr_url_use_joined))
         }
     }
     // Text typed into an emptied box counts as typed, so offer an easy way to empty it.

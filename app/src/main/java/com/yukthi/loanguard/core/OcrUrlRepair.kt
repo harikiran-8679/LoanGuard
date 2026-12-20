@@ -37,4 +37,40 @@ object OcrUrlRepair {
         if (fixes.size != 1) return null
         return text.removeRange(fixes.single())
     }
+
+    private const val MAX_LENGTH = 200
+    private const val MAX_FRAGMENTS = 8
+    private val urlSafe = Regex("^[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]+$")
+    private val linkStart = Regex("(?i)https?://(?:www\\.)?|www\\.")
+    private const val CONNECTORS = "./-_=?&#:%+~@"
+
+    /**
+     * Day 11 (C): the vivo read "https://bit . ly/ demo1 23", with several spaces, which [suggest] does not cover.
+     * Offered only when the WHOLE recognised text is one link candidate: it starts with the only "http(s)://" or
+     * "www." in it, has 2 to [MAX_FRAGMENTS] fragments and at most [MAX_LENGTH] characters, every fragment uses only
+     * characters allowed in a link, and no fragment looks like an ordinary word (letters only, not right after a
+     * ".", "/" or similar, or a capitalised word). The candidate is the text with all whitespace removed; it must be a
+     * whole link for [LinkAnalyzer.isWellFormedUrl] whose host ends in an ending LoanGuard already knows. Returns null
+     * otherwise. A suggestion only: the user sees it, taps to use it, and can still edit it. Nothing is opened.
+     */
+    fun suggestJoined(text: String): String? {
+        val t = text.trim()
+        if (t.isEmpty() || t.length > MAX_LENGTH) return null
+        val parts = t.split(Regex("\\s+"))
+        if (parts.size < 2 || parts.size > MAX_FRAGMENTS) return null
+        if (parts.any { !urlSafe.matches(it) }) return null
+        val starts = linkStart.findAll(t).toList()
+        if (starts.size != 1 || starts[0].range.first != 0) return null
+        for (i in 1 until parts.size) {
+            val p = parts[i]
+            if (p.length < 2 || !p.all { it.isLetter() }) continue
+            val word = parts[i - 1].last() !in CONNECTORS
+            val capitalised = p[0].isUpperCase() && p.drop(1).all { it.isLowerCase() }
+            if (word || capitalised) return null
+        }
+        val joined = parts.joinToString("")
+        if (joined == text || linkStart.findAll(joined).count() != 1) return null
+        if (joined.trimEnd('.', ',', ')', ';', '!', '?', ']') != joined || !LinkAnalyzer.isWellFormedUrl(joined)) return null
+        return if (UrlParts.parse(joined).host.substringAfterLast('.') in endings) joined else null
+    }
 }

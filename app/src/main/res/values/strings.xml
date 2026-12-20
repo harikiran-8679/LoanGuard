@@ -529,4 +529,7 @@
     <!-- Day 11: neutral lender wording on the lowest two headings (E) -->
     <string name="finding_no_lender_named_neutral">This message mentions a loan but names no bank, NBFC or app, so it cannot be checked against RBI\'s directory. If you did not expect it, check with the lender directly.</string>
     <string name="finding_lender_unverifiable_neutral">This message mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI\'s directory. If you did not expect it, check with the lender directly.</string>
+    <!-- Day 11: split-link suggestion with several spaces (C) -->
+    <string name="ocr_url_joined">Possible correction. Check it matches the link on the screenshot.\nSpaces removed: %1$s\nRemoving a space inside a link can change where it goes.</string>
+    <string name="ocr_url_use_joined">Use this in the text box</string>
 </resources>

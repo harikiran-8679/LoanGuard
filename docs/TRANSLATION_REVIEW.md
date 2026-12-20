@@ -491,3 +491,12 @@ Reviewer notes: ev_check_passed is shown only right after EvidenceChain.verify p
 | `finding_lender_unverifiable_neutral` | This message mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI's directory. If you did not expect it, check with the lender directly. | यह संदेश किसी बैंक या लोन देने वाले का ज़िक्र करता है, पर किसी खास ऐप या लोन देने वाले का नाम नहीं लेता, इसलिए इसे RBI की सूची से जांचा नहीं जा सकता। अगर आपको इसकी उम्मीद नहीं थी, तो सीधे लोन देने वाले से पूछें। | ఈ సందేశం ఒక బ్యాంక్ లేదా రుణదాత గురించి చెబుతుంది, కానీ నిర్దిష్ట యాప్ లేదా రుణదాత పేరు చెప్పదు, కాబట్టి దీన్ని RBI జాబితాతో సరిచూడలేము. మీరు దీన్ని ఊహించకపోతే, నేరుగా రుణదాతను అడగండి. | NOT native-reviewed |
 
 Reviewer notes: Shown instead of finding_no_lender_named / finding_lender_unverifiable only under "No obvious warning signs" and "Some minor warning signs". Must not suggest the message is fine; it only says the lender cannot be checked and advises asking the lender directly.
+
+### Split-link suggestion with several spaces (C)
+
+| Key | English | Hindi | Telugu | Status |
+|---|---|---|---|---|
+| `ocr_url_joined` | Possible correction. Check it matches the link on the screenshot.\nSpaces removed: %1$s\nRemoving a space inside a link can change where it goes. | संभावित सुधार। जांचें कि यह स्क्रीनशॉट वाले लिंक से मेल खाता है।\nखाली जगह हटाई गई: %1$s\nलिंक के बीच की खाली जगह हटाने से वह किसी और जगह ले जा सकता है। | సాధ్యమైన సవరణ. ఇది స్క్రీన్‌షాట్‌లోని లింక్‌తో సరిపోలుతుందో చూడండి.\nఖాళీలు తీసివేయబడ్డాయి: %1$s\nలింక్ మధ్యలోని ఖాళీ తీసివేస్తే అది వేరే చోటికి వెళ్లవచ్చు. | NOT native-reviewed |
+| `ocr_url_use_joined` | Use this in the text box | इसे टेक्स्ट बॉक्स में डालें | దీన్ని టెక్స్ట్ బాక్స్‌లో పెట్టండి | NOT native-reviewed |
+
+Reviewer notes: ocr_url_joined must say it is only a possible correction, that spaces were removed, and that removing a space can change where a link goes. \n is a line break.

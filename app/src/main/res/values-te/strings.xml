@@ -477,4 +477,7 @@
     <!-- Day 11: neutral lender wording on the lowest two headings (E) -->
     <string name="finding_no_lender_named_neutral">ఈ సందేశం రుణం గురించి చెబుతుంది, కానీ ఏ బ్యాంక్, NBFC లేదా యాప్ పేరూ చెప్పదు, కాబట్టి దీన్ని RBI జాబితాతో సరిచూడలేము. మీరు దీన్ని ఊహించకపోతే, నేరుగా రుణదాతను అడగండి.</string>
     <string name="finding_lender_unverifiable_neutral">ఈ సందేశం ఒక బ్యాంక్ లేదా రుణదాత గురించి చెబుతుంది, కానీ నిర్దిష్ట యాప్ లేదా రుణదాత పేరు చెప్పదు, కాబట్టి దీన్ని RBI జాబితాతో సరిచూడలేము. మీరు దీన్ని ఊహించకపోతే, నేరుగా రుణదాతను అడగండి.</string>
+    <!-- Day 11: split-link suggestion with several spaces (C) -->
+    <string name="ocr_url_joined">సాధ్యమైన సవరణ. ఇది స్క్రీన్‌షాట్‌లోని లింక్‌తో సరిపోలుతుందో చూడండి.\nఖాళీలు తీసివేయబడ్డాయి: %1$s\nలింక్ మధ్యలోని ఖాళీ తీసివేస్తే అది వేరే చోటికి వెళ్లవచ్చు.</string>
+    <string name="ocr_url_use_joined">దీన్ని టెక్స్ట్ బాక్స్‌లో పెట్టండి</string>
 </resources>
