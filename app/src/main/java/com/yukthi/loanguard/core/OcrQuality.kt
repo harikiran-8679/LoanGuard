@@ -166,6 +166,17 @@ object OcrQuality {
         return Kind.WORD
     }
 
+    /** At least one whole, well-formed link, and nothing else but numbers and chat-app labels. */
+    private fun isUrlOnly(tokens: List<String>, kinds: List<Kind>): Boolean =
+        tokens.indices.any { LinkAnalyzer.isWellFormedUrl(tokens[it]) } &&
+            tokens.indices.all { LinkAnalyzer.isWellFormedUrl(tokens[it]) || kinds[it] == Kind.NUMBER || kinds[it] == Kind.UI }
+
+    /** Day 10 (D): the text is one or more whole links, with at most numbers and chat-app labels around them. */
+    fun isUrlOnly(text: String): Boolean {
+        val tokens = text.split(Regex("""\s+""")).filter { it.isNotEmpty() }
+        return isUrlOnly(tokens, tokens.map { classify(it) })
+    }
+
     private fun cp0IsJoinerOnly(token: String) = token.all { it == '\u200C' || it == '\u200D' }
 
     /**
@@ -179,6 +190,9 @@ object OcrQuality {
         val content = kinds.count { it == Kind.WORD || it == Kind.INDIC || it == Kind.NOISE }
         val noise = kinds.count { it == Kind.NOISE }
         val words = kinds.count { it == Kind.WORD || it == Kind.INDIC }
+        // Day 10 (D): a picture of a link alone ("https://bit.ly/demo123", maybe with a time stamp) has no sentences.
+        // Such text is not judged on sentences or length; every other reason below still applies.
+        val urlOnly = isUrlOnly(tokens, kinds)
 
         // Letters by script, outside chat-app labels.
         var letters = 0
@@ -205,7 +219,7 @@ object OcrQuality {
             }
         }
 
-        if (text.isBlank() || content == 0) {
+        if (text.isBlank() || content == 0 && !urlOnly) {
             reasons += if (tokens.isEmpty()) OcrQualityReason.TOO_SHORT else OcrQualityReason.NUMBERS_AND_UI_ONLY
             return OcrAssessment(OcrQualityLevel.UNREADABLE, reasons.toList())
         }
@@ -216,7 +230,7 @@ object OcrQuality {
             if (to.ordinal > level.ordinal) level = to
         }
 
-        val noiseShare = noise.toDouble() / content
+        val noiseShare = if (content == 0) 0.0 else noise.toDouble() / content
         if (noiseShare >= GIBBERISH_UNREADABLE) raise(OcrQualityLevel.UNREADABLE, OcrQualityReason.GIBBERISH_LATIN)
         else if (noiseShare >= GIBBERISH_DOUBTFUL) raise(OcrQualityLevel.DOUBTFUL, OcrQualityReason.GIBBERISH_LATIN)
 
@@ -231,10 +245,10 @@ object OcrQuality {
             raise(OcrQualityLevel.DOUBTFUL, OcrQualityReason.UNKNOWN_SCRIPT)
         }
 
-        if (letters < MIN_LETTERS) {
+        if (letters < MIN_LETTERS && !urlOnly) {
             raise(if (words == 0) OcrQualityLevel.UNREADABLE else OcrQualityLevel.DOUBTFUL, OcrQualityReason.TOO_SHORT)
         }
-        if (words < MIN_WORDS) {
+        if (words < MIN_WORDS && !urlOnly) {
             raise(if (words <= noise) OcrQualityLevel.UNREADABLE else OcrQualityLevel.DOUBTFUL, OcrQualityReason.NO_SENTENCES)
         }
 

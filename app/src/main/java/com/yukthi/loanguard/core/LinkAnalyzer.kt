@@ -8,15 +8,34 @@ object LinkAnalyzer {
     /** The screen checks at most this many characters and says so. */
     const val MAX_INPUT = 20_000
 
+    /** Site endings a bare site name may have (urlRegex). Day 10: also read by [OcrUrlRepair]; the text is unchanged. */
+    internal val siteEndings = listOf(
+        "com", "in", "net", "org", "co", "info", "biz", "online", "site", "app", "link", "live", "io", "me", "xyz", "top",
+        "click", "icu", "buzz", "loan", "cfd", "sbs", "rest", "cyou"
+    )
+
     private val urlRegex = Regex(
         "(?i)(https?://[^\\s<>\"']+|www\\.[^\\s<>\"']+|\\b(?:bit\\.ly|tinyurl\\.com|t\\.co|cutt\\.ly|rb\\.gy|is\\.gd|shorturl\\.at)/[^\\s<>\"']+)|" +
             // Day 7: a bare site name with no http or www, such as "pay-kyc.top/login". Lower case only, so a missing
             // space after a full stop ("loan.Click here") is not read as a link; e-mail addresses are skipped.
             "(?-i:(?<![@\\w.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+" +
-            "(?:com|in|net|org|co|info|biz|online|site|app|link|live|io|me|xyz|top|click|icu|buzz|loan|cfd|sbs|rest|cyou)" +
+            "(?:" + siteEndings.joinToString("|") + ")" +
             "(?![\\w-])(?:/[^\\s<>\"']*)?)"
     )
-    private val shorteners = setOf("bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy", "is.gd", "shorturl.at")
+    internal val shorteners = setOf("bit.ly", "tinyurl.com", "t.co", "cutt.ly", "rb.gy", "is.gd", "shorturl.at")
+
+    /**
+     * Day 10: true when [token] (minus trailing punctuation) is one whole link as this analyser reads links: http(s)://
+     * or www. or a shortener or bare site name, with a host that has a dot and a letter ending. Used by the picture
+     * quality gate only; it never changes what is analysed.
+     */
+    internal fun isWellFormedUrl(token: String): Boolean {
+        val t = token.trimEnd('.', ',', ')', ';', '!', '?', ']')
+        if (urlRegex.matchEntire(t) == null) return false
+        val host = UrlParts.parse(t).host
+        val labels = host.split('.')
+        return labels.size >= 2 && labels.all { it.isNotEmpty() } && labels.last().length >= 2 && labels.last().all { it in 'a'..'z' }
+    }
     private val riskyTlds = setOf("xyz", "top", "click", "icu", "buzz", "loan", "cfd", "sbs", "rest", "cyou")
     private val ipv4 = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$")
 

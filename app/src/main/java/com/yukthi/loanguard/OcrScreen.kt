@@ -49,6 +49,7 @@ import com.yukthi.loanguard.core.Ocr
 import com.yukthi.loanguard.core.AnalyseAction
 import com.yukthi.loanguard.core.OcrOption
 import com.yukthi.loanguard.core.OcrPreview
+import com.yukthi.loanguard.core.OcrUrlRepair
 import com.yukthi.loanguard.core.OcrQualityLevel
 import com.yukthi.loanguard.core.OcrQualityReason
 import com.yukthi.loanguard.core.OcrSource
@@ -302,6 +303,15 @@ private fun PreviewBody(preview: OcrPreview, onEdit: (String) -> Unit, onAnalyse
         pluralStringResource(R.plurals.ocr_char_count, preview.text.length, preview.text.length),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+    // Day 10 (D): a link read with a space inside it is joined only when the user taps this; the result stays editable
+    // and is what gets analysed. Nothing is opened.
+    val urlFix = if (preview.origin == TextOrigin.OCR) OcrUrlRepair.suggest(preview.text) else null
+    if (urlFix != null) {
+        Text(stringResource(R.string.ocr_url_suggest, urlFix), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = { onEdit(urlFix) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(stringResource(R.string.ocr_url_use))
+        }
+    }
     // Text typed into an emptied box counts as typed, so offer an easy way to empty it.
     if (preview.origin == TextOrigin.OCR && preview.text.isNotEmpty() && preview.effective != OcrQualityLevel.GOOD) {
         TextButton(onClick = { onEdit("") }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.ocr_clear_text)) }

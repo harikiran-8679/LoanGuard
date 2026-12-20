@@ -46,13 +46,22 @@ data class OcrPreview(
      */
     val qualityRulesApply: Boolean get() = origin == TextOrigin.OCR
 
+    /**
+     * Day 10 (D): the original read no longer counts when the text is now one whole link (accepted suggestion or a
+     * hand correction) and the read was doubted only for its shape: no sentences, too short, noise-like tokens (a
+     * link split by a space), numbers only. Low confidence, an unknown script or mostly symbols still count.
+     */
+    private val originalCounts: Boolean
+        get() = origin == TextOrigin.OCR && original != null &&
+            !(original.reasons.all { it in SHAPE_ONLY } && OcrQuality.isUrlOnly(text))
+
     val effective: OcrQualityLevel
-        get() = if (origin == TextOrigin.OCR && original != null) worse(original.level, current.level) else current.level
+        get() = if (originalCounts) worse(original!!.level, current.level) else current.level
 
     /** Reasons to show: those of the original read (while the text still comes from OCR) and of the current text. */
     val reasons: List<OcrQualityReason>
         get() = if (!qualityRulesApply) emptyList() else LinkedHashSet<OcrQualityReason>().apply {
-            if (origin == TextOrigin.OCR && original != null && original.level != OcrQualityLevel.GOOD) addAll(original.reasons)
+            if (originalCounts && original!!.level != OcrQualityLevel.GOOD) addAll(original.reasons)
             if (current.level != OcrQualityLevel.GOOD) addAll(current.reasons)
         }.toList()
 
@@ -77,6 +86,11 @@ data class OcrPreview(
     }
 
     companion object {
+        private val SHAPE_ONLY = setOf(
+            OcrQualityReason.NO_SENTENCES, OcrQualityReason.TOO_SHORT, OcrQualityReason.GIBBERISH_LATIN,
+            OcrQualityReason.NUMBERS_AND_UI_ONLY,
+        )
+
         fun fromRead(text: String, option: OcrOption, confidences: List<Float>?, devanagari: Boolean): OcrPreview {
             val first = OcrQuality.assess(text, confidences, devanagari)
             return OcrPreview(text, TextOrigin.OCR, option, first, first)
