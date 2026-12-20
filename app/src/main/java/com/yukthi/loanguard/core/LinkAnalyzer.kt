@@ -173,7 +173,7 @@ object LinkAnalyzer {
 
     private val loanInflections = listOf("loans")
 
-    private val demandCodes =setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS", "REMOTE_ACCESS", "PIN_REQUEST")
+    private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS", "REMOTE_ACCESS", "PIN_REQUEST")
 
     fun analyze(raw: String, rbi: RbiDirectory? = null): RiskResult {
         // A directory that did not load says nothing about any name.

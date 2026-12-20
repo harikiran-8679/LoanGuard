@@ -69,7 +69,7 @@ object AdvanceFee {
             "(released|credited|transferred|disbursed|sent|paid\\s+out)\\b"
     )
 
-    private val sentenceEnd =Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
+    private val sentenceEnd = Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
 
     /** [demands] is the text with warning clauses already removed. */
     fun demanded(demands: String): Boolean = demands.split(sentenceEnd).any { raw ->
