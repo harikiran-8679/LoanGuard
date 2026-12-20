@@ -1871,3 +1871,36 @@ pressed Cancel (nothing was sent). Gboard gesture input appended " to" to that s
 - A plural-only fee demand ("Loans approved. Pay 500 fee first.") gets no ADVANCE_FEE: `namesLoan` still matches
   "loan" as a whole word. Found while fixing E; not fixed (no reported finding).
 - Hindi and Telugu Day 10 strings are machine-drafted. Telugu OCR unsupported. Nothing run on the vivo.
+
+# Day 11: final polish and Evidence Vault documentation (20 Dec 2026, branch `day11-final-polish`)
+
+## Phase 0: baseline (no changes)
+Tree clean; `day10-stabilization` tip `99e861c` (docs only over APK source `8877d29`); `stable-d10-final` and
+`detection-frozen-v6` on `8877d29`. Branch `day11-final-polish` and tag `d11-cp0` on `99e861c`. APK SHA-256 match
+`builds/SHA256SUMS.txt` (Day 10 `8bcf3c06…a290`). v6 hash `3ec51ec2…52cc`, 10 detection files unchanged, dump
+1,004 lines byte-identical (copied to `builds/detection-outputs-d11-base.txt`). Baseline 267 tests, 0 failed,
+2 skipped; EvalTest excluded, so the suite is partial.
+
+## Phase 1: Evidence Vault security explanation (`docs/EVIDENCE_SECURITY.md`)
+Written from the source only, with file and function references; examples from synthetic records made by the real
+`EvidenceChain`/`EvidenceJson` (`Day11EvidenceExamplesTest`, which asserts the documented hashes) and checked with
+`tools/verify_evidence.py` and a separate plain-hashlib recomputation. Main findings:
+- **The Keystore key is not authentication-bound.** No `setUserAuthenticationRequired` or related setting exists
+  anywhere in the source; `SecureStorage.createKey` sets only purposes, GCM, no padding and 256 bits. The unlock is
+  an app-level gate (`LockState`, `EvidenceLock`, `LockCard`), relocked on stop and tab change; `FLAG_SECURE` on.
+- Vault hash = `last.hash` of the live vault; export hash = `ExportFacts.headHash` = head hash of the exported
+  snapshot. Neither is a file checksum (the Day 8 reading was correct).
+- Delete All does not remove exports in Downloads or shared files (confirmed in `EvidenceExports.deleteAll`).
+- The `EvidenceChain` KDoc mentions a "planned: Keystore-signed head"; it is not implemented (code comment left
+  unchanged, since `EvidenceChain.kt` may not be edited).
+- `--head` compares with the last record only; checking a later export against an older noted hash needs record
+  N-1 (documented with a one-line command).
+- No `dataExtractionRules`: on Android 12+ a device-to-device transfer may copy app files; the key does not move, so a
+  copied vault reads as `KeyLost`.
+
+Corrections to existing docs (documentation only, no code change):
+- README "Stored data is protected by the Keystore key" overstated it (and used a banned word about evidence). Now:
+  "The unlock gates the screen only. Stored data is encrypted with a Keystore key that is not bound to the unlock",
+  with a link to the new document.
+- README limitation "The hash chain does not detect removal of the newest records" was incomplete: with a head hash
+  noted elsewhere and `--head`, it does. Now says so.

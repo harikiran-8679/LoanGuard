@@ -80,8 +80,9 @@ threats. Reachable from a High result and from Evidence. Nothing you tick is sav
   or a news item ("apps say they will...", with advice not to pay) is not treated as a threat.
 - **Capture health:** shows whether capture is running, with a restart button and battery-setting help.
   Threats that arrive while saving is impossible are counted, without their content.
-- **Unlock:** the tab opens with a fingerprint, face or screen lock. **The unlock protects the screen. Stored data
-  is protected by the Keystore key.** The key is not bound to the unlock, so capture can run in the background.
+- **Unlock:** the tab opens with a fingerprint, face or screen lock. **The unlock gates the screen only. Stored data
+  is encrypted with a Keystore key that is not bound to the unlock**, so capture can run in the background and code
+  running as this app can decrypt without a prompt. Details: [docs/EVIDENCE_SECURITY.md](docs/EVIDENCE_SECURITY.md).
 - **Manual add:** paste a message and save it.
 - **Encrypted storage:** AES-256-GCM with a key held in Android Keystore.
 - **Tamper-evident records:** each record is linked to the one before it by a hash, so later changes can be detected.
@@ -282,7 +283,8 @@ learning (not started; no model exists in the app).
 - Repeated identical lines in one inbox-style notification, or around a restart, can be saved once instead of twice.
 - A directory match says nothing about safety, and the snapshot gets old.
 - A real threat worded as a report of someone else's threat, together with safety advice, can be missed.
-- The hash chain does not detect removal of the newest records.
+- The hash chain does not detect removal of the newest records, or a rebuilt chain, unless a head hash noted
+  elsewhere earlier is compared (`verify_evidence.py --head`).
 - Times come from the phone's clock.
 - Hindi and Telugu text in the PDF looks right but cannot be reliably copied or searched. The PDF's headings and
   guidance are in English only.
