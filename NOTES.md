@@ -1983,3 +1983,44 @@ Analyse. Detection copes with a missing ₹ only in the tested lending-and-payme
 (no new rule): "Pay 7800 / 800 / ₹800 before receiving the loan" and "Loan approved. Pay 7800 processing fee before
 disbursal." → Be careful (MEDIUM 35, ADVANCE_FEE + NO_LENDER_NAMED), typed and after `OcrText.forAnalysis`; "Your
 EMI of 7800 is due on 5 January." stays LOW 10. README limitation and DEVICE_CHECKLIST updated.
+
+## Phases 7-9: gate, release build, emulator, release record (20 Dec 2026)
+An earlier session stopped during emulator checks (API error 402). The gate was re-run from a clean tree at
+`6dc3b2d` because no gate record had been written.
+
+**Gate:** 284 JVM tests, 0 failed, 2 skipped (`ScalabilityBenchmark`); `EvalTest` excluded, so the suite is
+**partial**. Lint 0 errors, 25 warnings, 1 hint. `check_strings` OK. Merged manifests (app and DemoLoan, debug and
+release): no INTERNET or ACCESS_NETWORK_STATE, `allowBackup="false"`. v6 detection hash `3ec51ec2...52cc`, no diff
+from `detection-frozen-v6` on the 10 files, dump 1,004 lines byte-identical to the base and v6 dumps. No change since
+`day10-stabilization` to storage, chain, codec, exporters, auth, Threat Shield, scoring, onboarding, OCR quality,
+manifest or Gradle files.
+
+**Release APK:** `builds/LoanGuard-day11-polish-release.apk`, 30,165,223 bytes, SHA-256
+`f070af95de6cdd37a00362a634882b4f06bd8dfb41493deabc9598e6ad3b1d0e`. APK source commit `6dc3b2d` (tag
+`stable-d11-final`); a clean rebuild of it gave the same 564 entries (CRC and size), with a different file hash.
+ABIs arm64-v8a and armeabi-v7a. Android debug keystore, v2, certificate SHA-256 720340a7...cc4c. Production signing
+NOT CONFIRMED. `aapt dump permissions` identical to Day 10. The commit that adds this record is documentation only.
+
+**Emulator** (API 37, synthetic data; images in `builds/d11-shots/`; a throwaway AVD was used for the later checks
+because the existing one had a screen lock whose PIN was not available):
+- In-place upgrade from Day 10 (Hindi, 2 records, DemoLoan watched): no setup guide, all kept, chain check passed.
+- Evidence (checked through the UI text tree; `FLAG_SECURE` makes its screenshots black, so its **layout was not
+  visually checked**): details closed by default and open after rotation; both hash copies; PDF and JSON export;
+  `verify_evidence.py` OK with and without `--head`, fails with a wrong head; Delete all keeps the Downloads files;
+  export disabled with no records; relocks on tab change and background. The failed-chain state was not produced on
+  the emulator (unit test `Day11ChainCheckTest` only).
+- Buttons: en, hi, te at font scale 1.0 and 2.0 (Link Guard, result, Device Scan, Protection Mode; OCR preview in
+  hi 2.0, te 2.0, en 1.0). Landscape only at 2.0. The first set of button screenshots was all English 1.0
+  despite its file names and was replaced (`m_*` files).
+- Six Day 10 inputs and five benign inputs: expected verdicts. Lender wording shown on the benign ones.
+- OCR: the suggestion and tap path worked for a picture read as `https://bit.ly/ demo123`. Pictures meant to mimic
+  the vivo read came out as `https:/bit. ...` (one slash), so no suggestion; the vivo's multi-space string is covered
+  by the unit test only. Blank, gibberish and Telugu pictures stayed blocked.
+- Threat Shield (equivalents, Shell watched): 4 of 4 saved, 5 of 5 ignored. Device Scan DemoLoan Be careful.
+- Setup guide on a fresh install, Skip, status chip "off", no guide after relaunch once finished.
+
+**Seen, not fixed** (layout code not changed by Day 11, judged from the diff):
+- Font 2.0, English: "Pick screenshot" breaks inside the word (same on the Day 10 APK).
+- Font 2.0, landscape: the fixed header and tabs leave very little room for content.
+- Font 2.0: the Device Scan reason line is cut with "..." (English, Telugu).
+- Rotation closes the Protection Mode screen and the picture preview.

@@ -310,6 +310,8 @@ learning (not started; no model exists in the app).
   read "₹800" as "7800". LoanGuard does not insert a ₹, change a digit or guess an amount. The preview says "Check the
   text. Fix any mistakes before you analyse it." and the text can be edited before analysis. Detection copes with a
   missing ₹ only in the tested lending-and-payment wording ("pay 800 before receiving the loan").
+- At the largest font size some layouts are cramped: a button label can break inside a word, a scan reason can be
+  cut short, and landscape leaves little room. Rotation closes Protection Mode and the picture preview.
 - Known gap: a harmless Hindi sentence of the form "if there's no time today (नहीं ... तो), we'll send the
   wedding photos to relatives" is flagged as a threat; this older Hindi condition rule does not require a money word.
 
