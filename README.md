@@ -213,6 +213,22 @@ tools/                           Demo script and measurement script
 
 ## Status
 
+Day 10 (stabilisation, branch `day10-stabilization`, provisional APK `builds/LoanGuard-day10-stabilize-release.apk`,
+NOT installed on the vivo and NOT the submission candidate until the team lead approves; the Day 9 APK still is).
+Six findings from testing on the vivo were fixed and checked with team-written cases and on the emulator only:
+
+- A fee asked "before the amount is released", or with the payout "after you pay" (including "approved credit
+  amount" wording), is now caught as a fee asked before the loan.
+- A picture that loses the rupee sign ("Pay 800 before receiving the loan") is caught the same way as the typed text.
+  A bare number counts only right after a pay word, never a date, time, percentage or number of days.
+- "Personal loans available..." is treated as a loan message; its score does not change.
+- A picture of a link alone can be analysed. If a link was read with a space in it ("https://bit. ly/demo123"), the
+  app offers "Use this link"; it never changes the text by itself.
+- A low score with a real warning sign (for example a shortened link) is headed "Some minor warning signs" instead of
+  "No obvious warning signs". Scores are unchanged.
+
+Detection is frozen again as `detection-frozen-v6`. Details, tests and limits are in NOTES.md (Day 10).
+
 Day 8 (Pixel 8 emulator, API 37, the provisional release APK `builds/LoanGuard-day8-release.apk`, synthetic data):
 the following worked:
 
@@ -284,6 +300,10 @@ learning (not started; no model exists in the app).
   team wrote and used for the fix; this is not an independent result. Detection was frozen again afterwards
   (`detection-frozen-v3`).
 
+- Day 10: the rupee sign is often dropped when a picture is read; only "pay/send/deposit/transfer/remit + number"
+  is treated as an amount without it. A link read with a missing letter ("htps://") is not repaired; correct it by
+  hand. The split-link offer covers only link endings LoanGuard already knows. A fee demand that says only "loans"
+  (plural), never "loan", can still be missed.
 - Known gap: a harmless Hindi sentence of the form "if there's no time today (नहीं ... तो), we'll send the
   wedding photos to relatives" is flagged as a threat; this older Hindi condition rule does not require a money word.
 

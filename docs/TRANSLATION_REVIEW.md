@@ -446,3 +446,19 @@ Drafted by the team's coding assistant on 20 Dec 2026. **Machine-drafted, NOT na
 | `shield_info_active` | Only apps you chose are checked. It does not catch every threat. | सिर्फ़ आपके चुने हुए ऐप जांचे जाते हैं। यह हर धमकी नहीं पकड़ता। | మీరు ఎంచుకున్న యాప్‌లు మాత్రమే తనిఖీ అవుతాయి. ఇది ప్రతి బెదిరింపునూ పట్టుకోదు. | NOT native-reviewed |
 | `shield_try_again` | Try again | फिर कोशिश करें | మళ్లీ ప్రయత్నించండి | NOT native-reviewed |
 | `shield_choose_apps` | Choose apps | ऐप चुनें | యాప్‌లు ఎంచుకోండి | NOT native-reviewed |
+
+## Day 10 strings (weak-signal heading and split-link suggestion; machine-drafted, NOT native-reviewed)
+
+| Key | English | Hindi | Telugu | Status |
+|---|---|---|---|---|
+| `verdict_weak` | Some minor warning signs | कुछ छोटे चेतावनी संकेत | కొన్ని చిన్న హెచ్చరిక సంకేతాలు | NOT native-reviewed |
+| `explain_weak` | A minor warning sign was found: %1$s. It is not strong on its own, and the message is not confirmed safe. | एक छोटा चेतावनी संकेत मिला: %1$s। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है। | ఒక చిన్న హెచ్చరిక సంకేతం కనిపించింది: %1$s. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు. | NOT native-reviewed |
+| `explain_weak_plain` | A minor warning sign was found. It is not strong on its own, and the message is not confirmed safe. | एक छोटा चेतावनी संकेत मिला। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है। | ఒక చిన్న హెచ్చరిక సంకేతం కనిపించింది. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు. | NOT native-reviewed |
+| `explain_weak_link` | A warning sign about the link was found: %1$s. It is not strong on its own, and the message is not confirmed safe. | लिंक के बारे में एक चेतावनी संकेत मिला: %1$s। अकेले यह मज़बूत संकेत नहीं है, पर संदेश सुरक्षित साबित नहीं हुआ है। | లింక్ గురించి ఒక హెచ్చరిక సంకేతం కనిపించింది: %1$s. ఇది ఒక్కటే బలమైన సంకేతం కాదు, కానీ సందేశం సురక్షితమని నిర్ధారణ కాలేదు. | NOT native-reviewed |
+| `weak_link_hidden` | the link hides or disguises where it goes | लिंक छिपाता है कि वह असल में कहां ले जाता है | లింక్ అసలు ఎక్కడికి వెళ్తుందో దాచిపెడుతుంది | NOT native-reviewed |
+| `weak_link_odd` | the link uses a website ending often used by throwaway sites | लिंक का वेबसाइट अंत ऐसा है जो अक्सर कुछ दिन चलने वाली साइटें इस्तेमाल करती हैं | కొద్ది రోజులే ఉండే సైట్లు తరచుగా వాడే వెబ్‌సైట్ ముగింపు ఈ లింక్‌కు ఉంది | NOT native-reviewed |
+| `weak_link_http` | the link is not encrypted | लिंक एन्क्रिप्टेड नहीं है | లింక్ ఎన్‌క్రిప్ట్ చేయబడలేదు | NOT native-reviewed |
+| `ocr_url_suggest` | This link may have been read with a space in it. Did you mean %1$s? | हो सकता है यह लिंक बीच में खाली जगह के साथ पढ़ा गया हो। क्या आपका मतलब %1$s था? | ఈ లింక్ మధ్యలో ఖాళీతో చదవబడి ఉండవచ్చు. ఇది %1$s కావచ్చా? | NOT native-reviewed |
+| `ocr_url_use` | Use this link | यह लिंक इस्तेमाल करें | ఈ లింక్ వాడండి | NOT native-reviewed |
+
+Reviewer notes: `explain_weak*` must not read as reassurance or as an alarm, and must keep "not confirmed safe" (hi: "सुरक्षित साबित नहीं हुआ है", te: "సురక్షితమని నిర్ధారణ కాలేదు"). `ocr_url_suggest` must stay a question.

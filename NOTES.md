@@ -1724,3 +1724,150 @@ Exact outputs on the v5 code (reproduction):
   URGENCY 8). Excluding lender-identity findings keeps the weak heading rare, as asked.
 - **Threat Shield:** `ChatCapture` and `ThreatClassifier` do not call `LinkAnalyzer` or `AdvanceFee`; the A/B/C/E
   rules cannot change capture. Their tests are still run.
+
+## Phase 3: detection fixes (commits d077eb6, 5a9c2d5; tag `d10-cp3`)
+Each new rule needs all three: **lending context** (the caller: `namesLoan || claimsRbi || loanContext`), a
+**payment demand** (the existing `demand` list, or `payOrder` when the sentence says the fee is deducted) and
+**payment-before-funds ordering**, in the same sentence. No weight, score band or threshold changed.
+- **A** (`AdvanceFee.upfront`): "before / prior to + (the|your)? (loan|credit)? amount|money|funds|loan|credit|cash +
+  (is|are|will be|gets|being)? released|credited|transferred|disbursed|sent|paid out".
+- **B** (`AdvanceFee.afterYouPay` + `fundsMove`, and the `LinkAnalyzer` gate): "after / once / until you
+  pay|deposit|send|transfer|remit" (not "pay nothing / no / zero") counts only when the same sentence says the
+  loan/credit/amount/money/funds "will (only)? (not)? be released|credited|transferred|disbursed|sent|paid out".
+  `AdvanceFee.demanded` now also runs when `loanContext` holds (credit plus offer wording). No new fee word.
+- **C** (`AdvanceFee.bareAmount`): a bare number counts as the payment only directly after pay|send|deposit|transfer|
+  remit (optional rs/inr), and never when followed by a time, date, %, ordinal, a month or a span of
+  days/hours/weeks/months/years. Plus "prior to" next to the existing "before receiving/getting/...".
+- **E** (`LinkAnalyzer`): `loanRelated = loanOffer || "loans" || findings`. Only the flag changes; no finding, score.
+- **Threat Shield:** `ChatCapture`/`ThreatClassifier` share none of these rules; their tests and the 4 + 5 equivalent
+  messages were run anyway (unchanged).
+
+## Phase 4: OCR gate (D) and verdict presentation (F) (commits ea6a3d4, 408aadc, 8877d29; tag `d10-cp4`)
+- **D1 URL-only acceptance** (`OcrQuality`): text made of at least one whole link (`LinkAnalyzer.isWellFormedUrl`:
+  http(s):// or www. or a shortener or bare site, host with a dot and a letter ending), with at most numbers and
+  chat-app labels beside it, is not judged on sentences (NO_SENTENCES) or length (TOO_SHORT), and no longer takes the
+  early NUMBERS_AND_UI_ONLY exit. Gibberish, symbols, script, Devanagari share and low confidence still apply.
+- **D2 edit after a bad read** (`OcrPreview`): when the current text is URL-only and the original read was doubted only
+  for its shape (NO_SENTENCES, TOO_SHORT, GIBBERISH_LATIN, NUMBERS_AND_UI_ONLY), the original read no longer counts.
+  A read doubted for low confidence, unknown script or symbols still counts (worst of both, as before).
+- **D3 suggestion** (`OcrUrlRepair`, `OcrScreen`): only for picture text, only one unambiguous place, only the spaces
+  removed. Endings: `LinkAnalyzer.siteEndings` (the list that was inside `urlRegex`, moved to a named list, same
+  regex) plus the endings of `LinkAnalyzer.shorteners`. No new TLD list. A `.in` or any other ending outside these is
+  not suggested (the user can correct by hand). Shown as "This link may have been read with a space in it. Did you
+  mean ...?" + "Use this link"; the tap puts the joined text in the editable box; nothing is analysed until Analyse.
+- **F** (`ResultSummary`, `MainActivity`): `WEAK_SIGNALS` "Some minor warning signs" when the level is LOW and a
+  finding with points is not lender identity only (NO_LENDER_NAMED, LENDER_UNVERIFIABLE, NAMED_APP_NOT_IN_DIRECTORY).
+  Neutral colours, a rounded mark with "!", no "What to do now"/Protection Mode, "Why this result?" as before. A link
+  sign is named in plain words ("the link hides or disguises where it goes"; "uses a website ending often used by
+  throwaway sites" for ODD_TLD; "is not encrypted" for PLAIN_HTTP) and ends "the message is not confirmed safe". Same
+  mapping for OCR_NO_SIGNS; OCR_NOT_ENOUGH stays "Unable to assess". Dev sets: 2 of 308 LOW results change heading.
+  Five states: No obvious / Some minor / Be careful / High risk / Unable to assess. No score, level or finding changes.
+- 9 strings in en/hi/te (hi/te machine-drafted, listed in `docs/TRANSLATION_REVIEW.md`).
+
+## Red/green (24 new tests; before = v5 code with the null stub, after = 8877d29)
+| Test | Before | After |
+|---|---|---|
+| Day10FindingsTest.findingA_payBeforeAmountReleased | red (4 of 6 missed) | green |
+| Day10FindingsTest.findingB_fundsMoveOnlyAfterYouPay | red (4 of 6 missed) | green |
+| Day10FindingsTest.findingC_bareAmountAfterPayVerb | red (5 of 7 missed) | green |
+| Day10FindingsTest.findingC_pictureTextWithBreaksAndSpaces | red (3 of 3) | green |
+| Day10FindingsTest.findingE_pluralLoanAdvertIsLoanRelatedWithoutRaising | red | green |
+| Day10FindingsTest.typedAndPictureTextGiveTheSameFindings | red | green |
+| Day10FindingsTest.noFeeCaseIsPushedToHighByTheFeeAlone | green | green |
+| Day10CounterexamplesTest (4 tests: benign, e-mail query, @ in query/fragment, Threat Shield 4+5) | green | green |
+| Day10OcrUrlTest.splitLinkGetsAConfirmableSuggestion | red | green |
+| Day10OcrUrlTest.acceptedSuggestionIsAnalysableAndShortLinkFires | red | green |
+| Day10OcrUrlTest.handCorrectedOrDirectlyReadUrlIsAnalysable | red | green |
+| Day10OcrUrlTest.brokenReadIsShownUnchanged..., noSuggestionWhenNotUnambiguous, otherReasonsStillApply, writeFixtureGateTable | green | green |
+| Day10VerdictTest.lowWithARealSignIsWeak | red | green |
+| Day10VerdictTest.weakHasNoMainActionAndNamesTheLink | red | green |
+| Day10VerdictTest.newStringsInAllLanguages, weakWordingIsNeitherReassuringNorAlarming | red | green |
+| Day10VerdictTest.otherStatesUnchanged, presentationNeverChangesTheResult | green | green |
+Total 13 red → 0 red. The string-key list in Day10VerdictTest grew from 5 to 9 keys when the strings were written.
+
+## Phase 5: freeze (detection files changed → `detection-frozen-v6`)
+- `git diff detection-frozen-v5..8877d29 --stat` on the 10 files: AdvanceFee.kt (+30/-2), LinkAnalyzer.kt (+34/-4); the
+  other eight unchanged. OcrQuality, OcrPreview, OcrUrlRepair, ResultSummary, UI files and strings are NOT part of the
+  10-file hash.
+- **New 10-file hash** (same method, 96,606 bytes): `3ec51ec210403e33fb5827420785eb0132eef5adbea6cc68a682983cb6ec52cc`.
+  **The v5 hash `39e63447...9161` no longer applies.** Ten files + OcrText:
+  `f23f86c4a8c5b8b5566d24ebe0e7f5a4c1de78499fc26413fde9f9042767d7a0`. Prefixes: AdvanceFee dac18303, LinkAnalyzer
+  c43fa221; OcrQuality 8f5eec31, OcrPreview e478d0d0, OcrUrlRepair 0b27e6f5, ResultSummary 8b3c0188.
+- **Dump:** 1,004 lines, **byte-identical** to `builds/detection-outputs-d10-base.txt` and to v5 (SHA-256 c00c494f...238d).
+  No line changed, so no change needs explaining: none of the dev, pair, benign, OCR-fixture or scan texts uses the
+  new forms. Saved as `builds/detection-outputs-v6.txt` (git-ignored). The dump does not record `loanRelated` (E).
+- **Dev sets (tuned on; regression check only, not accuracy):** real_dev60 Link Guard 15/15 caught, 0/24 false
+  alarms (v5 15/15, 0/24); Threat Shield 15/15, 0/45 (same); Day 7 new 18/18 and 18/18, 0/32 and 0/32 (same);
+  Day 8 pairs 40/40, 0/40 (same); Day 8 fee and Telugu threat sets pass (same). Day 3 dev: NOT RE-RUN (EvalTest
+  excluded; its dump lines are identical). Measured on a synthetic test set written by the team, not on real messages.
+- OCR gate table (all 269 OCR fixture texts, `Day10OcrUrlTest.writeFixtureGateTable`): before and after identical;
+  no fixture is URL-only, so no row changed.
+- `detection-frozen-v6` (local) is on **8877d29**, created only after the Phase 6 gates and the Phase 7 emulator pass.
+
+## Phase 6: gates (on 8877d29, once)
+- JVM: **267 tests, 0 failed, 2 skipped** (the same two benchmarks), EvalTest excluded (**partial suite**).
+- Lint: 0 errors, 25 warnings (same count and ids as before; none in Day 10 files). `check_strings.sh` OK (445 English).
+- Merged manifests (app and demoloan, debug and release): no INTERNET, no ACCESS_NETWORK_STATE, allowBackup="false".
+- `aapt dump permissions` of the Day 10 APK: identical to the Day 9 APK (QUERY_ALL_PACKAGES, USE_BIOMETRIC,
+  USE_FINGERPRINT, the dynamic-receiver permission). Empty diff.
+- `git diff --stat day9-onboarding..8877d29`: NOTES.md, MainActivity.kt, OcrScreen.kt, core/AdvanceFee, LinkAnalyzer,
+  OcrPreview, OcrQuality, OcrUrlRepair (new), ResultSummary, three strings.xml, four new tests. No Evidence, crypto,
+  Device Scan scoring, Threat Shield service or onboarding file.
+
+## Phase 7: release build and emulator (Pixel 8 AVD, API 37, arm64, `emulator-5580`, wiped; synthetic data only)
+The vivo was connected over USB during this phase; every adb command went through a wrapper fixed to
+`emulator-5580`. Nothing was installed, cleared or opened on the vivo. Screenshots: `builds/d10-shots/` (git-ignored,
+emulator images; the Evidence tab blocks screenshots, so it was checked through UI dumps). Renders:
+`builds/d10-ocr/` (git-ignored; macOS Helvetica 44 pt, 1080 px, and Kohinoor Devanagari for one ₹ variant).
+| Check | Result |
+|---|---|
+| Typed A | Be careful, 35, fee asked before the loan |
+| Typed B | Be careful, 25, ADVANCE_FEE |
+| Typed C without ₹ / with ₹ | Be careful, 35 / Be careful, 35 |
+| Typed E | No obvious warning signs, 0, "No obvious warning signs were found..." (not "does not look like a loan offer") |
+| Five benign equivalents | all No obvious warning signs (EMI reminder 10, NO_LENDER_NAMED as on v5; e-mail query URL 0) |
+| `https://bit.ly/demo123` / `@`-userinfo URL | Some minor warning signs, 15, link sign named, no main action |
+| Picture A / B / C no ₹ / C ₹ (Helvetica) / C ₹ (Kohinoor) | all Be careful, "Read from a picture" |
+| What ML Kit returned for ₹ | **dropped** in every render: "Pay 800 before...", "charge of 450" |
+| Picture of `https://bit.ly/demo123` | read as "**htps**://bit.ly/demo123" (one t lost): rejected (numbers/labels only), no suggestion (not the split shape), Analyse off; hand-corrected to https: Analyse on, Some minor warning signs |
+| Picture of `https://bit. ly/demo123` | read exactly with the space; text unchanged; rejected (gibberish, no sentences, as on the vivo); suggestion shown; "Use this link" → `https://bit.ly/demo123` in the editable box; Analyse → Some minor warning signs |
+| Telugu te_03 / te_01, blank | rejected as before, Analyse off |
+| Blurred English chat | read and analysed as before (No obvious, picture wording) |
+| Threat Shield equivalents (Shell notifications, en/hi/te) | 4 of 4 threats saved, 0 of 5 harmless saved (JSON check: counts only) |
+| Day 9 chip / setup guide | "off" → "on for chosen apps" after access + ticks; guide reopens and closes |
+| In-place upgrade: Day 9 APK, Hindi, 1 manual synthetic record, DemoLoan ticked, then `install -r` Day 10 | no guide; Hindi kept; 1 record; chain "verified"; DemoLoan ticked |
+| JSON export + `verify_evidence.py --head` | "OK: 1 records verified", head matches (and later 5 records) |
+| PDF export | 48,394 bytes, valid |
+| Device Scan DemoLoan | Be careful, then High risk with Contacts + SMS granted; Protection Mode opens |
+| Fresh install | step 1 of the guide |
+| Font 1.0 and 2.0, en/hi/te: weak result and link suggestion | all visible inside the screen width, buttons reachable; te 2.0, hi 2.0, en 2.0 checked by eye |
+| Rotation | weak result kept in landscape and back; the picture preview closes on rotation, as documented in OcrScreen (preview held in memory only) |
+Settings restored (font 1.0, auto-rotate on); test notifications cancelled; exports deleted.
+Scripted-pass notes: Gboard opened a "Using Google Translate" consent dialog once while typing the manual record; I
+pressed Cancel (nothing was sent). Gboard gesture input appended " to" to that synthetic record.
+
+## Release record
+- **APK** `builds/LoanGuard-day10-stabilize-release.apk`, 30,133,011 bytes, SHA-256
+  `8bcf3c0601688159e80c6816fd85c0d98531ff1dcae862a0649807fba7d9a290` (a checksum of the file, not a commit; appended
+  to `builds/SHA256SUMS.txt`). Built with `./gradlew clean :app:assembleRelease` from a clean tree.
+- **APK source commit = 8877d29** (tags `stable-d10-final`, `detection-frozen-v6`, both local). The docs commit that
+  adds this record is documentation only and is not in the APK.
+- ABIs arm64-v8a, armeabi-v7a; minSdk 26, targetSdk 37, versionCode 1. Signed with the Android debug keystore, v2 only,
+  one signer "C=US, O=Android, CN=Android Debug", certificate SHA-256 720340a7...cc4c (same as Day 8/9).
+  **Production signing NOT CONFIRMED.**
+- Day 8 and Day 9 APKs, their checksums, `detection-frozen`...`-v5`, `stable-d8-*`, `stable-d9-onboarding`, `day8`
+  and `day9-onboarding` are unchanged. Nothing pushed, merged, released or tagged as a submission candidate.
+  **The Day 9 APK remains the submission candidate until the team lead approves Day 10.**
+
+## Day 10 limitations
+- All Day 10 cases are team-written after seeing the failures; tuned, not independent. Holdout_40 still unscored.
+- The Threat Shield set is an equivalent, not an exact replay of the vivo messages.
+- ₹ in pictures: the emulator's ML Kit drops it; real vivo screenshots and fonts may differ (not checked). The bare-
+  amount rule covers "pay 800 ..." only right after a pay verb; "a 800 fee" without ₹ is still not a fee noun.
+- ML Kit can drop letters in a link ("htps://"); that is not repaired or suggested, only hand correction works.
+- Split-link suggestion: only for the endings LoanGuard already lists (com, in, net, org, co, ..., plus ly, gy, gd,
+  at from the shorteners). ".gov", ".edu" and other endings outside the list
+  are not suggested; the user can still correct the text by hand.
+- A plural-only fee demand ("Loans approved. Pay 500 fee first.") gets no ADVANCE_FEE: `namesLoan` still matches
+  "loan" as a whole word. Found while fixing E; not fixed (no reported finding).
+- Hindi and Telugu Day 10 strings are machine-drafted. Telugu OCR unsupported. Nothing run on the vivo.

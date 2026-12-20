@@ -343,3 +343,30 @@ signing certificate with the installed app, before installing.
       The setup guide appears. On step 2, open notification settings; if the LoanGuard switch is greyed out, come
       back: the "Allow restricted settings" hint and "Open app info" appear. Follow them and turn access on.
 - [ ] Re-run the still-pending v5 checks ("Day 8 fee fix" and "Day 8 Telugu threat fix" above).
+
+## Day 10 stabilisation (only after the team lead approves installing `LoanGuard-day10-stabilize-release.apk` with install -r)
+
+Nothing below has been run on the vivo. Do not uninstall or clear data. Compare the APK's SHA-256 with
+`builds/SHA256SUMS.txt` (`8bcf3c06...a290`) and its signing certificate with the installed app before installing.
+
+- [ ] `adb install -r`: no setup guide; language, evidence count, chosen apps and notification access unchanged;
+      Evidence chain check still "verified".
+- [ ] Type each, then send each as a screenshot (Pick screenshot): expected "Be careful", fee asked before the loan:
+      - "Your 45000 loan is ready. Deposit 650 before the amount is released."
+      - "The approved credit amount will be transferred after you pay the activation charge of ₹450."
+      - "Pay ₹800 before receiving the loan." (also note what the preview shows for ₹ on the vivo)
+- [ ] "Personal loans available up to ₹2 lakh. Apply today to check your eligibility.": "No obvious warning signs"
+      with "No obvious warning signs were found..." (not "does not look like a loan offer").
+- [ ] Screenshot of `https://bit.ly/demo123`: if the preview shows "https://bit. ly/demo123", the text is not changed
+      by itself, "Use this link" appears, tapping it puts `https://bit.ly/demo123` in the box, and Analyse gives
+      "Some minor warning signs" naming the link. If the preview shows the link without a space, Analyse is allowed.
+      A link fixed by hand is also analysable.
+- [ ] Typed `https://bit.ly/demo123` and a `@`-userinfo link: "Some minor warning signs", no "What to do now" button.
+- [ ] The five benign inputs from the earlier run (Aadhaar and PAN documents; pending repayment by tomorrow; EMI of
+      ₹2,450 due 25 December; "Never pay an advance fee to receive a loan. Do not share your OTP with anyone.";
+      `https://example.com?email=test@example.com`): all "No obvious warning signs"; the e-mail URL stays 0/100.
+- [ ] Threat Shield on WhatsApp: the same 4 synthetic threats are saved (4 of 4) and the same 5 harmless messages are not
+      (5 of 5), in English, Hindi and Telugu.
+- [ ] Device Scan: DemoLoan Be careful, High risk with Contacts and SMS; ordinary apps under "Review permissions".
+- [ ] Evidence: save, PDF export, JSON export checked with `tools/verify_evidence.py --head`, copy hash.
+- [ ] Telugu UI at the largest font size: the "Some minor warning signs" result and the link suggestion are readable.
