@@ -171,7 +171,9 @@ object LinkAnalyzer {
     private val loanWords = listOf("loan", "\u0932\u094B\u0928", "\u0C30\u0C41\u0C23\u0C02", "\u0C32\u0C4B\u0C28\u0C4D", "emi", "cash advance",
         "\u0915\u0930\u094D\u091C", "\u090B\u0923")
 
-    private val demandCodes = setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS", "REMOTE_ACCESS", "PIN_REQUEST")
+    private val loanInflections = listOf("loans")
+
+    private val demandCodes =setOf("ADVANCE_FEE", "OTP_REQUEST", "CONTACT_ACCESS", "REMOTE_ACCESS", "PIN_REQUEST")
 
     fun analyze(raw: String, rbi: RbiDirectory? = null): RiskResult {
         // A directory that did not load says nothing about any name.
@@ -221,7 +223,8 @@ object LinkAnalyzer {
         val claimsRbi = findings.any { it.code == "RBI_REGULATED_CLAIM" || it.code == "RBI_APPROVED_CLAIM" }
         if (findings.none { it.code == "ADVANCE_FEE" } &&
             ((loanContext && (advanceRegex.containsMatchIn(demands) || IndicSignals.advanceFee(demands))) ||
-                ((namesLoan || claimsRbi) && AdvanceFee.demanded(demands)))) {
+                // Day 10 (B): credit together with offer wording ("approved credit amount") is lending context too.
+                ((namesLoan || claimsRbi || loanContext) && AdvanceFee.demanded(demands)))) {
             findings.add(Finding("ADVANCE_FEE", 25, ADVANCE_FEE_TEXT))
         }
 
@@ -291,7 +294,11 @@ object LinkAnalyzer {
         }
 
         val result = findings.distinctBy { it.code }
-        return RiskResult.from(result, loanRelated = loanOffer || result.isNotEmpty())
+        // Day 10 (E): "Personal loans available..." is about loans even though the whole-word match wants "loan". The
+        // plural counts only for this flag (the "not a loan offer" explanation), not for loanOffer, so it adds no
+        // finding and changes no score.
+        val loanPlural = loanInflections.any { TextNorm.containsPhrase(nt, it) }
+        return RiskResult.from(result, loanRelated = loanOffer || loanPlural || result.isNotEmpty())
     }
 
     internal fun extractAppName(text: String): String? {

@@ -15,8 +15,12 @@ object AdvanceFee {
             "\\bfirst\\b(?!\\s+(emi|installment|instalment|month|payment))|" +
             "\\bbefore\\s+(we|approval|disbursal|disbursement|the loan|your loan|loan|release|releasing|processing|you get|funds)\\b|" +
             // Day 8 (device report): "before receiving the funds", and fees named after the payout itself.
-            "\\bbefore\\s+(receiving|getting|crediting|disbursing|transferring|you receive)\\b|" +
+            "\\b(before|prior to)\\s+(receiving|getting|crediting|disbursing|transferring|you receive)\\b|" +
             "\\b(release|disbursal|disbursement|unlock)\\s+(fee|charge)s?\\b|" +
+            // Day 10 (A): "before the amount is released", "prior to the funds being credited": the payout named as
+            // money moving to the reader, after the payment.
+            "\\b(before|prior to)\\s+(the\\s+|your\\s+)?(loan\\s+|credit\\s+)?(amount|money|funds|loan|credit|cash)\\s+" +
+            "(is\\s+|are\\s+|will\\s+be\\s+|gets?\\s+|being\\s+)?(released|credited|transferred|disbursed|sent|paid\\s+out)\\b|" +
             // Romanised Telugu "-mundu" ("raakamundu": before it arrives).
             "\\b\\w+mundu\\b|" +
             "पहले|एडवांस|ముందు|అడ్వాన్స్|प्रोसेसिंग|ప్రాసెసింగ్|" +
@@ -44,12 +48,34 @@ object AdvanceFee {
             "जमा करें|भेजें|भरें|भरो|చెల్లించండి|కట్టండి|pay చేయ"
     )
 
-    private val sentenceEnd = Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
+    // Day 10 (C): a picture can lose the rupee sign ("Pay 800 before receiving the loan"). A bare number counts as the
+    // payment only right after a pay verb ("pay 800", "send Rs800", "deposit 2,500 rupees"), and never when it is a
+    // time, date, percentage, ordinal or a span of days ("pay 2 days before", "pay 25th", "pay 10:30").
+    // The up-front word and the demand are still required in the same sentence, and the caller checks loan context.
+    private val bareAmount = Regex(
+        "(?i)\\b(pay|send|deposit|transfer|remit)\\s+(rs\\.?\\s*|inr\\s*)?\\d[\\d,]*+(?![:.]\\d)(?!\\s*%)" +
+            "(?!\\s*(st|nd|rd|th|days?|hours?|hrs?|minutes?|mins?|weeks?|months?|years?|am|pm|a\\.m|p\\.m|" +
+            "jan\\w*|feb\\w*|mar\\w*|apr\\w*|may|jun\\w*|jul\\w*|aug\\w*|sep\\w*|oct\\w*|nov\\w*|dec\\w*)\\b)"
+    )
+
+    // Day 10 (B): "will be transferred after you pay", "released once you pay", "not released until you pay": the
+    // reader pays first and the payout follows. Counts only when the same sentence says the loan, credit, amount, money
+    // or funds will be moved to the reader, so "after you pay the EMI, the receipt will be sent" does not count.
+    private val afterYouPay = Regex(
+        "(?i)\\b(after|once|until)\\s+you\\s+(pay|deposit|send|transfer|remit)\\b(?!\\s+(nothing|no|zero)\\b)"
+    )
+    private val fundsMove = Regex(
+        "(?i)\\b(loan|credit|amount|money|funds|cash)\\b[^.!?\\n]{0,40}?\\b(will|shall|would|can)\\s+(only\\s+)?(not\\s+)?be\\s+" +
+            "(released|credited|transferred|disbursed|sent|paid\\s+out)\\b"
+    )
+
+    private val sentenceEnd =Regex("(?<![Rr][Ss])[.!?\u0964]+(?=\\s|$)|\\n")
 
     /** [demands] is the text with warning clauses already removed. */
     fun demanded(demands: String): Boolean = demands.split(sentenceEnd).any { raw ->
         val it = ourAction.replace(raw, " ")
-        noun.containsMatchIn(it) && upfront.containsMatchIn(it) &&
+        (noun.containsMatchIn(it) || bareAmount.containsMatchIn(it)) &&
+            (upfront.containsMatchIn(it) || (afterYouPay.containsMatchIn(it) && fundsMove.containsMatchIn(it))) &&
             (if (deducted.containsMatchIn(it)) payOrder.containsMatchIn(it) else demand.containsMatchIn(it))
     }
 }
