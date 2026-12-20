@@ -526,4 +526,7 @@
     <string name="ev_export_privacy">Exported files are not encrypted and contain the saved message text. They are saved outside the vault, in Downloads or wherever you send them, and Delete all does not remove them. Share them carefully.</string>
     <string name="ev_tech_details">Technical integrity details</string>
     <string name="ev_hash_explain">The vault hash and the export hash are the head hash of the chain (the newest record\'s hash): of the live vault, and of the snapshot taken at export time. They are not a checksum of the PDF or JSON file. To show later that nothing was removed, you must have noted the hash somewhere else earlier.</string>
+    <!-- Day 11: neutral lender wording on the lowest two headings (E) -->
+    <string name="finding_no_lender_named_neutral">This message mentions a loan but names no bank, NBFC or app, so it cannot be checked against RBI\'s directory. If you did not expect it, check with the lender directly.</string>
+    <string name="finding_lender_unverifiable_neutral">This message mentions a bank or lender but no specific app or lender name, so it cannot be checked against RBI\'s directory. If you did not expect it, check with the lender directly.</string>
 </resources>

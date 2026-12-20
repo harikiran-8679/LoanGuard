@@ -12,7 +12,7 @@ class Day11StringsTest {
     private val keys = listOf(
         "ev_export_section", "ev_check_passed", "ev_check_failed", "ev_check_no_records", "ev_check_not_run",
         "ev_badge_empty", "ev_export_pdf_line", "ev_export_json_line", "ev_export_privacy", "ev_tech_details",
-        "ev_hash_explain"
+        "ev_hash_explain", "finding_no_lender_named_neutral", "finding_lender_unverifiable_neutral"
     )
 
     private fun load(dir: String): Map<String, String> {

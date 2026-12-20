@@ -8,10 +8,12 @@ import com.yukthi.loanguard.core.Access
 import com.yukthi.loanguard.core.AppReport
 import com.yukthi.loanguard.core.Exposure
 import com.yukthi.loanguard.core.Finding
+import com.yukthi.loanguard.core.ResultSummary
 import com.yukthi.loanguard.core.RiskLevel
 import com.yukthi.loanguard.core.SafetyStep
 import com.yukthi.loanguard.core.Situation
 import com.yukthi.loanguard.core.ThreatCategory
+import com.yukthi.loanguard.core.Verdict
 
 /**
  * Turns the stable codes from core (finding codes, enums, step ids) into text in the app's language.
@@ -98,8 +100,16 @@ object Localized {
         }
     }
 
-    fun finding(res: Resources, f: Finding): String {
-        val id = findingRes(f) ?: return f.explanation
+    /** Day 11 (E): the string for [f] on a result with heading [verdict]; neutral lender wording on the lowest two. */
+    @StringRes
+    fun findingRes(f: Finding, verdict: Verdict?): Int? =
+        if (verdict != null && ResultSummary.neutralFindingWording(f, verdict)) when (f.code) {
+            "NO_LENDER_NAMED" -> R.string.finding_no_lender_named_neutral
+            else -> R.string.finding_lender_unverifiable_neutral
+        } else findingRes(f)
+
+    fun finding(res: Resources, f: Finding, verdict: Verdict? = null): String {
+        val id = findingRes(f, verdict) ?: return f.explanation
         return try {
             res.getString(id, *findingArgs(res, f))
         } catch (e: Exception) {

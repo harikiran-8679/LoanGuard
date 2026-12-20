@@ -717,7 +717,7 @@ fun ResultCard(result: RiskResult, view: ResultView, directory: RbiDirectory?, o
                 Text(stringResource(Localized.adviceRes(level ?: RiskLevel.LOW)), style = MaterialTheme.typography.bodyMedium)
             }
             for (f in result.findings) {
-                FindingRow(Localized.finding(resources(), f), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
+                FindingRow(Localized.finding(resources(), f, verdict), if (f.points > 0) fg else MaterialTheme.colorScheme.outline)
             }
             Text(stringResource(R.string.lg_technical_score, result.score), style = MaterialTheme.typography.bodyMedium)
             ScoreBar(result.score / 100f, if (level != null) fg else MaterialTheme.colorScheme.outline)

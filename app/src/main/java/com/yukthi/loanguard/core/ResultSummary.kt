@@ -94,6 +94,18 @@ object ResultSummary {
     /** "Why this result?" starts closed, so the default view stays short. */
     const val DETAILS_OPEN_BY_DEFAULT = false
 
+    /**
+     * Day 11 (E), display only: lender-identity findings whose wording assumes a loan offer. For the two lowest
+     * headings ("No obvious warning signs", "Some minor warning signs") the result screen shows a neutral variant
+     * instead, because such messages are often repayment reminders or warnings. The finding itself (code, points,
+     * explanation) and the score are never changed. NAMED_APP_NOT_IN_DIRECTORY is already neutral ("a signal, not
+     * proof") and keeps its wording.
+     */
+    val NEUTRAL_LENDER_CODES = setOf("NO_LENDER_NAMED", "LENDER_UNVERIFIABLE")
+
+    fun neutralFindingWording(f: Finding, verdict: Verdict): Boolean =
+        f.code in NEUTRAL_LENDER_CODES && (verdict == Verdict.NO_OBVIOUS_SIGNS || verdict == Verdict.WEAK_SIGNALS)
+
     /** HIGH and MEDIUM get the main action button ("What to do now") and one-tap Protection Mode. */
     fun hasMainAction(verdict: Verdict): Boolean = verdict == Verdict.HIGH_RISK || verdict == Verdict.BE_CAREFUL
 }
